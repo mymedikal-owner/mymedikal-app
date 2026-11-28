@@ -23,7 +23,7 @@
   function turAd(t) { return TUR_AD[t] || 'Diğer'; }   
   function bekleyen(l) { return h('div', { sinif: 'bekle-liste' }, l.map(function (x) { return h('div', { sinif: 'bekle-oge' }, [h('span', { sinif: 'bekle-ik' }, [G.ikon(x.ikon || 'bilgi', 18)]), h('div', null, [h('b', { metin: x.baslik }), h('small', { metin: x.metin })]), h('span', { sinif: 'etiket kismi', metin: 'bekliyor' })]); })); }
 
-  var SEKMELER = [['ozet', 'Özet'], ['mali', 'Mali tablolar'], ['tfrs', 'TFRS tabloları'], ['vuktfrs', 'VUK – TFRS'], ['anlik', 'Anlık ciro'], ['ebelge', 'e-Belge'], ['aktarim', 'Aktarım'], ['kapanis', 'Kapanış'], ['mutabakat', 'Mutabakat'], ['duzeltme', 'Düzeltmeler']];
+  var SEKMELER = [['ozet', 'Özet'], ['mali', 'Mali tablolar'], ['tfrs', 'TFRS tabloları'], ['vuktfrs', 'VUK – TFRS'], ['anlik', 'Anlık ciro'], ['faturaozet', 'Fatura özeti'], ['ebelge', 'e-Belge'], ['aktarim', 'Aktarım'], ['kapanis', 'Kapanış'], ['mutabakat', 'Mutabakat'], ['duzeltme', 'Düzeltmeler']];
 
   
 
@@ -63,6 +63,86 @@
       kok.appendChild(h('p', { sinif: 'soluk kucuk', metin: 'Net satış = yurtiçi + yurtdışı + diğer satış − iade − iskonto − diğer indirim (yalnız MY). "Boş ciro" grup şirketiyle sıfır marjlı al-sat; ayrıca gösterilir. Yalnız gerçekleşen kayıtlar; kapanışı yapılmamış ayda rakam değişebilir.' }));
     }
     function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('muhasebe', 'ciro_anlik').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
+    yenile();
+    return function () { canli = false; };
+  }
+
+  
+
+
+
+  var SIRKET_AD = { MY: 'MY Medikal', DAY: 'DAY Medikal' };
+  function ayAdTR(ay) {
+    var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    var p = String(ay || '').split('-'); return AYLAR[+p[1] - 1] ? AYLAR[+p[1] - 1] + ' ' + p[0] : String(ay || '—');
+  }
+  function faturaOzetTab(kok) {
+    var yuk = null, hata = null, canli = true, sadeceAcik = true;
+    function para(n) { return MM.s41 ? MM.s41.para(n) : String(n); }
+    function tutarMetin(t) {
+      var m = para(t.tutar || 0), d = t.doviz ? Object.keys(t.doviz) : [];
+      d.forEach(function (p) { m += ' + ' + G.say(t.doviz[p], 0) + ' ' + p; });
+      return m;
+    }
+    function karar(k) {
+      if (k.durum === 'tekrar_kesildi') return rozet('Tekrar kesildi' + (k.yeni_belge ? ' · ' + k.yeni_belge : ''), 'yesil', 'tik');
+      if (k.durum === 'kesilmeyecek') return rozet('Tekrar kesilmeyecek', 'gri', 'tik');
+      return rozet(k.iptal ? 'İptal edildi · yeni fatura bilgisi bekleniyor' : 'Tekrar kesim bilgisi bekleniyor', k.iptal ? 'sari' : 'kirmizi', 'uyari');
+    }
+    function uyariKart(v) {
+      var u = v.uyarilar || { acik: 0, kayitlar: [] }, tum = u.kayitlar || [];
+      var ac = tum.filter(function (k) { return k.durum === 'acik'; }), gor = sadeceAcik ? ac.filter(function (k) { return !k.iptal; }) : ac;
+      var kutu = h('div', { sinif: 'yigin' });
+      kutu.appendChild(G.cipler([['1', 'İptal edilmemiş', ac.filter(function (k) { return !k.iptal; }).length], ['0', 'Tümü', ac.length]], sadeceAcik ? '1' : '0', function (d) { sadeceAcik = d === '1'; ciz(); }, 'Red uyarısı filtresi'));
+      if (!gor.length) kutu.appendChild(h('p', { sinif: 'veri-yok', metin: sadeceAcik ? 'İptal edilmemiş, bilgi bekleyen red uyarısı yok.' : 'Açık red uyarısı yok.' }));
+      var ilk = gor.slice(0, 40);
+      ilk.forEach(function (k) {
+        kutu.appendChild(h('div', { sinif: 'mh-satir', style: '--isaret:' + (k.iptal ? 'var(--sari)' : 'var(--kritik)') }, [
+          h('div', { sinif: 'mh-satir-ust' }, [h('b', { metin: k.no }), h('span', { sinif: 'soluk kucuk', metin: (SIRKET_AD[k.sirket] || k.sirket) + ' · ' + tarihTR(k.tarih) + ' · ' + k.grup })]),
+          karar(k),
+          k.sebep ? h('p', { sinif: 'mh-not', metin: k.red_turu + ': ' + k.sebep }) : (k.red_turu ? h('p', { sinif: 'mh-not', metin: k.red_turu }) : null)]));
+      });
+      if (gor.length > ilk.length) kutu.appendChild(h('p', { sinif: 'soluk kucuk', metin: 'Gösterilen ilk ' + ilk.length + ' kayıt; toplam ' + gor.length + '.' }));
+      return G.kart({ baslik: 'Red alan faturalar', alt: ac.filter(function (k) { return !k.iptal; }).length + ' iptal edilmemiş · ' + ac.length + ' bilgi bekleyen', govde: kutu });
+    }
+    function sirketKart(s) {
+      var kol = ['Fatura türü', 'Kesilen fatura', 'Tutar', 'GİB onaylı', 'Muhasebeye işlenmiş', 'Red sayısı', 'Bekleyen'];
+      var sayi = function (n) { return n == null ? null : String(n); };
+      var satir = function (t) { return [t.grup, String(t.kesilen), tutarMetin(t), sayi(t.gib_onayli), sayi(t.muhasebeye_islenmis), t.satis === false ? null : String(t.red || 0), sayi(t.bekleyen)]; };
+      var sat = s.turler.filter(function (t) { return t.satis !== false; }).map(satir);
+      var tp = s.toplam; sat.push(['Genel toplam (satış faturaları)', String(tp.kesilen), tutarMetin(tp), String(tp.gib_onayli), String(tp.muhasebeye_islenmis), String(tp.red), String(tp.bekleyen)]);
+      s.turler.filter(function (t) { return t.satis === false; }).forEach(function (t) { sat.push(satir(t)); });
+      var ik = s.iade || {}, ip = s.iptal || { adet: 0, belgeler: null };
+      var alt = h('div', { sinif: 'yigin' }, [
+        h('p', { sinif: 'kucuk', metin: 'İade faturası: ' + (ik.kesilen || 0) + ' kesilen · ' + (ik.islenmis || 0) + ' muhasebeye işlenmiş · ' + (ik.bloke || 0) + ' bloke / bekleyen' }),
+        h('p', { sinif: 'kucuk', metin: 'İptal: ' + ip.adet + ' adet fatura' + (ip.belgeler && ip.belgeler.length ? '' : (ip.adet ? ' (numaralar yalnız son 3 ayda listelenir)' : '')) })]);
+      if (ip.belgeler && ip.belgeler.length) alt.appendChild(h('details', { sinif: 'acilir-bolum ms-katla' }, [h('summary', null, [h('span', { metin: 'İptal edilen fatura numaraları' }), h('span', { sinif: 'ms-katla-say', metin: String(ip.belgeler.length) })]), h('p', { sinif: 'mh-not', metin: ip.belgeler.join(', ') })]));
+      return G.kart({ baslik: SIRKET_AD[s.sirket] || s.sirket, alt: tp.kesilen + ' adet fatura · ' + tutarMetin(tp) + (s.red_say ? ' · ' + s.red_say + ' fatura reddedildi' : ''), govde: h('div', { sinif: 'yigin' }, [G.duzTablo(kol, sat), alt]) });
+    }
+    function ciz() {
+      kok.textContent = '';
+      if (hata) { kok.appendChild(G.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: 'Fatura özeti alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
+      if (!yuk) { kok.appendChild(G.iskelet('kart', 3)); return; }
+      var v = yuk.veri, dk = MM.yasDk(v.asof), eski = dk == null || dk > ESKI_DK;
+      if (v.ornek === true) kok.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
+      if (eski) kok.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '. Rakamlar güncel olmayabilir.']));
+      kok.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }),
+        h('span', { metin: 'Son güncelleme ' + saatTR(v.asof) + ' · Kayıt saati ' + (v.sap_veri_zamani ? String(v.sap_veri_zamani).slice(8, 10) + '.' + String(v.sap_veri_zamani).slice(5, 7) + ' ' + String(v.sap_veri_zamani).slice(11, 16) : '—') })]));
+      var aylar = (v.aylar || []).filter(function (a) { return a.sirketler && a.sirketler.length; });
+      kok.appendChild(h('div', { sinif: 'ust-bosluk' }, [uyariKart(v)]));
+      if (!aylar.length) { kok.appendChild(G.bos({ tur: 'bekle', baslik: 'Bağlı veri yok', metin: 'Bu dönem için fatura kaydı bulunamadı.' })); return; }
+      aylar.forEach(function (a, i) {
+        var govde = h('div', { sinif: 'yigin' }, a.sirketler.map(sirketKart));
+        var ks = a.sirketler.reduce(function (n, s) { return n + s.toplam.kesilen; }, 0);
+        kok.appendChild(h('details', { sinif: 'acilir-bolum ms-katla ust-bosluk', open: i === 0 ? '' : null }, [h('summary', null, [h('span', { metin: ayAdTR(a.ay) }), h('span', { sinif: 'ms-katla-say', metin: ks + ' adet fatura' })]), govde]));
+      });
+      kok.appendChild(h('p', { sinif: 'soluk kucuk', metin: 'Genel toplam yalnız satış faturası gruplarını içerir; iade faturası, fatura iptali ve iade iptali ayrı satırlarda gösterilir, toplama eklenmez (onay, işlenme, bekleyen ve red bu satırlarda sayılmaz). Kesilen: ay içinde kesilen. GİB onaylı: alıcıya ulaşmış, tamamlanmış. Muhasebeye işlenmiş: onaylı olup muhasebe belgesi oluşmuş. GİB onaylı ≈ muhasebeye işlenmiş: faturaların çoğu muhasebeye aktarılmış durumda. Red: alıcı/GİB reddi ya da ticari red. Tutarlar KDV hariç, TL; döviz ayrı gösterilir. Devlet hastanelerine kesilen e-arşiv faturalar doğru uygulamadır, hata sayılmaz.' }));
+      kok.appendChild(G.kart({ baslik: 'Bağlı veri yok', govde: h('div', { sinif: 'yigin' }, [
+        h('p', { sinif: 'kucuk', metin: 'Muhasebe ve GİB kurallarına aykırı faturalar listesi: Bağlı veri yok' }),
+        h('p', { sinif: 'kucuk', metin: 'Ayrı "DMO iadesi" red türü: Bağlı veri yok (DMO tarafı reddi "Alıcı reddi" altında görünür)' }),
+        h('p', { sinif: 'kucuk', metin: '"Tekrar kesildi / kesilmeyecek" bilgisi için giriş yolu henüz yok' })]) }));
+    }
+    function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('muhasebe', 'fatura_ozet').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
     yenile();
     return function () { canli = false; };
   }
@@ -465,18 +545,23 @@
   MM.moduller.muhasebe = function (kok) {
     var yuk = null, hata = null, canli = true;
     var q = new URLSearchParams(location.search).get('msekme'), durum = { sekme: SEKMELER.some(function (s) { return s[0] === q; }) ? q : 'ozet' };
-    var maliKok = h('div'), maliTemiz = null, anlikKok = h('div'), anlikTemiz = null, tfrsKok = h('div'), tfrsTemiz = null, vukKok = h('div'), vukTemiz = null, perf = null;
+    var maliKok = h('div'), maliTemiz = null, anlikKok = h('div'), anlikTemiz = null, foKok = h('div'), foTemiz = null, tfrsKok = h('div'), tfrsTemiz = null, vukKok = h('div'), vukTemiz = null, perf = null;
     kok.appendChild(G.sayfaBasi({ baslik: 'Muhasebe', alt: 'Mali tablolar, e-Belge, aktarım, kapanış', kirinti: [['Muhasebe']] }));
     var ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(ust); kok.appendChild(govde);
     function ciz() {
       ust.textContent = ''; govde.textContent = '';
-      if (durum.sekme === 'mali' || durum.sekme === 'anlik' || durum.sekme === 'tfrs' || durum.sekme === 'vuktfrs') {
+      if (durum.sekme === 'mali' || durum.sekme === 'anlik' || durum.sekme === 'faturaozet' || durum.sekme === 'tfrs' || durum.sekme === 'vuktfrs') {
         var vv = yuk && yuk.veri;
         govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.sekmeler(SEKMELER.filter(function (s) { return vv ? ((s[0] !== 'kapanis' || vv.kapanis) && (s[0] !== 'mutabakat' || vv.mutabakat)) : (s[0] !== 'kapanis' && s[0] !== 'mutabakat'); }).map(function (s) { return [s[0], s[1], null]; }), durum.sekme, function (id) { durum.sekme = id; ciz(); }, { sinif: 'cip', ad: 'Muhasebe bölümleri', goster: 0 })]));
         if (durum.sekme === 'anlik') {
           if (!anlikTemiz) anlikTemiz = anlikTab(anlikKok);
           govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [anlikKok]));
+          return;
+        }
+        if (durum.sekme === 'faturaozet') {
+          if (!foTemiz) foTemiz = faturaOzetTab(foKok);
+          govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [foKok]));
           return;
         }
         if (durum.sekme === 'vuktfrs') {
@@ -531,6 +616,6 @@
     }
     function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('muhasebe', 'muhasebe').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
     yenile();
-    return function () { canli = false; if (maliTemiz) maliTemiz(); if (anlikTemiz) anlikTemiz(); if (tfrsTemiz) tfrsTemiz(); if (vukTemiz) vukTemiz(); if (perf) perf.temizle(); };
+    return function () { canli = false; if (maliTemiz) maliTemiz(); if (anlikTemiz) anlikTemiz(); if (foTemiz) foTemiz(); if (tfrsTemiz) tfrsTemiz(); if (vukTemiz) vukTemiz(); if (perf) perf.temizle(); };
   };
 })();

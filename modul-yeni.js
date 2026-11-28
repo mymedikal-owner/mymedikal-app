@@ -831,7 +831,7 @@
         function ik(n) { return n == null ? '—' : mn(n); }
         function fmtD(iso) { return iso ? trT(String(iso).slice(0, 10)) : ''; }
         function kontrolMetin(c) {
-          var M = { limit_toplam: 'Limit toplamı kalemlerin toplamıyla tutmuyor; kontrol edilmeli.', risk_toplam: 'Toplam risk kalemlerin toplamıyla tutmuyor; kontrol edilmeli.', kullanilabilir: 'Kullanılabilir tutar, limit ve risk farkıyla tutmuyor; kontrol edilmeli.', eksik_hucre: 'Bir tutar boş geldi, hesaplanamadı; kontrol edilmeli.', guncelleme_yok: 'Güncelleme tarihi yok; kontrol edilmeli.', revize_gecmis: 'Limit revize tarihi geçmiş.' };
+          var M = { limit_toplam: 'Limit toplamı kalemlerin toplamıyla tutmuyor; kontrol edilmeli.', risk_toplam: 'Toplam risk kalemlerin toplamıyla tutmuyor; kontrol edilmeli.', kullanilabilir: 'Kullanılabilir tutar, teminat ile risk farkıyla tutmuyor; kontrol edilmeli.', eksik_hucre: 'Bir tutar boş geldi, hesaplanamadı; kontrol edilmeli.', guncelleme_yok: 'Güncelleme tarihi yok; kontrol edilmeli.', revize_gecmis: 'Limit revize tarihi geçmiş.' };
           if (c.kod === 'bayat') return 'Güncelleme ' + (c.gun != null ? c.gun + ' gün önce' : 'eski') + ' yapılmış.';
           return M[c.kod] || 'Kontrol edilmeli.';
         }
@@ -864,15 +864,16 @@
           var bay = U.filter(function (x) { return (x.kullanim.kontrol || []).some(function (c) { return c.kod === 'bayat'; }); }).length;
           if (bay) d.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Güncel olmayan limit var' }), ' — ' + bay + ' bankanın tablosu 7 günden eski; kullanılabilir tutar eski olabilir.']));
           var kul = T0.kullanim_kullanilabilir_tl;
+          if (T0.kullanim_guncel_degil_adet) d.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Toplam eksik olabilir' }), ' — ' + T0.kullanim_guncel_degil_adet + ' banka güncel değil, toplamlara girmedi: ' + (T0.kullanim_guncel_degil_banka || []).join(', ') + '.']));
           d.appendChild(h('div', { sinif: 'kpi-izgara hz-lim-kpi' }, [
             gr.kpi({ baslik: 'Toplam kullanılabilir limit', deger: ik(kul), birim: T0.kullanim_kullanilabilir_usd != null ? dvz(T0.kullanim_kullanilabilir_usd, 'USD') : '', ikon: 'tik', durum: kul == null ? 'yok' : (kul < 0 ? 'kritik' : 'iyi') }),
-            gr.kpi({ baslik: 'Toplam limit', deger: ik(T0.kullanim_limit_toplam_tl), birim: U.length + ' banka', ikon: 'liste' }),
+            gr.kpi({ baslik: 'Toplam limit', deger: ik(T0.kullanim_limit_toplam_tl), birim: (T0.kullanim_banka_adet != null ? T0.kullanim_banka_adet : U.length) + ' banka', ikon: 'liste' }),
             gr.kpi({ baslik: 'Toplam risk', deger: ik(T0.kullanim_risk_toplam_tl), birim: T0.kullanim_asim_banka_adet ? T0.kullanim_asim_banka_adet + ' bankada limit aşımı' : '', ikon: 'cubuk' })]));
           var S = U.slice().sort(function (a, b) { return (a.kullanim.kullanilabilir_tl == null ? Infinity : a.kullanim.kullanilabilir_tl) - (b.kullanim.kullanilabilir_tl == null ? Infinity : b.kullanim.kullanilabilir_tl); });
           d.appendChild(xDugme('Kullanılabilir limit', ['Banka', 'Limit (TL)', 'Teminat (TL)', 'Risk (TL)', 'Kullanılabilir (TL)', 'Kullanılabilir (USD)', 'Güncelleme', 'Revize'], S.map(function (x) { var u = x.kullanim; return [x.gorunen_ad || x.banka, u.limit_toplam_tl, u.teminat_toplam_tl, u.risk_toplam_tl, u.kullanilabilir_tl, u.kullanilabilir_usd, fmtD(u.guncelleme), fmtD(u.revize)]; })) || document.createComment(''));
           function hucre(a, b, c, kr_) { return h('div', { sinif: 'hz-lim-h' + (kr_ ? ' neg' : '') }, [h('small', { metin: a }), h('b', { metin: b }), c ? h('small', { metin: c }) : null]); }
           d.appendChild(h('div', { sinif: 'ust-bosluk' }, [gr.sayfali(S, function (x) {
-            var u = x.kullanim, neg = u.kullanilabilir_tl != null && u.kullanilabilir_tl < 0, ks = (u.kontrol || []).filter(function (c) { return c.ekran === false ? false : true; }), bayat = ks.some(function (c) { return c.kod === 'bayat'; }), ac = false;
+            var u = x.kullanim, neg = !u.guncel_degil && u.kullanilabilir_tl != null && u.kullanilabilir_tl < 0, ks = (u.kontrol || []).filter(function (c) { return c.ekran === false ? false : true; }), bayat = ks.some(function (c) { return c.kod === 'bayat'; }), ac = false;
             var det = h('div', { sinif: 'hz-lim-detay', hidden: true });
             function liste(bs, kal, f) { return kal && kal.length ? h('div', { sinif: 'hz-lim-liste' }, [h('strong', { metin: bs })].concat(kal.map(function (z) { return ls2(z.ad, f(z)); }))) : null; }
             [liste('Limit kalemleri', u.limit_kalemleri, function (z) { return z.pb && z.pb !== 'TL' ? dvz(z.tutar, z.pb) : mn(z.tutar); }), liste('Teminat kalemleri', u.teminat_kalemleri, function (z) { return mn(z.tl); }), liste('Risk kalemleri', u.risk_kalemleri, function (z) { return mn(z.tl) + (z.usd ? ' · ' + dvz(z.usd, 'USD') : ''); })].forEach(function (e) { if (e) det.appendChild(e); });
@@ -882,8 +883,8 @@
             ks.filter(function (c) { return c.kod !== 'bayat'; }).forEach(function (c) { det.appendChild(h('p', { sinif: 'hz-limit kucuk soluk hz-kontrol', metin: kontrolMetin(c) })); });
             if (x.limit_tl != null) det.appendChild(h('p', { sinif: 'hz-limit kucuk soluk', metin: 'Findeks gözüyle: limit ' + mn(x.limit_tl) + ' / risk ' + mn(x.risk_tl) }));
             var dug = h('button', { type: 'button', sinif: 'hz-lim-satir', 'aria-expanded': 'false', onclick: function () { ac = !ac; det.hidden = !ac; dug.setAttribute('aria-expanded', ac ? 'true' : 'false'); dug.classList.toggle('acik', ac); } }, [
-              h('span', { sinif: 'hz-lim-ust' }, [bankaLogo(x.banka, x.logo), h('span', { sinif: 'hz-lim-ad', metin: x.gorunen_ad || x.banka }), neg ? h('span', { sinif: 'hz-asim', metin: 'Limit aşımı' }) : null, bayat ? h('span', { sinif: 'hz-bayat', metin: 'Güncel değil' }) : null]),
-              h('span', { sinif: 'hz-lim-izgara' }, [hucre('Limit', ik(u.limit_toplam_tl)), hucre('Teminat', ik(u.teminat_toplam_tl)), hucre('Risk', ik(u.risk_toplam_tl)), hucre('Kullanılabilir', u.kullanilabilir_tl == null ? 'Bağlı veri yok' : ik(u.kullanilabilir_tl), u.kullanilabilir_usd != null ? dvz(u.kullanilabilir_usd, 'USD') : '', neg)])]);
+              h('span', { sinif: 'hz-lim-ust' }, [bankaLogo(x.banka, x.logo), h('span', { sinif: 'hz-lim-ad', metin: x.gorunen_ad || x.banka }), neg ? h('span', { sinif: 'hz-asim', metin: 'Limit aşımı' }) : null, u.guncel_degil ? h('span', { sinif: 'hz-bayat', metin: 'güncel değil (' + String(u.guncelleme).slice(8, 10) + '.' + String(u.guncelleme).slice(5, 7) + ')' }) : (bayat ? h('span', { sinif: 'hz-bayat', metin: 'Güncel değil' }) : null)]),
+              h('span', { sinif: 'hz-lim-izgara' }, [hucre('Limit', ik(u.limit_toplam_tl)), hucre('Teminat', ik(u.teminat_toplam_tl)), hucre('Risk', ik(u.risk_toplam_tl)), hucre('Kullanılabilir', u.kullanilabilir_tl == null ? 'Bağlı veri yok' : ik(u.kullanilabilir_tl), u.guncel_degil && u.kullanilabilir_tl != null ? 'güncel değil (' + String(u.guncelleme).slice(8, 10) + '.' + String(u.guncelleme).slice(5, 7) + '), toplama girmedi' : (u.kullanilabilir_usd != null ? dvz(u.kullanilabilir_usd, 'USD') : ''), neg)])]);
             return h('article', { sinif: 'hz-banka hz-lim' + (neg ? ' asim' : '') }, [dug, det]);
           }, { sinif: 'hz-banka-izgara hz-lim-liste-kap', n: hzn() })]));
           if (Y.length) d.appendChild(h('p', { sinif: 'hz-kaynak kucuk soluk ust-bosluk', metin: 'Bağlı veri yok: ' + Y.map(function (x) { return x.gorunen_ad || x.banka; }).join(', ') }));

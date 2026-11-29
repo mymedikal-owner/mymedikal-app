@@ -270,17 +270,18 @@
 #icerik[data-modul="dmo"] .dm-ok-h { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
 #icerik[data-modul="dmo"] .dm-ok-ad { font-size: var(--t-xs); color: var(--soluk); overflow-wrap: break-word; }
 #icerik[data-modul="dmo"] .dm-ok-ad.uyari { color: var(--kritik); font-weight: 700; }
-#icerik[data-modul="dmo"] .dm-halka.kucuk .dm-hk-merkez strong { font-size: 10px; max-width: 74%; letter-spacing: -.2px; }
-#icerik[data-modul="dmo"] .dm-halka.orta .dm-hk-merkez strong { font-size: 17px; max-width: 72%; }
+#icerik[data-modul="dmo"] .dm-halka.kucuk .dm-hk-merkez strong { font-size: calc(var(--hk) * .17); max-width: 74%; letter-spacing: -.2px; }    
+#icerik[data-modul="dmo"] .dm-halka.orta .dm-hk-merkez strong { font-size: calc(var(--hk) * .16); max-width: 80%; letter-spacing: -.3px; }
 #icerik[data-modul="dmo"] .dm-halka.uyari .dm-hk-merkez strong { color: var(--kritik); }
 #icerik[data-modul="dmo"] .dm-halka .dm-hk-esik { stroke-width: 5; }
 #icerik[data-modul="dmo"] .dm-ok-buyuk { display: flex; justify-content: space-around; gap: 8px; margin-bottom: var(--b3, 12px); padding: var(--b3, 12px) var(--b1, 6px); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m, 12px); }
 
  
 #icerik[data-modul="dmo"] .dm-pn-kpiler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--b2, 8px); margin-bottom: var(--b3, 12px); }
-#icerik[data-modul="dmo"] .dm-pn-kpi { display: flex; align-items: center; gap: var(--b2, 8px); min-width: 0; min-height: 44px; padding: var(--b3, 12px); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m, 12px); }
+#icerik[data-modul="dmo"] .dm-pn-kpi { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2, 8px) var(--b3, 12px); min-width: 0; min-height: 44px; padding: var(--b3, 12px); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m, 12px); }
 #icerik[data-modul="dmo"] .dm-pn-kpi.uyari { background: var(--turuncu-zemin); border-color: var(--turuncu); }
-#icerik[data-modul="dmo"] .dm-pn-kpi-g { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#icerik[data-modul="dmo"] .dm-pn-kpi-g { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 96px; }
+#icerik[data-modul="dmo"] .dm-pn-kpi > .dm-halka { flex: 0 0 auto; }
 #icerik[data-modul="dmo"] .dm-pn-kpi-ad { font-size: var(--t-xs); font-weight: 650; color: var(--yazi2); overflow-wrap: break-word; }
 #icerik[data-modul="dmo"] .dm-pn-kpi-de { font-size: var(--t-xl, 20px); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #icerik[data-modul="dmo"] .dm-pn-kpi-alt { font-size: var(--t-xs); overflow-wrap: break-word; }

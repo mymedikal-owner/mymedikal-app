@@ -116,7 +116,7 @@ button.dm-hs:hover { border-color: var(--vurgu); }
 .dm-halka.buyuk .dm-hk-merkez small { font-size: calc(var(--hk) * .075); }
 .dm-halka.cift .dm-hk-merkez strong { font-size: calc(var(--hk) * .12); max-width: 50%; }    
 .dm-halka.cift .dm-hk-merkez small { font-size: calc(var(--hk) * .07); }
-.dm-halka.ust-sag .dm-hk-merkez strong { font-size: calc(var(--hk) * .2); }
+.dm-halka.ust-sag .dm-hk-merkez strong { font-size: calc(var(--hk) * .18); }    
 .dm-halka.ust-sag { margin-left: auto; }
 .dm-hk-sira { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--b2); margin-bottom: var(--b3); }
 .dm-hk-kutu { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; background: var(--yuzey2); border-radius: var(--r-m); padding: var(--b3) var(--b1); }

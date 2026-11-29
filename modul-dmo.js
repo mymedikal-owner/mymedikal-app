@@ -104,7 +104,7 @@
     halkaCiz(dis, w, vd, o.renk || 'mavi');
     if (o.ikinci != null) halkaCiz(30, 9, Math.max(0, Math.min(100, o.ikinci)), o.renk2 || 'lacivert');
     if (o.esik != null) {   
-      var a = (o.esik * 3.6 - 90) * Math.PI / 180, r1 = (o.ikinci != null ? 26 : 34), r2 = 49;
+      var a = (o.esik * 3.6 - 90) * Math.PI / 180, r1 = (o.ikinci != null ? 26 : 36), r2 = 49;
       svg.appendChild(sv('line', { x1: 50 + r1 * Math.cos(a), y1: 50 + r1 * Math.sin(a), x2: 50 + r2 * Math.cos(a), y2: 50 + r2 * Math.sin(a), class: 'dm-hk-esik' }));
     }
     var kap = h('div', { sinif: 'dm-halka' + (o.ikinci != null ? ' cift' : '') + (o.sinif ? ' ' + o.sinif : ''), style: '--hk:' + boy + 'px;width:' + boy + 'px;height:' + boy + 'px', role: 'img', 'aria-label': o.ad || '' }, [svg,

@@ -25,10 +25,13 @@
   };
   MM.adTam = function (s) {
     s = String(s == null ? '' : s);
-    if (s.length < 35 || /…$/.test(s)) return s;
-    var son = s.split(/\s+/).pop().toLocaleLowerCase('tr');
-    var kesik = AD_KELIME.some(function (w) { return son.length >= 3 && son.length < w.length && w.indexOf(son) === 0; });
-    return kesik ? s + '…' : s;
+    
+
+    if (s.length !== 35 || /…$/.test(s)) return s;
+    var p = s.replace(/\s+$/, '').split(/\s+/);
+    if (p.length < 2 || AD_KELIME.indexOf(p[p.length - 1].toLocaleLowerCase('tr')) >= 0) return s;
+    p.pop();
+    return p.join(' ') + '…';
   };
 
   MM.aramaNorm = function (s) {

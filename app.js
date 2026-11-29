@@ -383,7 +383,8 @@
       icerik.scrollTop = 0; window.scrollTo(0, 0);
       return;
     }
-    if (!m) { m = MODULLER[0]; if (id !== m.id && history.replaceState) { try { history.replaceState(null, '', location.pathname + location.search + '#' + m.id); } catch (e) { } } }   
+    var BILINEN = !m && !KISITLI && BAYRAK_BEKLE && MODULLER_TUM.some(function (x) { return x.id === id; });   
+    if (!m) { m = MODULLER[0]; if (!BILINEN && id !== m.id && history.replaceState) { try { history.replaceState(null, '', location.pathname + location.search + '#' + m.id); } catch (e) { } } }   
     Array.prototype.forEach.call(menu.querySelectorAll('[data-modul]'), function (a) {
       var on = a.getAttribute('data-modul') === (altMenu(m) || m.id);
       a.classList.toggle('secili', on);

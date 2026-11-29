@@ -16,7 +16,7 @@
   
   function hata(kod, mesaj) {
     var e = new Error(SADE[kod] || 'Bu bölümün verisi şu an alınamıyor'); e.kod = kod; e.ayrinti = mesaj;
-    try { console.warn('[veri]', kod, mesaj); } catch (x) {}
+    try { if (kod === 'bulunamadi') console.warn('[veri] bulunamadi', mesaj); else console.warn('[veri]', kod, mesaj); } catch (x) {}   
     return e;
   }
 
@@ -74,7 +74,7 @@
     if (ac && !secenek.signal) { secenek.signal = ac.signal; kt = setTimeout(function () { ac.abort(); }, istekSiniri()); }   
     try { r = await fetch(url, secenek); } catch (e) { throw hata('ag', (e && e.name === 'AbortError') ? 'İstek zaman aşımına uğradı, tekrar deneyin' : 'Bağlantı yok, tekrar deneyin'); }
     finally { if (kt) clearTimeout(kt); }
-    if (r.status === 404) throw hata('bulunamadi', 'Veri şu an yok');
+    if (r.status === 404) throw hata('bulunamadi', String(url).split('?')[0].replace(/^https?:\/\/[^/]+/, '') + ' (404)');
     if (r.status === 401 || r.status === 403) { var eh = hata('giris_gerekli', 'Yetki yok (' + r.status + ')'); eh.http = r.status; throw eh; }   
     if (!r.ok) throw hata('ag', 'Sunucu cevabı ' + r.status);
     try { return await r.json(); } catch (e) { throw hata('bicim', 'Veri okunamadı'); }
@@ -83,7 +83,7 @@
   async function yerelOku(modul, dosya) {
     if (DEMO) {   
       var dz = await demoDizin();
-      if ((dz.dosyalar || []).indexOf(modul + '/' + dosya) < 0) throw hata('bulunamadi', 'Veri şu an yok');
+      if ((dz.dosyalar || []).indexOf(modul + '/' + dosya) < 0) throw hata('bulunamadi', 'demo/' + modul + '/' + dosya);
       return demoTazele(await jsonGetir('demo/' + modul + '/' + dosya + '.json', { cache: 'no-cache', credentials: 'omit' }));
     }
     return jsonGetir('ornek/' + modul + '/' + dosya + '.json', { cache: 'no-cache' });   
@@ -165,7 +165,7 @@
 
    
   async function gorselUrl(klasor, ad) {
-    if (DEMO) throw hata('bulunamadi', 'Demo kipinde görsel yok');
+    if (DEMO) throw hata('bulunamadi', 'görsel ' + klasor + '/' + ad + ' (demo)');
     if (kisitli() || !ozelErisim(klasor)) throw hata('giris_gerekli', 'Bu görsel için erişiminiz yok');   
     if (modAl() !== 'graph') return 'ornek/' + encodeURIComponent(klasor) + '/' + encodeURIComponent(ad);
     var a = A();

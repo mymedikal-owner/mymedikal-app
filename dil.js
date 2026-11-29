@@ -1117,6 +1117,10 @@
     };
     Object.keys(YENI).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = YENI[k]; });
   })();
+   
+  REGEX.push([/^(▲ )?(\d+) serbest süre doldu$/, '$1$2 past free time'], [/^(\d+) siparişin ortalaması · eşik %(\d+)$/, 'Average of $1 orders · $2% threshold'], [/^%(\d+) eşik$/, '$1% threshold'],
+    [/^KDV hariç( · .*)?$/, 'excl. VAT$1'], [/^Dikkat gerektirenler \((\d+)\)$/, 'Needing attention ($1)'], [/^Diğer siparişler \((\d+)\)$/, 'Other orders ($1)']);
+  [['DAY firması', 'DAY company'], ['MY firması', 'MY company'], [' siparişte tutar yok', ' order(s) without amount'], ['Cezalı süre: ', 'Penalty period: ']].forEach(function (p) { PARCA.push(p); });
   PARCA.sort(function (a, b) { return b[0].length - a[0].length; });
   var onbellek = {};
   function cevir(m) {

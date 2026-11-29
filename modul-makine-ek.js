@@ -163,7 +163,8 @@
     var sal = dokumaSalonlar(v.liste), toplam = dokumaToplam(v.liste), tanim = v.liste.filter(function (x) { return !mSayi(x.m2); }).length;
     var udSay = UD ? v.liste.filter(function (x) { return UD[String(x.no)]; }).length : 0;
     var sifirHepsi = !v.liste.some(function (x) { return mSayi(x.m2) && x.m2 > 0; });   
-    var saat = saatYaz(v.zaman), alt = [v.ad, saat ? tr('veri saati') + ' ' + saat : ''].filter(Boolean).join(' · ');
+    var dkEski = Date.now() - Date.parse(v.zaman) > ESKI_MS * 5;   
+    var alt = [v.ad, dkEski ? tr('(gecikmeli)') : ''].filter(Boolean).join(' · ');
     var ozet = h('div', { sinif: 'me-dk-ozet' }, [h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Toplam') }), h('b', { metin: sifirHepsi ? '—' : m2Yaz(toplam) + ' m²' })])]);
     var salonlar = h('div', { sinif: 'me-dk-salonlar', style: 'grid-template-columns:repeat(' + Math.max(sal.length, 1) + ',minmax(0,1fr))' }, sal.map(function (s) {
       return h('div', { sinif: 'me-dk-kutu' }, [h('span', { sinif: 'me-soluk', metin: tr('Salon') + ' ' + s.salon }), h('b', { metin: s.sayi && !sifirHepsi ? m2Yaz(s.toplam) : '—' })]);
@@ -334,7 +335,8 @@
     ust.appendChild(sec('Hat', [['', 'Hepsi']].concat(I.hatlar.map(function (x) { return [x, 'Hat ' + x]; })), S.hat, function (v) { S.hat = v; ciz(); }));
     if (mod !== 'hatlar') ust.appendChild(sec('Vardiya', [['', 'Hepsi']].concat(VARDIYALAR.map(function (x) { return [x, x]; })), S.vard, function (v) { S.vard = v; ciz(); }));
     var saat = D.veri_saati ? String(D.veri_saati) : '';
-    ust.appendChild(h('span', { sinif: 'me-soluk', metin: saat ? 'Veri saati: ' + gunTam(saat.slice(0, 10)) + ' ' + saat.slice(11, 16) : '' }));
+    var saatEski = saat && (Date.now() - Date.parse(saat) > ESKI_MS * 5);   
+    ust.appendChild(h('span', { sinif: 'me-soluk', metin: saatEski ? window.MM.t('(gecikmeli)') : '' }));
     tarihGoster();
     kok.appendChild(ust);
     if (mod === 'gecmis' && yetkili) {

@@ -438,6 +438,13 @@
   window.addEventListener('DOMContentLoaded', function () { YUKLENDI = true; filtrele(); menuKur(); if (window.MM_AYAR && window.MMVeri) window.MM.acikHazir.then(git); });   
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(function () {   });
+    
+
+    var oncekiDenetleyici = !!navigator.serviceWorker.controller, yenilendi = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!oncekiDenetleyici || yenilendi) return;
+      yenilendi = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) { try { reg.update(); } catch (e) {   } }).catch(function () {   });
   }
 })();

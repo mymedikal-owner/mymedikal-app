@@ -152,10 +152,10 @@
           if (en != null) tarih = en;
         }
       }
-      var rozet = G.tazelik(tarih ? new Date(tarih) : null, taze ? 'taze' : 'eski'), not = null;
-      if (m && !taze) not = h('span', { sinif: 'mk-not', metin: m.taze > 0 ? MM.t('{n} hatta veri gecikmeli').replace('{n}', m.gecikmeli) : MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', tarih ? new Date(tarih).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '—') });
-      if (!m) not = h('span', { sinif: 'mk-not', metin: MM.t('Veri yok') });
-      ozetKap.appendChild(h('div', { sinif: 'mk-rozet-sira' }, [rozet, not]));
+       
+      var saatMetin = tarih ? new Date(tarih).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '—';
+      var not = h('span', { sinif: 'mk-not', metin: m ? MM.t('Veri saati: ' + saatMetin + (taze ? '' : ' (gecikmeli)')) : MM.t('Veri yok') });
+      ozetKap.appendChild(h('div', { sinif: 'mk-rozet-sira' }, [not]));
       var ks = p && p.kaynak ? p.kaynak : null;
       if (p && (p.ornek === true || (ks && ks.durum === 'ornek'))) ozetKap.appendChild(h('div', { sinif: 'bant sari', role: 'alert' }, [h('strong', { metin: MM.t('ÖRNEK VERİ') }), ' — ' + MM.t('gerçek makine verisi değil')]));
       else if (ks && ks.durum && ks.durum !== 'ok') ozetKap.appendChild(h('div', { sinif: 'bant gri', role: 'status' }, [h('strong', { metin: MM.t('Veri yok') }), ' — ' + (ks.mesaj || ks.durum)]));

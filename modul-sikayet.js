@@ -108,6 +108,7 @@
         return f;
       }
       var d = onc.yuk.veri, L = d.olaylar, z = d.ozet || {};
+      L.forEach(function (x) { if (x && typeof x.hastane === 'string') x.hastane = MM.adTam(x.hastane); });
       if (st.osec) { var x = L.filter(function (k) { return okey(k) === st.osec; })[0]; if (x) { f.appendChild(oncelikDetay(x)); return f; } st.osec = null; }
       f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.ozetSerit([kutu('Acil', G.say(z.acil), null), kutu('Yüksek', G.say(z.yuksek), null), kutu('Normal', G.say(z.normal), null), kutu('Hedefi aşan', G.say(z.hedef_asan), z.eskalasyon ? z.eskalasyon + ' olay için üst bildirim' : null)], { en: 4 })]));
       f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Öncelik sırası', eylem: L.length ? xlSatir('Şikâyet öncelik sırası', 'Açık olaylar', ONC_KOL, L) : null, govde: L.length ? G.ilkN(L, oncelikSatir, { n: 10 }) : G.bos({ baslik: 'Açık olay yok', metin: 'Sıralanacak açık şikâyet bulunmuyor.' }) })]));
@@ -161,6 +162,7 @@
       if (hata) { govde.appendChild(G.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: 'Şikâyet verisi alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
       if (!yuk) { govde.appendChild(G.iskelet('kart', 4)); return; }
       var v = yuk.veri, dk = MM.yasDk(v.asof);
+      (v.hastaneler || []).forEach(function (x) { if (x && typeof x.ad === 'string') x.ad = MM.adTam(x.ad); });   
       if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
       if (dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '.']));
       if (!(v.hastaneler || []).length) { govde.appendChild(G.bos({ baslik: 'Şikâyet kaydı yok', metin: 'Henüz hastane şikâyeti işlenmedi.' })); return; }

@@ -49,7 +49,7 @@ kbd { font: inherit; font-size: 11px; border: 1px solid var(--cizgi); border-bot
 .palet-oge.secili { background: var(--vurgu-zemin); box-shadow: inset 3px 0 0 var(--vurgu); }
 .palet-ik { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: var(--r-s); background: var(--yuzey2); color: var(--yazi2); flex: 0 0 auto; }
 .palet-oge.secili .palet-ik { background: var(--vurgu); color: var(--vurgu-yazi); }
-.palet-ad { display: grid; min-width: 0; flex: 1; } .palet-ad b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .palet-ad small { color: var(--soluk); font-size: var(--t-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palet-ad { display: grid; min-width: 0; flex: 1; } .palet-ad b { font-weight: 600; overflow-wrap: anywhere; } .palet-ad small { color: var(--soluk); font-size: var(--t-s); overflow-wrap: anywhere; }
 .palet-tur { font-size: var(--t-xs); color: var(--soluk2); flex: 0 0 auto; }
 .palet-bos { display: grid; gap: 4px; padding: var(--b6) var(--b4); text-align: center; color: var(--soluk); }
 .palet-not { font-size: var(--t-xs); color: var(--soluk); padding: var(--b2) var(--b3); }
@@ -117,5 +117,5 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
  
 .palet-liste .palet-okunuyor { text-align: center; }
-.palet-oge .palet-tur { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
-.palet-oge .palet-ad small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palet-oge .palet-tur { max-width: 45%; overflow-wrap: anywhere; text-align: right; }
+.palet-oge .palet-ad small { overflow-wrap: anywhere; }

@@ -7,6 +7,29 @@
 (function () {
   'use strict';
   var MM = window.MM = window.MM || {};
+   
+  var AD_KELIME = ['hastanesi', 'üniversitesi', 'başkanlığı', 'müdürlüğü', 'merkezi', 'fakültesi', 'belediyesi', 'araştırma', 'eğitim', 'devlet', 'sağlık', 'şehir', 'bölge', 'cerrahi', 'çocuk', 'kadın', 'doğum', 'hastane'];
+   
+  var AD_DURUM = { acik: 'Açık', kapali: 'Kapalı', tamam: 'Tamamlandı', bekliyor: 'Bekliyor', iptal: 'İptal', gecikmis: 'Gecikmiş', bilinmiyor: 'Durum bilinmiyor' };
+  MM.okunurAlt = function (s) {
+    var parca = String(s == null ? '' : s).split(' · ').map(function (p) {
+      p = p.trim();
+      p = p.replace(/(\d{4})-(\d{2})-(\d{2})(?:[T ][\d:.]+Z?)?/g, '$3.$2.$1');
+      return AD_DURUM[p.toLowerCase()] || p;
+    }).filter(Boolean);
+    var tarihli = parca.filter(function (p) { return !/^\d{2}\.\d{2}\.\d{4}$/.test(p); }).join(' | ');
+    return parca.filter(function (p, i, a) {
+      if (a.indexOf(p) !== i) return false;                                            
+      return !(/^\d{2}\.\d{2}\.\d{4}$/.test(p) && tarihli.indexOf(p) >= 0);          
+    }).join(' · ');
+  };
+  MM.adTam = function (s) {
+    s = String(s == null ? '' : s);
+    if (s.length < 35 || /…$/.test(s)) return s;
+    var son = s.split(/\s+/).pop().toLocaleLowerCase('tr');
+    var kesik = AD_KELIME.some(function (w) { return son.length >= 3 && son.length < w.length && w.indexOf(son) === 0; });
+    return kesik ? s + '…' : s;
+  };
 
   MM.aramaNorm = function (s) {
     return String(s == null ? '' : s).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -134,7 +157,7 @@
         x.v.kayitlar.forEach(function (k) {
           if (!k || typeof k.a !== 'string' || !HYA_ROTA.test(String(k.r || ''))) return;
           var z = k.t + '|' + k.a + '|' + k.r; if (gor[z]) return; gor[z] = 1;
-          kayit.push({ t: String(k.t || ''), a: k.a, b: String(k.b || ''), r: k.r, d: String(k.d || ''), n: norm(k.a + ' ' + (k.b || '')), na: norm(k.a) });
+          kayit.push({ t: String(k.t || ''), a: MM.adTam(k.a), b: String(k.b || ''), r: k.r, d: String(k.d || ''), n: norm(k.a + ' ' + (k.b || '')), na: norm(k.a) });
         });
         (Array.isArray(x.v.ozet_degisen) ? x.v.ozet_degisen : []).forEach(function (k) {
           if (k && typeof k.a === 'string' && HYA_ROTA.test(String(k.r || ''))) bugun.push({ t: String(k.t || ''), a: k.a, b: String(k.b || ''), r: k.r, d: String(k.d || '') });
@@ -180,18 +203,9 @@
   }
   function hyaSatir(k) {
     var h = MM.gr.h;
-    var DURUM = { acik: 'Açık', kapali: 'Kapalı', tamam: 'Tamamlandı', bekliyor: 'Bekliyor', iptal: 'İptal', gecikmis: 'Gecikmiş', bilinmiyor: 'Durum bilinmiyor' };
-    var okunur = function (s) {
-      return String(s == null ? '' : s).split(' · ').map(function (p) {
-        p = p.trim();
-        var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ][\d:.]+Z?)?$/.exec(p);
-        if (m) return m[3] + '.' + m[2] + '.' + m[1];
-        return DURUM[p.toLowerCase()] || p;
-      }).filter(function (p, i, a) { return p && a.indexOf(p) === i; }).join(' · ');   
-    };
-    var bag = okunur([k.b, k.d].filter(Boolean).join(' · '));
+    var bag = MM.okunurAlt([k.b, k.d].filter(Boolean).join(' · '));
     return h('a', { href: k.r, sinif: 'hya-sonuc', onclick: function (e) { e.preventDefault(); hyaGit(k.r); } }, [
-      h('span', { sinif: 'hya-ad', metin: k.a }),
+      h('span', { sinif: 'hya-ad', metin: MM.adTam(k.a) }),
       h('span', { sinif: 'hya-bag soluk kucuk', metin: bag })
     ]);
   }

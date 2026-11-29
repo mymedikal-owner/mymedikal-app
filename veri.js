@@ -14,9 +14,10 @@
     ayar_bekleniyor: 'Bu bölüm henüz kullanıma açılmadı'
   };
   
+  var SESSIZ = 0;   
   function hata(kod, mesaj) {
     var e = new Error(SADE[kod] || 'Bu bölümün verisi şu an alınamıyor'); e.kod = kod; e.ayrinti = mesaj;
-    try { if (kod === 'bulunamadi') console.warn('[veri] bulunamadi', mesaj); else console.warn('[veri]', kod, mesaj); } catch (x) {}   
+    try { if (kod === 'bulunamadi' && SESSIZ > 0) return e; if (kod === 'bulunamadi') console.warn('[veri] bulunamadi', mesaj); else console.warn('[veri]', kod, mesaj); } catch (x) {}   
     return e;
   }
 
@@ -776,6 +777,13 @@
       kayit.p = MMVeri.okuHam(modul, dosya, graphModul).then(function (s) { kayit.bitti = Date.now(); if (!kayit.ttl) delete ORTAK_OKU[anahtar]; return s; }, function (e) { delete ORTAK_OKU[anahtar]; throw e; });
       ORTAK_OKU[anahtar] = kayit;
       return kayit.p;
+    },
+     
+    async okuSessiz(modul, dosya, graphModul) {
+      SESSIZ++;
+      try { return await MMVeri.oku(modul, dosya, graphModul); }
+      catch (e) { if (e && e.kod === 'bulunamadi') return null; throw e; }
+      finally { SESSIZ--; }
     },
     async okuHam(modul, dosya, graphModul) {
       var m = modAl();

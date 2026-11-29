@@ -104,7 +104,7 @@
       e.textContent = vardiyaMetin(vardMap[hat], saat);
       if (opMap) {
         var ad = opMap[hat];
-        e.appendChild(h('div', { metin: t('Operatör') + ': ' + (ad ? ad : t('veri yok')) }));
+        e.appendChild(h('div', { metin: t('Operatör') + ': ' + (ad ? ad : t('Bağlı veri yok')) }));
       }
     });
   }
@@ -491,8 +491,8 @@
       var V = window.MMVeri;
       if (!V || !V.ozelErisim || !V.ozelErisim('ik')) { opMap = null; return; }
       try {
-        var r = await V.oku('ik', 'makine-operator'), m = {};
-        ((r.veri || {}).hatlar || []).forEach(function (x) { if (x && x.hat) m[x.hat] = x.operator || null; });
+        var r = V.okuSessiz ? await V.okuSessiz('ik', 'makine-operator') : await V.oku('ik', 'makine-operator'), m = {};   
+        ((r && r.veri || {}).hatlar || []).forEach(function (x) { if (x && x.hat) m[x.hat] = x.operator || null; });
         opMap = m;
       } catch (e) { opMap = {}; }
     }

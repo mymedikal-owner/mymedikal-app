@@ -35,8 +35,8 @@
     if (/\s$/.test(taban)) return s;
     var p = taban.replace(/\s+$/, '').split(/\s+/);
     if (p.length < 2) return s;
-    if (AD_KELIME.indexOf(p[p.length - 1].toLocaleLowerCase('tr')) >= 0) return yaz(p.join(' ') + '…');   
-    p.pop();
+    if (kesik && AD_KELIME.indexOf(p[p.length - 1].toLocaleLowerCase('tr')) >= 0) return yaz(p.join(' ') + '…');   
+    p.pop();   
     return yaz(p.join(' ') + '…');
   };
   var ADLAR = {};

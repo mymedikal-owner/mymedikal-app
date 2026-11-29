@@ -136,6 +136,9 @@
   function acikListe(l) { return Array.isArray(l) ? l.filter(function (x) { return typeof x === 'string'; }) : null; }
   ACIK = acikListe(window.MM_AYAR.acikModuller);
   var VARSAYILAN_ACIK = ACIK ? ACIK.slice() : null;   
+   
+  var BAYRAK_BEKLE = !!(window.MMVeri && window.MMVeri.mod() === 'graph' && !window.MMVeri.demo());
+  if (BAYRAK_BEKLE) ACIK = [];
   function modAcik(id) { return id === 'ana' || id === 'nakliye-yukle' || id === 'erisim-yok' || id === 'gizlilik' || !ACIK || ACIK.indexOf(id) >= 0; }
   var onizQ = new URLSearchParams(location.search).get('moduller');
   var ONIZ = (onizQ && window.MMVeri && window.MMVeri.mod() === 'yerel') ? onizQ.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : null;   
@@ -144,19 +147,30 @@
   var ilkOkuma = true, KAPALI = [];
   function bayrakOku() {
     if (ONIZ || !window.MMVeri || window.MMVeri.kisitli()) return Promise.resolve();   
-    var zaman = new Promise(function (c) { setTimeout(function () { c(null); }, 3000); });
+    var ZAMAN = {};
+    var zaman = new Promise(function (c) { setTimeout(function () { c(ZAMAN); }, 3000); });
     var oku = window.MMVeri.oku('ayar', 'moduller', 'ayar').then(function (r) { return r && r.veri; }).catch(function () { return null; });
-    return Promise.race([oku, zaman]).then(function (v) {
+    var gec = Promise.race([oku, zaman]).then(function (v) {
+      if (v === ZAMAN) { oku.then(function (gv) { if (gv) return uygula(gv); }); return uygula(null, true); }   
+      return uygula(v);
+    });
+    return gec;
+    function uygula(v, zamanAsimi) {
       var kl = (v && acikListe(v.kapali)) || [], l = v && acikListe(v.acik), ilk = ilkOkuma; ilkOkuma = false;
+      var varsayilanaDon = false;
+      if (BAYRAK_BEKLE && !zamanAsimi) {   
+        if (l) BAYRAK_BEKLE = false;
+        else if (typeof window.MMVeri.tokenSaglayici === 'function') { BAYRAK_BEKLE = false; if (VARSAYILAN_ACIK) { ACIK = VARSAYILAN_ACIK.slice(); varsayilanaDon = true; } }   
+      }
       var pEski = window.MM.talimatPosta || '', pYeni = (v && typeof v.talimat_posta === 'string' && /^[^@\s]{1,64}@[^@\s]{3,80}$/.test(v.talimat_posta.trim())) ? v.talimat_posta.trim() : '';   
       window.MM.talimatPosta = pYeni;
       var kapaliDegisti = JSON.stringify(kl) !== JSON.stringify(KAPALI); KAPALI = kl;   
-      if ((!l || JSON.stringify(l) === JSON.stringify(ACIK)) && !kapaliDegisti && pEski === pYeni) return;
+      if ((!l || JSON.stringify(l) === JSON.stringify(ACIK)) && !kapaliDegisti && pEski === pYeni && !varsayilanaDon) return;
       if (l) ACIK = l;
       if (kurulu) { filtrele(); menuKur(); }
       if (window.MM.ozet && window.MM.ozet.sifirla) window.MM.ozet.sifirla();   
       if (!ilk) { git(); if (window.MM.bildirimTazele) window.MM.bildirimTazele(); }   
-    });
+    }
   }
   window.MM.acikHazir = bayrakOku();
   window.MM.bayrakYenile = bayrakOku;   

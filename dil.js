@@ -524,6 +524,11 @@
     ['Satın alma sip. ', 'Purchase order '], ['Dönem (fatura tarihi): ', 'Period (invoice date): '], ['Ay bilgisi olan ihale yok', 'No tender with month information']].forEach(function (p) {
     if (!PARCA_L.some(function (x) { return x[0] === p[0]; })) PARCA_L.push(p);
   });
+   
+  [['Önceki dönemde veri yok', 'No data for the previous period'], ['hedefe sayılmaz', 'not counted toward target'], ['sürüyor', 'in progress'], ['Önceki dönem: ', 'Previous period: '],
+    ['Amir bilgisi olmayan vardiya: ', 'Shifts without supervisor information: '], [' vardiya kaydı', ' shift records'], ['Veri saati: ', 'Data time: '], ['Hat ', 'Line ']].forEach(function (p) {
+    if (!PARCA_L.some(function (x) { return x[0] === p[0]; })) PARCA_L.push(p);
+  });
   var PARCA = PARCA_L.slice().sort(function (a, b) { return b[0].length - a[0].length; });
   var REGEX = [
     [/(^|\D)1 days ago/g, '$11 day ago'], [/(^|\D)1 days left/g, '$11 day left'], [/(^|\D)1 days/g, '$11 day'], [/(\d+) sa (\d+) dk önce/g, '$1 h $2 min ago'], [/(\d+) sa önce/g, '$1 h ago'], [/(\d+) dk önce/g, '$1 min ago'], [/(\d+) gün önce/g, '$1 days ago']
@@ -639,6 +644,9 @@
     'Teslim kanıtı yok, teslim edilmedi demek değildir; yalnız belge kaydı bulunamadı demektir.': 'No delivery evidence does not mean not delivered; it only means no document record was found.', 'Örnek veri, gerçek değil. ': 'Sample data, not real. ',
     'Teslim edilmedi DEĞİL, kanıt yok': 'NOT undelivered, no evidence',
      
+    'Tarih seç': 'Pick a date', 'Geçen hafta': 'Last week', 'Bu ay': 'This month', 'Geçen ay': 'Last month', 'Özel aralık': 'Custom range', 'Başlangıç': 'Start', 'Bitiş': 'End', 'Duruş dk': 'Downtime min', 'Hat / makine': 'Line / machine', 'Vardiya amiri': 'Shift supervisor', 'Geçmiş görünümü': 'History view', 'Hedefe oran': 'Share of target', 'Önceki döneme fark': 'Change vs previous period',
+'artış': 'up',
+'düşüş': 'down', 'Duruş (dk)': 'Downtime (min)', 'Duruş oranı': 'Downtime rate', 'Veri saati': 'Data time', 'Amir': 'Supervisor', 'Vardiya sayısı': 'Number of shifts', 'Kümüle': 'Cumulative', 'Amir bilgisi yok': 'No supervisor information', 'Bu dönem için veri yok': 'No data for this period', 'Fire (bugün)': 'Scrap (today)', 'Günlük ort. duruş': 'Daily avg downtime', 'Çalışma dk': 'Running min', 'Hat bazında duruş': 'Downtime by line', 'Günlük üretim ve hedef': 'Daily output and target', 'Günlük duruş (dk)': 'Daily downtime (min)', 'Kümüle üretim ve kümüle hedef': 'Cumulative output and cumulative target', 'Bu dönem ve önceki dönem': 'This period and previous period', 'Önceki dönem': 'Previous period', 'Bu dönem': 'This period', 'adet': 'pcs', 'Günlük üretim, dönemin gün sırasına göre': 'Daily output by day of the period', 'Bağlı veri yok': 'No connected data', 'Kapalı': 'Closed', 'Batın': 'Batın line', 'Spanç': 'Gauze fold line', 'Bugün için hat verisi henüz yok; son veri günü gösteriliyor.': 'No line data for today yet; showing the latest data day.',
     'Hatlar': 'Lines', 'Duruşlar': 'Downtime', 'Teslim oldu': 'Delivered', 'Teslim edilen': 'Delivered', 'Teslim kanıtı': 'Delivery evidence', 'Malzeme türü': 'Material type', 'Canlı pano': 'Live board', 'Makineler görünümü': 'Machines view', 'Çalışan hat': 'Running lines', 'Duran / sorunlu hat': 'Stopped / faulty lines', 'Alarm (24 sa)': 'Alarms (24 h)',
     'gerçek makine verisi değil': 'not real machine data', 'ÖRNEK VERİ — fabrika rakamları gerçek değil': 'SAMPLE DATA — factory figures are not real', 'Hat adedi (canlı tahmini)': 'Line count (live estimate)',
      

@@ -19,6 +19,7 @@
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .me-uyari { color: var(--sari-yazi); } }
 .me-alarm-satir > span:last-child { text-align: right; }
 .me-alarm-satir { min-height: 36px; align-items: center; }
+.me-gp-ust select, .me-gp-ust input { min-height: 44px; }
 @media (max-width: 599px) { .me-canli-kutu { min-height: 140px; } .me-alarm-satir { min-height: 44px; } }
 .me-canli-hat { font-size: var(--t-xs); color: var(--soluk); }
 .me-canli-sayi { font-size: var(--t-xl); font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
@@ -69,4 +70,11 @@
 .me-dk-hucre span { color: var(--soluk); }
 .me-dk-hucre.sifir, .me-dk-hucre.tanimsiz { opacity: .55; }
 .me-dk-hucre.tanimsiz b { font-weight: 400; font-size: var(--t-xs); }
+ 
+.me-gp { display: grid; gap: var(--b3); margin-bottom: var(--b3); }
+.me-gp-ust select, .me-gp-ust input { max-width: 100%; box-sizing: border-box; }
+.me-gp-ust > .me-soluk { align-self: center; }
+.me-gp-tablo td, .me-gp-tablo th { white-space: nowrap; }
+.me-gp-tablo td:not(:first-child), .me-gp-tablo th:not(:first-child) { text-align: right; }
+@media (max-width: 599px) { .me-gp { gap: var(--b2); } .me-gp-ust { align-items: stretch; } .me-gp-ust label { flex: 1 1 130px; } .me-gp-ust select, .me-gp-ust input { width: 100%; } }
 @media (max-width: 599px) { .me-dk-salonlar { gap: var(--b1); } .me-dk-kutu { padding: var(--b1) var(--b2); } .me-dk-kutu b { font-size: var(--t-m); } .me-dk-toplam b { font-size: var(--t-l); } .me-dk-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

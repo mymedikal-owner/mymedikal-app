@@ -72,7 +72,7 @@
     setInterval(tik, 1000); setTimeout(tik, 50);
   }
   function rozetBetik() {
-    var T = { canli: MM.t('Canlı'), kismi: MM.t('{n} hatta veri gecikmeli'), tumu: MM.t('Veri gecikmeli (son: {t})'), kart: MM.t('Veri gecikmeli') };
+    var T = { canli: MM.t('Canlı'), kismi: MM.t('{n} hatta veri gecikmeli'), tumu: MM.t('Veri saati: {t} (gecikmeli)'), kart: MM.t('Gecikmeli veri') };
     var kod = '(' + rozetYama.toString() + ')(' + rozetMantik.toString() + ',' + JSON.stringify(T) + ');';
     return '<script>' + kod.replace(/<\//g, '<\\/') + '<\/script>';
   }
@@ -153,7 +153,7 @@
         }
       }
       var rozet = G.tazelik(tarih ? new Date(tarih) : null, taze ? 'taze' : 'eski'), not = null;
-      if (m && !taze) not = h('span', { sinif: 'mk-not', metin: m.taze > 0 ? MM.t('{n} hatta veri gecikmeli').replace('{n}', m.gecikmeli) : MM.t('Veri gecikmeli (son: {t})').replace('{t}', tarih ? new Date(tarih).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '—') });
+      if (m && !taze) not = h('span', { sinif: 'mk-not', metin: m.taze > 0 ? MM.t('{n} hatta veri gecikmeli').replace('{n}', m.gecikmeli) : MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', tarih ? new Date(tarih).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '—') });
       if (!m) not = h('span', { sinif: 'mk-not', metin: MM.t('Veri yok') });
       ozetKap.appendChild(h('div', { sinif: 'mk-rozet-sira' }, [rozet, not]));
       var ks = p && p.kaynak ? p.kaynak : null;

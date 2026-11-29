@@ -74,7 +74,7 @@
 .me-gp { display: grid; gap: var(--b3); margin-bottom: var(--b3); }
 .me-gp-ust select, .me-gp-ust input { max-width: 100%; box-sizing: border-box; }
 .me-gp-ust > .me-soluk { align-self: center; }
-.me-gp-tablo td, .me-gp-tablo th { white-space: nowrap; }
+.me-gp-tablo td, .me-gp-tablo th { overflow-wrap: anywhere; }
 .me-gp-tablo td:not(:first-child), .me-gp-tablo th:not(:first-child) { text-align: right; }
 @media (max-width: 599px) { .me-gp { gap: var(--b2); } .me-gp-ust { align-items: stretch; } .me-gp-ust label { flex: 1 1 130px; } .me-gp-ust select, .me-gp-ust input { width: 100%; } }
 @media (max-width: 599px) { .me-dk-salonlar { gap: var(--b1); } .me-dk-kutu { padding: var(--b1) var(--b2); } .me-dk-kutu b { font-size: var(--t-m); } .me-dk-toplam b { font-size: var(--t-l); } .me-dk-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

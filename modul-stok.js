@@ -10,6 +10,15 @@
     if (window.MMVeri.mod() === 'graph') return !!window.MMVeri.ozelErisim('dmo-maliyet');   
     return ['yonetim', 'finans', 'muhasebe'].indexOf(MM.rol()) >= 0;
   }
+   
+  function adOku(ad, kod) { var s = String(ad == null ? '' : ad).trim(); return (s && !/^[—–\-.\s]+$/.test(s)) ? s : String(kod == null ? '' : kod); }
+   
+  function miktarSpanlar(o) {
+    var l = [h('span', { metin: 'Serbest ' + sayiYaz(o.serbest, o.birim) })];
+    if (o.kalite > 0) l.push(h('span', { metin: 'Kalite ' + sayiYaz(o.kalite, o.birim) }));
+    if (o.bloke > 0) l.push(h('span', { metin: 'Bloke ' + sayiYaz(o.bloke, o.birim) }));
+    return l;
+  }
   function sayiYaz(n, br) { if (n == null || !isFinite(n) || n < 0) return '—'; return G.say(n, n % 1 && n < 100 ? 2 : 0) + (br ? ' ' + br : ''); }
   function kalanGun(skt) {
     if (!skt) return null; var p = String(skt).slice(0, 10).split('-'), b = Date.UTC(+p[0], +p[1] - 1, +p[2]), t = new Date();
@@ -86,7 +95,7 @@
     }
     function partiAyrinti(o) {   
       function d(ad, v) { return h('div', { sinif: 'alt' }, [h('strong', { metin: ad + ': ' }), (v == null || v === '') ? '—' : String(v)]); }
-      return G.sheet((o.ad || o.kod || ''), function () {
+      return G.sheet(adOku(o.ad, o.kod), function () {
         var k = h('div', { sinif: 'ust-bosluk' }), alanlar = [
           d(T('Malzeme kodu', 'Material code'), o.kod), d(T('Şirket', 'Company'), o.sirket), d(T('Depo', 'Warehouse'), o.depoAd ? o.depoAd + (o.depoKod ? ' (' + o.depoKod + ')' : '') : o.depoKod), d(T('Malzeme türü', 'Material type'), turAd(o.tur)),
           d('Lot', o.lot), d(T('Tedarikçi lotu', 'Supplier batch'), o.tedLot), d(T('Parti oluşturma tarihi', 'Batch created'), tarihYaz(o.lotTarihi)), d('EAN / UBB', o.ean), d(T('Satınalma talep no', 'Requisition no.'), o.talep),
@@ -99,10 +108,10 @@
       });
     }
     function satirCiz(o) {
-      var miktar = h('div', { sinif: 's41-miktar' }, [h('span', { metin: 'Serbest ' + sayiYaz(o.serbest, o.birim) }), h('span', { metin: 'Kalite ' + sayiYaz(o.kalite, o.birim) }), h('span', { metin: 'Bloke ' + sayiYaz(o.bloke, o.birim) })]);
+      var miktar = h('div', { sinif: 's41-miktar' }, miktarSpanlar(o));
       var sag = h('div', { sinif: 'sag' }, [sktYaz(o)]);
       var alt = [o.lotHata ? '⚠' : null, o.kod, o.sirket, o.lot ? 'Lot ' + o.lot : null].filter(Boolean).join(' · ');
-      var ad = (o.planda ? '★ ' : '') + (o.ad || o.kod);
+      var ad = (o.planda ? '★ ' : '') + adOku(o.ad, o.kod);
       var el = h('div', { sinif: 's41-satir stk tikla', role: 'button', tabIndex: 0, 'aria-label': ad + ' — ' + T('ayrıntı', 'details') }, [h('div', { sinif: 'ad', metin: ad }), sag, h('div', { sinif: 'alt stk-kod', metin: alt }), h('div', { sinif: 'alt stk-mik' }, [miktar])]);
       var ac = function () { partiAyrinti(o).ac(); };
       el.addEventListener('click', ac); el.addEventListener('keydown', function (e) { if (e.key === 'Enter') ac(); });
@@ -126,10 +135,10 @@
       return sira;
     }
     function urunCiz(u) {
-      var miktar = h('div', { sinif: 's41-miktar' }, [h('span', { metin: 'Serbest ' + sayiYaz(u.serbest, u.birim) }), h('span', { metin: 'Kalite ' + sayiYaz(u.kalite, u.birim) }), h('span', { metin: 'Bloke ' + sayiYaz(u.bloke, u.birim) })]);
+      var miktar = h('div', { sinif: 's41-miktar' }, miktarSpanlar(u));
       var skt = u.enKalan == null ? h('span', { sinif: 'soluk', metin: '—' }) : (u.enKalan < 0 ? (function () { var e = h('span', { sinif: 's41-skt-gecmis', metin: '⚠ ' + u.gecmis + T(' parti SKT geçmiş', ' batches past expiry') }); e.style.color = 'var(--kirmizi)'; e.style.fontWeight = '700'; return e; })() : h('span', { sinif: u.enKalan <= 90 ? 's41-skt-uyari' : '', metin: T('En yakın SKT ', 'Nearest expiry ') + u.enKalan + (EN ? ' days' : ' gün') }));
       var alt = [u.kod, u.sirket, u.parti + T(' parti', ' batches'), turAd(u.tur), u.ean ? 'EAN/UBB ' + u.ean : null].filter(Boolean).join(' · ');
-      var el = h('div', { sinif: 's41-satir stk' }, [h('div', { sinif: 'ad', metin: (u.planda ? '★ ' : '') + (u.ad || u.kod) }), h('div', { sinif: 'sag' }, [skt]), h('div', { sinif: 'alt stk-kod', metin: alt }), h('div', { sinif: 'alt stk-mik' }, [miktar])]);
+      var el = h('div', { sinif: 's41-satir stk' }, [h('div', { sinif: 'ad', metin: (u.planda ? '★ ' : '') + adOku(u.ad, u.kod) }), h('div', { sinif: 'sag' }, [skt]), h('div', { sinif: 'alt stk-kod', metin: alt }), h('div', { sinif: 'alt stk-mik' }, [miktar])]);
       var l = [];
       if (u.lotHata) l.push(rozet('⚠ ' + u.lotHata + T(' partide lot 10 hane değil', ' batches not 10 digits'), 'var(--kirmizi)'));
       if (u.hareketsiz) l.push(rozet(T('60+ gün hareketsiz', '60+ days inactive'), '#b26a00'));

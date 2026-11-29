@@ -180,9 +180,19 @@
   }
   function hyaSatir(k) {
     var h = MM.gr.h;
+    var DURUM = { acik: 'Açık', kapali: 'Kapalı', tamam: 'Tamamlandı', bekliyor: 'Bekliyor', iptal: 'İptal', gecikmis: 'Gecikmiş', bilinmiyor: 'Durum bilinmiyor' };
+    var okunur = function (s) {
+      return String(s == null ? '' : s).split(' · ').map(function (p) {
+        p = p.trim();
+        var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ][\d:.]+Z?)?$/.exec(p);
+        if (m) return m[3] + '.' + m[2] + '.' + m[1];
+        return DURUM[p.toLowerCase()] || p;
+      }).filter(function (p, i, a) { return p && a.indexOf(p) === i; }).join(' · ');   
+    };
+    var bag = okunur([k.b, k.d].filter(Boolean).join(' · '));
     return h('a', { href: k.r, sinif: 'hya-sonuc', onclick: function (e) { e.preventDefault(); hyaGit(k.r); } }, [
       h('span', { sinif: 'hya-ad', metin: k.a }),
-      h('span', { sinif: 'hya-bag soluk kucuk', metin: (k.b || '') + (k.d ? (k.b ? ' · ' : '') + k.d : '') })
+      h('span', { sinif: 'hya-bag soluk kucuk', metin: bag })
     ]);
   }
   function hyaCiz() {

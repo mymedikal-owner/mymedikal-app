@@ -76,6 +76,13 @@
     var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     var p = String(ay || '').split('-'); return AYLAR[+p[1] - 1] ? AYLAR[+p[1] - 1] + ' ' + p[0] : String(ay || '—');
   }
+   
+  function redSebep(s) {
+    var t = String(s || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+    while (t.slice(-1) === ')' && (t.split(')').length > t.split('(').length)) t = t.slice(0, -1).trim();
+    if (t.length > 140) { t = t.slice(0, 140); t = t.slice(0, Math.max(t.lastIndexOf(' '), 60)).replace(/[,;:(\s]+$/, '') + '…'; }
+    return t || 'Ayrıntı belirtilmemiş';
+  }
   function faturaOzetTab(kok) {
     var yuk = null, hata = null, canli = true, sadeceAcik = true;
     function para(n) { return MM.s41 ? MM.s41.para(n) : String(n); }
@@ -100,7 +107,7 @@
         kutu.appendChild(h('div', { sinif: 'mh-satir', style: '--isaret:' + (k.iptal ? 'var(--sari)' : 'var(--kritik)') }, [
           h('div', { sinif: 'mh-satir-ust' }, [h('b', { metin: k.no }), h('span', { sinif: 'soluk kucuk', metin: (SIRKET_AD[k.sirket] || k.sirket) + ' · ' + tarihTR(k.tarih) + ' · ' + k.grup })]),
           karar(k),
-          k.sebep ? h('p', { sinif: 'mh-not', metin: k.red_turu + ': ' + k.sebep }) : (k.red_turu ? h('p', { sinif: 'mh-not', metin: k.red_turu }) : null)]));
+          k.sebep ? h('p', { sinif: 'mh-not', metin: (k.red_turu ? k.red_turu + ': ' : '') + redSebep(k.sebep) }) : (k.red_turu ? h('p', { sinif: 'mh-not', metin: k.red_turu }) : null)]));
       });
       if (gor.length > ilk.length) kutu.appendChild(h('p', { sinif: 'soluk kucuk', metin: 'Gösterilen ilk ' + ilk.length + ' kayıt; toplam ' + gor.length + '.' }));
       return G.kart({ baslik: 'Red alan faturalar', alt: ac.filter(function (k) { return !k.iptal; }).length + ' iptal edilmemiş · ' + ac.length + ' bilgi bekleyen', govde: kutu });

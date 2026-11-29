@@ -239,7 +239,6 @@
         { ad: 'İKN', k: 'ikn', ciz: function (r) { return r.ikn || '—'; } },
         { ad: 'İl', k: 'il', ciz: function (r) { return r.il || '—'; } },
         { ad: 'Ürün grubu', k: 'urun_grubu', ciz: function (r) { return GRUP_AD[r.urun_grubu] || r.urun_grubu || '—'; } },
-        { ad: 'Miktar', k: 'miktar', sag: true, ciz: function (r) { return say(r.miktar); } },
         { ad: 'Sevk edilen', k: 'sevk_edilen_adet', sag: true, ciz: function (r) { return say(r.sevk_edilen_adet); } },
         { ad: 'Teslim adet', k: 'teslim_adet', sag: true, ciz: function (r) { return say(r.teslim_adet); } },
         { ad: 'Teslim kanıtı yok (adet)', k: 'kanit_yok_adet', sag: true, ciz: function (r) { return sdBasla(r) ? '—' : say(r.kanit_yok_adet); } },

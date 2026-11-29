@@ -188,9 +188,9 @@
       if (fiyatVar) eylem.appendChild(h('button', { type: 'button', sinif: 'dugme ih-fiyat-dugme', 'aria-expanded': durum.fiyat[ih.id] ? 'true' : 'false', onclick: function () { durum.fiyat[ih.id] = !durum.fiyat[ih.id]; yeniden(); } }, ['Fiyat önerisi']));
       if (!SAHA) {
         mail = h('a', { sinif: 'dugme ih-mail-dugme', href: mailHref(ih), hidden: !mailHref(ih), metin: 'Mail at' });
-        eylem.appendChild(mail);
+        if (!fiyatVar || durum.fiyat[ih.id]) eylem.appendChild(mail);   
         kap.appendChild(eylem);
-        kap.appendChild(h('p', { sinif: 'ih-ipucu', metin: 'Asistan önerili tabloyu kontrol edip size mail eder' }));
+        if (!fiyatVar || durum.fiyat[ih.id]) kap.appendChild(h('p', { sinif: 'ih-ipucu', metin: 'Asistan önerili tabloyu kontrol edip size mail eder' }));
       }
       if (fiyatVar && durum.fiyat[ih.id]) { var fp = fiyatPaneli(ih); fp.setAttribute('data-fiyat', '1'); kap.appendChild(fp); }
       return kap;
@@ -219,7 +219,7 @@
       var ust2 = h('button', { type: 'button', sinif: 'ih-kart-ust', 'aria-haspopup': 'dialog', onclick: function () { detayAc(ih); } }, [
         h('span', { sinif: 'ih-kurum', metin: ih.kurum || ih.id }),
         h('span', { sinif: 'ih-meta' }, [ih.ikn ? h('span', { sinif: 'ih-ikn', metin: 'İKN ' + ih.ikn }) : null, h('span', { sinif: 'ih-son' + (acil ? ' acil' : ''), metin: sonMetin })]),
-        h('span', { sinif: 'ih-meta' }, [h('span', { sinif: 'etiket', metin: durumMetin(ih.durum_etiket) }), h('span', { sinif: 'ih-say', metin: (ih.ilgili_kalem == null ? 0 : ih.ilgili_kalem) + ' ilgili kalem' + (ih.kalem_sayisi ? ' · ' + ih.kalem_sayisi + ' kalem' : '') })])]);
+        h('span', { sinif: 'ih-meta' }, [h('span', { sinif: 'etiket', metin: durumMetin(ih.durum_etiket) }), h('span', { sinif: 'ih-say', metin: ((ih.ilgili_kalem > 0) ? ih.ilgili_kalem + ' ilgili kalem' : 'Bizimle ilgili kalem yok') + (ih.kalem_sayisi ? ' · ' + ih.kalem_sayisi + ' kalem' : '') })])]);
       return h('article', { sinif: 'ih-kart' + (ih.bolum === 'dmo' ? ' dmo' : ' dis') }, [ust2]);
     }
 
@@ -239,15 +239,19 @@
       var v = yuk.veri || {}, tum = Array.isArray(v.ihaleler) ? v.ihaleler : [];
       var dkG = MM.yasDk(v.zaman);
       ust.appendChild(G.tazelik(v.zaman, (v.eski === true || dkG == null || dkG > ESKI_DK) ? 'eski' : 'taze'));
-      var acikSay = tum.length, ilgSay = 0, yedi = 0, karar = 0;
-      tum.forEach(function (x) { ilgSay += x.ilgili_kalem || 0; var g = kalanGun(x.son_tarih); if (g != null && g >= 0 && g <= 7) yedi++; if (x.durum === 'karar-bekleniyor') karar++; });
       var ozetKap = h('div', { sinif: 'ih-ozet' });
       ust.appendChild(ozetKap);
-      ozetKap.appendChild(G.ozetSerit([
-        { baslik: 'Açık ihale', deger: sayiYaz(acikSay), ikon: 'belge' },
-        { baslik: 'İlgili kalem', deger: sayiYaz(ilgSay), ikon: 'stok' },
-        { baslik: '7 gün içinde son tarih', deger: sayiYaz(yedi), ikon: 'saat', durum: yedi ? 'uyari' : null },
-        { baslik: 'Karar bekleyen', deger: sayiYaz(karar), ikon: 'uyari' }], { en: 4 }));
+       
+      function ozetYaz(kayitlar) {
+        var ilgSay = 0, yedi = 0, karar = 0;
+        kayitlar.forEach(function (x) { ilgSay += x.ilgili_kalem || 0; var g = kalanGun(x.son_tarih); if (g != null && g >= 0 && g <= 7) yedi++; if (x.durum === 'karar-bekleniyor') karar++; });
+        ozetKap.textContent = '';
+        ozetKap.appendChild(G.ozetSerit([
+          { baslik: 'Açık ihale', deger: sayiYaz(kayitlar.length), ikon: 'belge' },
+          { baslik: 'İlgili kalem', deger: sayiYaz(ilgSay), ikon: 'stok' },
+          { baslik: '7 gün içinde son tarih', deger: sayiYaz(yedi), ikon: 'saat', durum: yedi ? 'uyari' : null },
+          { baslik: 'Karar bekleyen', deger: sayiYaz(karar), ikon: 'uyari' }], { en: 4 }));
+      }
       var sayDmo = tum.filter(function (x) { return x.bolum === 'dmo'; }).length;
       ust.appendChild(G.segment([['dmo', 'DMO', sayDmo], ['dis', 'DMO dışı', tum.length - sayDmo]], durum.sekme, function (id) { durum.sekme = id; ciz(); }, { ad: 'İhale türleri' }));
       var eskiBolum = (function () { var b = v.bolumler || {}, o = durum.sekme === 'dmo' ? b.dmo : b.dis, dk = o ? MM.yasDk(o.zaman) : null; return !o || o.eski === true || dk == null || dk > ESKI_DK; })();
@@ -263,6 +267,7 @@
           if (n) { var ham = [x.kurum, x.ikn, x.id].concat((x.kalemler || []).map(function (k) { return k.tanim; })).join(' '); if ((MM.aramaNorm ? MM.aramaNorm(ham) : ham.toLowerCase()).indexOf(n) < 0) return false; }
           return true;
         });
+        ozetYaz(liste);
         liste.sort(function (a, b) { var ga = kalanGun(a.son_tarih), gb = kalanGun(b.son_tarih); if (ga == null) ga = 99999; if (gb == null) gb = 99999; return ga - gb; });
         if (!liste.length) { liste2.appendChild(G.bos({ baslik: 'İhale yok', metin: durum.ilgiliYalniz || durum.grup !== 'hepsi' || n ? 'Bu filtreyle eşleşen ihale yok.' : 'Şu an açık ihale görünmüyor.' })); return; }
         var kritikSayisi = liste.filter(function (x) { var g = kalanGun(x.son_tarih); return g != null && g >= 0 && g <= 7; }).length;

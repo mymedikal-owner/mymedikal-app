@@ -205,7 +205,7 @@
     var o = ozet(hz), bug = gun0(hz.now), gunluk = [0, 0, 0, 0, 0, 0, 0, 0];
     hz.liste.forEach(function (x) { if (x.d.grup === 'yolda' && x.d.arr != null) { var i = gun0(x.d.arr) - bug; if (i >= 0 && i < 8) gunluk[i]++; } });
     return h('div', { sinif: 'kpi-izgara eld-kpi' }, [
-      G.kpi({ baslik: 'Yoldaki konteyner', deger: String(o.yolda), ikon: 'gemi', alt: o.yoldaAdet ? sayi(Math.round(o.yoldaAdet / 1e5) / 10, 1) + ' milyon adet yolda' : null, tikla: function () { git('yolda'); } }),
+      G.kpi({ baslik: 'Yoldaki konteyner', deger: String(o.yolda), ikon: 'gemi', alt: (o.yoldaAdet ? sayi(Math.round(o.yoldaAdet / 1e5) / 10, 1) + ' milyon adet yolda · ' : '') + MM.t('kalkmış, henüz varmamış (kalkış öncesi dahil değil)'), tikla: function () { git('yolda'); } }),
       G.kpi({ baslik: 'Bu hafta varacak', deger: String(o.hafta), ikon: 'takvim', spark: gunluk, sparkAd: 'Önümüzdeki 8 günde günlük varış sayısı', alt: '7 gün içinde ETA · çizgi: günlük varış', durum: o.hafta ? 'uyari' : null, tikla: function () { git('takvim'); } }),
       G.kpi({ baslik: 'Limanda bekleyen', deger: String(o.limanda), ikon: 'kutu', tikla: function () { git('liman'); } }),
       G.kpi({ baslik: 'Serbest süresi dolan', deger: String(o.dolan), ikon: 'uyari', durum: o.dolan ? 'kritik' : null, alt: o.dolan ? 'demuraj/ardiye işliyor olabilir' : 'süresi dolan yok', tikla: function () { git('liman'); } })

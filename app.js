@@ -105,7 +105,7 @@
     { id: 'isg', ad: 'İSG', aktif: true },
     { id: 'nakliye', ad: 'Nakliye', aktif: true },
     { id: 'sterilizasyon', ad: 'Sterilizasyon', aktif: true },
-    { id: 'uretim-plan', ad: 'Üretim Planı', kisa: 'Plan', aktif: true },
+    { id: 'uretim-plan', ad: 'Üretim Planı', kisa: 'Plan', aktif: true, veriDosyasi: 'uretim-plan' },   
     { id: 'ihale', ad: 'İhaleler', aktif: true },
     { id: 'kalite-yukle', ad: 'Kalite bildir', aktif: true, menuAlt: 'kalite' },   
     { id: 'nakliye-yukle', ad: 'Yükleme', aktif: true, nakliyeci: true },
@@ -172,7 +172,20 @@
       if (!ilk) { git(); if (window.MM.bildirimTazele) window.MM.bildirimTazele(); }   
     }
   }
+  var BOS = [];   
+  function bosYokla() {
+    var V = window.MMVeri; if (!V || V.demo() || V.kisitli()) return;
+    MODULLER_TUM.forEach(function (m) {
+      if (!m.veriDosyasi || BOS.indexOf(m.id) >= 0 || !modAcik(m.id)) return;
+      V.oku(m.id, m.veriDosyasi).then(function () { }, function (e) {
+        if (!e || e.kod !== 'bulunamadi' || BOS.indexOf(m.id) >= 0) return;
+        BOS.push(m.id);
+        if (kurulu) { filtrele(); menuKur(); }
+      });
+    });
+  }
   window.MM.acikHazir = bayrakOku();
+  window.MM.acikHazir.then(function () { try { bosYokla(); } catch (e) { } }, function () { });
   window.MM.bayrakYenile = bayrakOku;   
   
   var DEMO_KAPALI = ['kalite-yukle', 'nakliye-yukle', 'asistan', 'toplanti', 'mesaj', 'ik', 'onay', 'yonetim'];
@@ -198,6 +211,7 @@
       if (m.gizlilik) return true;   
       var r = (window.MM_AYAR.roller || {})[m.id];
       if (KAPALI.indexOf(m.id) >= 0 && m.id !== 'ana') return false;   
+      if (BOS.indexOf(m.id) >= 0) return false;   
       if (ym && ACIK && VARSAYILAN_ACIK && VARSAYILAN_ACIK.indexOf(m.id) >= 0 && !modAcik(m.id)) return false;   
       if (!ym && !modAcik(m.id)) return false;   
       if (YUKLENDI && m.id !== 'ana' && !m.onizleme && !window.MM.moduller[m.id]) return false;   
@@ -231,13 +245,11 @@
       null
     ]);
   }
-  var YAKINDA_ILK = -1, BAR = {};
-  var yakindaAcik = false, yakindaDugme = null;
+  var BAR = {};
   var digerDugme = h('button', { type: 'button', sinif: 'menu-oge menu-diger', 'aria-haspopup': 'true', 'aria-controls': 'diger-sheet', 'aria-expanded': 'false' }, [ikon('diger'), h('span', { sinif: 'ad', metin: 'Diğer' })]);
   function kayarIpucu() { sheet.classList.toggle('kayar', sheet.scrollHeight > sheet.clientHeight + 4 && sheet.scrollTop + sheet.clientHeight < sheet.scrollHeight - 4); }   
   sheet.addEventListener('scroll', kayarIpucu);
   digerDugme.addEventListener('click', function () { sheet.hidden = !sheet.hidden; digerDugme.setAttribute('aria-expanded', String(!sheet.hidden)); if (!sheet.hidden) { sheet.scrollTop = 0; kayarIpucu(); } });
-  function yakindaGoster(ac) { yakindaAcik = ac; Array.prototype.forEach.call(menu.querySelectorAll('.menu-oge.onizleme'), function (e) { e.classList.toggle('gizli', !ac); }); if (yakindaDugme) yakindaDugme.setAttribute('aria-expanded', String(ac)); }
   
 
 
@@ -298,7 +310,6 @@
   }
   function menuKur() {   
   menu.textContent = ''; sheet.textContent = ''; sheet.hidden = true; if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
-  YAKINDA_ILK = -1; yakindaDugme = null; yakindaAcik = false;
   
   
   BAR = {};
@@ -349,10 +360,29 @@
     location.replace(adres);   
     return true;
   }
+  var ESKI_ROTA = { musteri: 'siparis/musteriler', mali: 'muhasebe', pano: 'makineler', fabrika: 'makineler' };   
   function git() {
     if (toplantiYonlendir()) return;
     var id = yolParcalari()[0] || 'ana';
     var m = MODULLER.filter(function (x) { return x.id === id; })[0];
+    var KISITLI = !!(window.MMVeri && window.MMVeri.kisitli && window.MMVeri.kisitli());   
+    if (!m && !KISITLI && ESKI_ROTA[id]) {   
+      var eHedef = ESKI_ROTA[id], eId = eHedef.split('/')[0];
+      if (MODULLER.some(function (x) { return x.id === eId; }) && history.replaceState) { try { history.replaceState(null, '', location.pathname + location.search + '#' + eHedef); } catch (e) { } return git(); }
+    }
+    if (!m && !BAYRAK_BEKLE && !KISITLI && !MODULLER_TUM.some(function (x) { return x.id === id; })) {   
+      Array.prototype.forEach.call(menu.querySelectorAll('[data-modul]'), function (a) { a.classList.remove('secili'); a.removeAttribute('aria-current'); });
+      sheet.hidden = true;
+      if (aktifTemizle) { aktifTemizle(); aktifTemizle = null; }
+      icerik.textContent = '';
+      document.title = 'Sayfa bulunamadı — MY Medikal';
+      icerik.appendChild(h('section', { sinif: 'yakinda-kutu' }, [
+        h('h2', { metin: 'Bu sayfa bulunamadı' }),
+        h('p', { metin: 'Bağlantı eski olabilir ya da bu bölüme erişiminiz yok.' }),
+        h('a', { href: '#ana', sinif: 'mini-dugme', metin: 'Ana sayfaya dön' })]));
+      icerik.scrollTop = 0; window.scrollTo(0, 0);
+      return;
+    }
     if (!m) { m = MODULLER[0]; if (id !== m.id && history.replaceState) { try { history.replaceState(null, '', location.pathname + location.search + '#' + m.id); } catch (e) { } } }   
     Array.prototype.forEach.call(menu.querySelectorAll('[data-modul]'), function (a) {
       var on = a.getAttribute('data-modul') === (altMenu(m) || m.id);

@@ -133,9 +133,8 @@
    
   var palet = null, sonOdak = null, tum = [], secimNo = 0, gorunen = [];
   var EYLEMLER = [
-    { tur: 'Eylem', ad: 'Temayı değiştir (açık / koyu)', alt: 'Görünüm', fn: function () { tema.click(); } },
+     
     { tur: 'Eylem', ad: 'Bildirimleri aç', alt: 'Uyarılar', fn: function () { setTimeout(function () { zil.click(); }, 50); } },
-    { tur: 'Eylem', ad: 'Tanıtımı yeniden göster', alt: 'Kısa tur', fn: function () { MM.tanitimAc && MM.tanitimAc(); } },
     { tur: 'Eylem', ad: 'Verileri yenile', alt: 'Kaynakları yeniden oku', fn: function () { veriAl(true).then(function () { MM.bildirimYenile && MM.bildirimYenile(); }).catch(function () { }); } }
   ];
   function normal(s) { return (s || '').toLocaleLowerCase('tr'); }

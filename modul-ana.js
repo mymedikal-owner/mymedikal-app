@@ -136,7 +136,7 @@
     if (id === 'dmo') {
       if (!ek.dmo || !ek.dmo.veri || !ek.dmo.veri.toplam) return null; v = ek.dmo.veri; var t = v.toplam;
       if (t.siparis_sayisi == null) return null;
-      return { sayi: String(t.siparis_sayisi), birim: 'açık sipariş · MY+DAY', alt: t.kalan != null ? 'kalan ' + sayi(t.kalan) + ' adet' : '', ton: null, asof: v.uretim_zamani ? String(v.uretim_zamani).replace(' ', 'T') + '+03:00' : null };
+      return { sayi: String(t.siparis_sayisi), birim: 'açık sipariş · MY+DAY (tüm ihale ve doğrudan)', alt: t.kalan != null ? 'kalan ' + sayi(t.kalan) + ' adet' : '', ton: null, asof: v.uretim_zamani ? String(v.uretim_zamani).replace(' ', 'T') + '+03:00' : null };
     }
     return null;   
   }
@@ -150,11 +150,9 @@
       var baslik = ac ? 'Dikkat gerekiyor' : (iz ? 'Takip gerekiyor' : (kutular.some(function (x) { return x.k; }) ? 'Her şey yolunda' : 'Veri bekleniyor'));
       var tikla = ac > 0 || iz > 0, ceviriH = MM.t || function (x) { return x; };
       var heroIc = [h('div', { sinif: 'kh-k', metin: 'Şirket bugün' }), h('div', { sinif: 'kh-b', metin: baslik }),
-        h('div', { sinif: 'kh-t' }, [h('div', null, [h('b', { metin: String(ac) }), 'acil']), h('div', null, [h('b', { metin: String(iz) }), 'izlenen']), h('div', null, [h('b', { metin: String(yol) }), 'yolunda'])])];
-      if (tikla) {
-        heroIc.push(h('span', { sinif: 'kh-git', 'aria-hidden': 'true' }, [gr.ikon('sag', 16)]));
-        kap.appendChild(h('button', { type: 'button', sinif: 'kom-hero kom-hero-dugme ' + (ac ? 'k' : 'u'), 'aria-label': ceviriH('Dikkat gerektirenleri göster'), onclick: function () { var z = document.getElementById('zil'); if (z) z.click(); } }, heroIc));
-      } else kap.appendChild(h('div', { sinif: 'kom-hero i' }, heroIc));
+        h('div', { sinif: 'kh-t' }, [h('div', null, [h('b', { metin: String(ac) }), MM.t('bölümde acil')]), h('div', null, [h('b', { metin: String(iz) }), MM.t('bölümde izlenen')]), h('div', null, [h('b', { metin: String(yol) }), MM.t('bölüm yolunda')])])];
+       
+      kap.appendChild(h('div', { sinif: 'kom-hero ' + (tikla ? (ac ? 'k' : 'u') : 'i') }, heroIc));
     }
     var izg = h('div', { sinif: 'kom-izgara' });
     kutular.forEach(function (x) {

@@ -119,7 +119,7 @@
     }
     function genel(v) {
       var f = document.createDocumentFragment(), o = v.ozet || {}, H = (v.hastaneler || []).slice().sort(function (a, b) { return (b.dikkat_skoru || 0) - (a.dikkat_skoru || 0); });
-      f.appendChild(h('div', { sinif: 'skk-ozet' }, [G.ozetSerit([kutu('Son 12 ay olay', G.say(o.olay_12ay), null), kutu('Açık olay', G.say(o.acik_olay), null), kutu('Hastane sayısı', G.say(o.hastane_sayisi), null), SAHA ? null : kutu('Ceza kesintisi (toplam, MY+DAY)', tl(o.ceza_toplam_tl), null)].filter(Boolean), { en: 4 })]));
+      f.appendChild(h('div', { sinif: 'skk-ozet' }, [G.ozetSerit([kutu('Son 12 ay olay (açık+kapalı)', G.say(o.olay_12ay), null), kutu('Açık olay (kapanmamış)', G.say(o.acik_olay), null), kutu('Hastane sayısı', G.say(o.hastane_sayisi), null), SAHA ? null : kutu('Ceza kesintisi (toplam, MY+DAY)', tl(o.ceza_toplam_tl), null)].filter(Boolean), { en: 4 })]));
       f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.segment([['genel', 'Genel görünüm'], ['oncelik', 'Öncelik sırası'], ['dagilim', 'Şikâyet türleri']], st.sekme, function (k) { st.sekme = k; st.osec = null; ciz(); }, { ad: 'Görünüm' })]));
       if (st.sekme === 'oncelik') { f.appendChild(oncelikGorunum()); return f; }
       if (st.sekme === 'dagilim') { f.appendChild(dagilim(v, H)); return f; }

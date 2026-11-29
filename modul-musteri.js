@@ -161,7 +161,7 @@
       if (d.ornek === true && !(v && v.ornek === true)) f.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
       var gec =G2.filter(function (g) { return g.anahtar === 'gecikmis'; })[0];
       f.appendChild(h('div', { sinif: 'ml-kpi-izgara' }, [
-        ml('Açık sipariş', adet(A.toplam_adet), tl(A.toplam_tutar_tl)),
+        ml('Açık sipariş (tüm müşteriler)', adet(A.toplam_adet), tl(A.toplam_tutar_tl)),
         ml('Teslim tarihi geçmiş', adet(gec ? gec.siparis_adedi : 0), gec && gec.siparis_adedi ? tl(gec.tutar_tl) : null),
         ml('Açık ihale / DMO alımı', ih ? adet((ih.liste || []).length) : '—', ih && ih.tarihsiz ? ih.tarihsiz + (EN ? ' without date' : ' tanesinde son tarih yok') : null),
         ml('Son 3 ay ortalaması', tl(ci.son_3_ay_ortalamasi), EN ? 'actual, not a forecast' : 'gerçekleşen ay başına müşteri faturası')]));
@@ -230,7 +230,7 @@
       f.appendChild(h('div', { sinif: 'ml-kpi-izgara' }, [
         ml('Müşteri sayısı', adet(o.musteri_sayisi), null), ml('Müşteri faturası (son 12 ay)', tl(o.ciro_son12_tl), null),
         ml('Müşteri faturası (bu yıl)', tl(o.ciro_yil_tl), o.degisim_yuzde != null ? yuzde(o.degisim_yuzde) + (EN ? ' vs last year' : ' geçen yıla göre') : null),
-        ml('Açık sipariş', adet(o.acik_siparis_adedi), o.acik_siparis_tutari_tl ? tl(o.acik_siparis_tutari_tl) : null)]));
+        ml('Açık sipariş (listedeki müşteriler)', adet(o.acik_siparis_adedi), o.acik_siparis_tutari_tl ? tl(o.acik_siparis_tutari_tl) : null)]));
       f.appendChild(h('div', { sinif: 'soluk kucuk', metin: 'DAY ve şirket içi satışlar hariç' }));
       f.appendChild(h('div', { sinif: 's41-bar' }, [inp, sonucKok]));
       sonucCiz(v);

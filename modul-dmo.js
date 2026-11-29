@@ -107,7 +107,7 @@
       var a = (o.esik * 3.6 - 90) * Math.PI / 180, r1 = (o.ikinci != null ? 26 : 34), r2 = 49;
       svg.appendChild(sv('line', { x1: 50 + r1 * Math.cos(a), y1: 50 + r1 * Math.sin(a), x2: 50 + r2 * Math.cos(a), y2: 50 + r2 * Math.sin(a), class: 'dm-hk-esik' }));
     }
-    var kap = h('div', { sinif: 'dm-halka' + (o.sinif ? ' ' + o.sinif : ''), style: '--hk:' + boy + 'px;width:' + boy + 'px;height:' + boy + 'px', role: 'img', 'aria-label': o.ad || '' }, [svg,
+    var kap = h('div', { sinif: 'dm-halka' + (o.ikinci != null ? ' cift' : '') + (o.sinif ? ' ' + o.sinif : ''), style: '--hk:' + boy + 'px;width:' + boy + 'px;height:' + boy + 'px', role: 'img', 'aria-label': o.ad || '' }, [svg,
       h('div', { sinif: 'dm-hk-merkez' }, [h('strong', { metin: vd == null ? (o.yok || 'veri yok') : o.merkez }), o.alt ? h('small', { metin: o.alt }) : null])]);
     return kap;
   }
@@ -236,21 +236,22 @@
     function belgeSatiri(b, esl) {
       var ir = (b.irsaliye_no || []).concat((b.eirsaliye_no || []).map(function (x) { return x + ' (e-irsaliye)'; }));
       return h('article', { sinif: 'dm-sp' }, [
-        h('div', { sinif: 'dm-sp-ust' }, [h('strong', { metin: b.hastane || 'Hastane okunamadı' }), h('span', { sinif: 'dm-temlik', metin: BELGE_TUR[b.tur] || b.tur })]),
+        h('div', { sinif: 'dm-sp-ust' }, [h('strong', { metin: b.hastane || 'Hastane belirtilmemiş' }), h('span', { sinif: 'dm-temlik', metin: BELGE_TUR[b.tur] || b.tur })]),
         h('div', { sinif: 'dm-sp-orta' }, [h('span', {}, ['Tarih ', h('strong', { metin: tarihTR(b.tarih) + (b.saat ? ' ' + b.saat : '') })]),
-          h('span', {}, ['İrsaliye no ', h('strong', { metin: ir.length ? ir.join(', ') : 'okunamadı' })]),
+          h('span', {}, ['İrsaliye no ', h('strong', { metin: ir.length ? ir.join(', ') : 'yok' })]),
           h('span', {}, [h('strong', { metin: (b.ikn || []).length ? b.ikn.map(function (n) { return iknTam('', n); }).join(' · ') : 'IKN yok' })]),
           h('span', {}, ['Sipariş ', h('strong', { metin: (b.siparis_no || []).length ? b.siparis_no.join(', ') : 'yok' })])]),
-        h('div', { sinif: 'dm-sp-alt' }, [esl ? h('span', {}, ['Eşleşme: ', h('strong', { metin: esl })]) : h('span', { sinif: 'soluk', metin: 'Eşleşmedi (sahip: nakliye)' }),
+        h('div', { sinif: 'dm-sp-alt' }, [esl ? h('span', {}, ['Eşleşme: ', h('strong', { metin: esl })]) : h('span', { sinif: 'soluk', metin: 'Siparişe bağlanmadı' }),
           b.gorsel && teslimGorselGor() ? gorselDugme(b.gorsel) : null])]);
     }
     function belgeEkrani() {
       if (!yuk.tb || yuk.tb.durum !== 'tamam') { govde.appendChild(G.bos({ baslik: 'Teslim belgesi verisi yok', metin: 'Teslim belgesi verisi henüz yok' })); return; }
       var sy = yuk.tb.sayilar || {}, fs = sy.firmaya_gore_eslesen_belge || {};
-      govde.appendChild(h('div', { sinif: 'dm-oge-izgara' }, [ikiSatir('Nakliye + kargo belgesi', say(sy.toplam_nakliye_kargo)), ikiSatir('Siparişe/ihaleye bağlanan', say(sy.eslesen)), ikiSatir('MY', say(fs.MY)), ikiSatir('DAY', say(fs.DAY)), ikiSatir('Eşleşmeyen', say(sy.eslesmeyen), sy.eslesmeyen ? 'kritik' : '')]));
-      govde.appendChild(h('h3', { sinif: 'bolum', metin: 'Eşleşmeyen belgeler (' + say(yuk.tb.eslesmeyen_sayi) + ') — son ' + (yuk.tb.eslesmeyen_son50 || []).length }));
+      govde.appendChild(h('div', { sinif: 'dm-oge-izgara' }, [ikiSatir('Nakliye + kargo belgesi', say(sy.toplam_nakliye_kargo)), ikiSatir('Siparişe/ihaleye bağlanan', say(sy.eslesen) + (sy.toplam_nakliye_kargo ? ' (%' + sayi(sy.eslesen / sy.toplam_nakliye_kargo * 100, 1) + ')' : '')), ikiSatir('MY', say(fs.MY)), ikiSatir('DAY', say(fs.DAY)), ikiSatir('Siparişe bağlanmayan', say(sy.eslesmeyen))]));
+      govde.appendChild(h('p', { sinif: 'soluk', metin: 'Bağlanmayanlar arasında DMO dışı sevkiyatlar ve sipariş numarası okunamayan belgeler de var.' }));
+      govde.appendChild(h('h3', { sinif: 'bolum', metin: 'Siparişe bağlanmayan belgeler (' + say(yuk.tb.eslesmeyen_sayi) + ') — son ' + (yuk.tb.eslesmeyen_son50 || []).length }));
       var esz = yuk.tb.eslesmeyen_son50 || [];
-      govde.appendChild(sayiSatiri(esz.length + ' belge', 'Eşleşmeyen teslim belgeleri', 'Son ' + esz.length,
+      govde.appendChild(sayiSatiri(esz.length + ' belge', 'Siparişe bağlanmayan teslim belgeleri', 'Son ' + esz.length,
         [sutun('Hastane', function (b) { return b.hastane; }), sutun('Tür', function (b) { return BELGE_TUR[b.tur] || b.tur; }), sutun('Tarih', function (b) { return b.tarih; }),
           sutun('İrsaliye no', function (b) { return (b.irsaliye_no || []).concat(b.eirsaliye_no || []).join(', '); }), sutun('IKN', function (b) { return (b.ikn || []).join(', '); }), sutun('Sipariş no', function (b) { return (b.siparis_no || []).join(', '); })], esz));
       govde.appendChild((yuk.tb.eslesmeyen_son50 || []).length ? G.ilkN(yuk.tb.eslesmeyen_son50, function (b) { return belgeSatiri(b, null); }, { n: 10, sinif: 'dm-liste' }) : G.bos({ baslik: 'Eşleşmeyen belge yok' }));
@@ -314,7 +315,7 @@
       return G.kart({ baslik: 'Ödeme zaman çizelgesi', govde: h('div', null, [h('div', { sinif: 'dm-od-liste' }, sat)]) });
     }
     function huniKarti() {
-      var ih = (yuk.v['dmo-ihaleler'].ihaleler || []), aktif = topFirma('aktif_ihale_portal');
+      var ih = (yuk.v['dmo-ihaleler'].ihaleler || []).filter(function (i) { return !TF_FIRMA || i.firma === TF_FIRMA; }), aktif = topFirma('aktif_ihale_portal');
       var teslimli = ih.filter(function (i) { return (i.teslim_edilen_hastane || 0) > 0; }).length, temlik = ih.filter(function (i) { return i.temlik_esigine_ulasti === true; }).length;
       var as = [['Portal aktif ihale', aktif, 'portal sayacı, ihale bazında değil'], ['Katılım / sonuç durumu', null, 'ihale bazında kaynak yok'], ['Siparişli ihale', ih.length, 'son 90 gün'], ['Teslimi başlayan', teslimli, 'en az 1 hastane teslim'], ['Temlik eşiğine ulaşan', temlik, 'hastane kabulü eşiği aştı']];
       var en = Math.max.apply(null, as.map(function (a) { return a[1] || 0; })) || 1;
@@ -327,7 +328,7 @@
     function otifKarti() {
       var ot = yuk.s49 && yuk.s49.hastane_otif;
       if (!ot || !(ot.en_riskli_5 || []).length) return null;   
-      var l = ot.en_riskli_5 || [];
+      var l = (ot.en_riskli_5 || []).filter(function (x) { return !TF_FIRMA || x.firma === TF_FIRMA; });
       return G.kart({ baslik: 'Zamanında tam teslim, en riskli 5', govde: h('div', null, [
         l.length ? h('div', { sinif: 'dm-ot-liste' }, l.map(function (x) {
           return h('div', { sinif: 'dm-ot-satir' }, [h('div', { sinif: 'dm-ot-ust' }, [firmaRozet(x.firma), h('strong', { metin: x.hastane || 'Hastane yok' }), x.il ? h('span', { sinif: 'soluk kucuk', metin: x.il }) : null]),
@@ -341,7 +342,7 @@
       var d = yuk.v['dmo-ihaleler'], hepsi = [], gor = {};
       (d.ihaleler || []).forEach(function (i) { (i.kota_gruplari || []).forEach(function (g) { hepsi.push(g); }); });
       if (gecmisDahil) (d.gecmis_kota_gruplari || []).forEach(function (g) { hepsi.push(g); });
-      return hepsi.filter(function (g) { var k = g.firma + '|' + g.dosya_no + '|' + (g.smt_kodu || g.urun_turu); if (gor[k]) return false; gor[k] = 1; return true; });
+      return hepsi.filter(function (g) { return !TF_FIRMA || g.firma === TF_FIRMA; }).filter(function (g) { var k = g.firma + '|' + g.dosya_no + '|' + (g.smt_kodu || g.urun_turu); if (gor[k]) return false; gor[k] = 1; return true; });
     }
     function kotaKarti() {
       var d = yuk.v['dmo-ihaleler'];
@@ -459,8 +460,6 @@
       govde.appendChild(G.ozetSerit(kutular, { en: 4 }));
       govde.appendChild(acikSiparisBolumu(sf));   
        
-      var mkListe = mektupListesi().filter(function (o) { return o.x.firma === sf; });
-      govde.appendChild(h('button', { type: 'button', sinif: 'dm-ayr dm-ayr-tek dm-mk-gecis', onclick: function () { git('#dmo/mektup?firma=' + sf); } }, [h('strong', { metin: 'Siparişler (sipariş bazlı görünüm)' }), h('span', { sinif: 'soluk kucuk', metin: mkListe.length + ' sipariş · ' + mkListe.filter(function (o) { return o.uyari; }).length + ' uyarılı' })]));
       TF_FIRMA = sf; var bugun; try { bugun = bugunKarti(); } finally { TF_FIRMA = null; }
       if (bugun) govde.appendChild(bugun);
        
@@ -468,7 +467,8 @@
         ['Ödeme zaman çizelgesi', 'ödenmemiş DMO faturaları', odemeKarti], ['İhale hattı', 'aktif, siparişli, teslimi başlayan', huniKarti],
         ['Zamanında tam teslim, en riskli 5', 'zamanında ve tam teslim', otifKarti], ['Ceza ve iptal kotası', 'iptal hakkı doluluğu', kotaKarti], ['Aylara göre ihale', 'sipariş ayına göre sayı', ayGrafigi]];
       var ayrSatirlar = ayr.map(function (r) {
-        var kart = r[2](); if (!kart) return null;
+        var kart; TF_FIRMA = sf; try { kart = r[2](); } finally { TF_FIRMA = null; }   
+        if (!kart) return null;
         return h('button', { type: 'button', sinif: 'dm-ayr dm-ayr-tek', onclick: function () { G.sheet(r[0], function (g) { g.appendChild(kart); }).ac(); } }, [h('strong', { metin: r[0] }), h('span', { sinif: 'soluk kucuk', metin: r[1] })]);
       }).filter(function (x) { return x; });
        

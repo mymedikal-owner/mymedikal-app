@@ -75,6 +75,8 @@
         }).ac();
       }
       kap.appendChild(G.aracCubugu({ arama: { deger: q, yerTutucu: 'Ürün veya lot ara', degisti: function (x) { clearTimeout(zm); zm = setTimeout(function () { q = x; ciz(); }, 120); } } }));
+      var dpS = l.filter(function (x) { return x.durum === 'Depoda'; }).length;
+      kap.appendChild(h('p', { sinif: 'ny-ipucu', metin: (MM.t || String)('Listedeki lotlar') + ': ' + G.say(l.length) + ' · ' + (MM.t || String)('depoda') + ' ' + G.say(dpS) + ' · ' + (MM.t || String)('sevk edilen') + ' ' + G.say(l.length - dpS) }));   
       kap.appendChild(liste); ciz();
       return kap;
     }

@@ -146,7 +146,7 @@
     var ALARM_AD = { 'hat-durus': 'Hat durdu', 'dusuk-uretim': 'Düşük üretim' };   
     var alarmAd = function (k) { return ALARM_AD[k] || (k ? String(k).replace(/-/g, ' ').replace(/^./, function (c) { return c.toLocaleUpperCase('tr-TR'); }) : 'Alarm'); };
     var l = G.ilkN(a.son || [], function (x) { return h('div', { sinif: 'me-alarm-satir' }, [h('span', { metin: x.bas + ' · ' + x.hat }), h('span', { metin: alarmAd(x.alarm) + ' · ' + say(x.dk) + ' dk · ' + x.vardiya })]); }, { n: 10, sinif: 'me-alarm-liste' });
-    return h('div', null, [v, l, h('p', { sinif: 'me-soluk', metin: 'Son 24 saat, ' + say(a.toplam) + ' alarm; kişi adı yok.' })]);
+    return h('div', null, [v, l, h('p', { sinif: 'me-soluk', metin: 'Son 24 saatte ' + say(a.toplam) + ' alarm (kapananlar dahil); kişi adı yok.' })]);
   }
 
   function tahminBolum(t) {
@@ -195,7 +195,7 @@
     var s = (f || []).filter(function (x) { return x.fire_yuzde != null; });
     if (!s.length) return bekleniyor('Fire');
     var mx = Math.max.apply(null, s.map(function (x) { return x.fire_yuzde; }).concat([1]));
-    var og = s.map(function (x) { return { e: 'Hat ' + x.hat, d: x.fire_yuzde, alt: x.uretilen != null ? say(x.uretilen) + ' adet üretim' : '', etiketDeger: '%' + x.fire_yuzde.toFixed(1).replace('.', ','), renk: x.fire_yuzde >= 3 ? 'var(--kirmizi)' : 'var(--sari)' }; });
+    var og = s.map(function (x) { return { e: 'Hat ' + x.hat, d: x.fire_yuzde, alt: x.uretilen != null ? say(x.uretilen) + ' adet üretim' : '', etiketDeger: x.uretilen === 0 ? '—' : '%' + x.fire_yuzde.toFixed(1).replace('.', ','), renk: x.fire_yuzde >= 3 ? 'var(--kirmizi)' : 'var(--sari)' }; });
     var yok = (f || []).filter(function (x) { return x.fire_yuzde == null; }).map(function (x) { return 'Hat ' + x.hat; });
     return h('div', null, [G.yatay(og, { maks: mx }),
       h('p', { sinif: 'me-soluk', metin: 'Fire oranı makinenin bildirdiği değerdir (üretim adedi üzerinden %). Adet ya da m² olarak fire miktarı henüz yok (Kısmi).' + (yok.length ? ' Fire verisi yok: ' + yok.join(', ') + '. Dokuma tezgâhlarında fire verisi yok.' : ' Dokuma tezgâhlarında fire verisi yok.') })]);
@@ -280,18 +280,19 @@
     return t;
   }
   function donemToplam(I, bas, bit, hatF, vardF) {
-    var n = gunFark(bas, bit) + 1, T = { u: 0, h: 0, uh: 0, d: 0, c: 0, veri: 0, suren: 0, gunler: [], hat: {} };
+    var n = gunFark(bas, bit) + 1, T = { u: 0, h: 0, uh: 0, d: 0, c: 0, veri: 0, suren: 0, kveri: 0, kd: 0, gunler: [], hat: {} };
     for (var i = 0; i < n; i++) {
       var g = gunKay(bas, i), t = gunToplam(I, g, hatF, vardF);
       T.gunler.push(t);
       if (!t.var) continue;
       T.veri++; T.u += t.u; T.h += t.h; T.uh += t.uh; T.d += t.d; T.c += t.c;
-      if (!t.kesin) T.suren++;
+      if (!t.kesin) T.suren++; else { T.kveri++; T.kd += t.d; }   
       gunSatirlari(I, g, hatF, vardF).forEach(function (x) {
         if (x.u == null) return;
-        var a = T.hat[x.hat] = T.hat[x.hat] || { u: 0, h: 0, uh: 0, d: 0, c: 0, gun: 0 };
+        var a = T.hat[x.hat] = T.hat[x.hat] || { u: 0, h: 0, uh: 0, d: 0, c: 0, gun: 0, ku: 0, kd: 0 };
         a.u += x.u; a.d += x.d || 0; a.c += x.c || 0;
-        if (!I.kapali[g]) { a.gun++; if (x.h != null && x.k !== 0) { a.h += x.h; a.uh += x.u; } }
+        if (!I.kapali[g] && x.k !== 0) { a.gun++; a.ku += x.u; a.kd += x.d || 0; }
+        if (!I.kapali[g]) { if (x.h != null && x.k !== 0) { a.h += x.h; a.uh += x.u; } }
       });
     }
     T.oran = T.h > 0 ? T.uh / T.h * 100 : null;
@@ -362,7 +363,7 @@
         return [
           { baslik: 'Duruş (dk)', deger: say(T.d), birim: 'dk', alt: suren },
           { baslik: 'Duruş oranı', deger: yuz(T.durusOran), alt: T.c ? 'Çalışma ' + say(T.c) + ' dk' : '' },
-          fy != null ? { baslik: 'Fire (bugün)', deger: yuz(fy) } : { baslik: 'Günlük ort. duruş', deger: T.veri ? say(T.d / T.veri) : '—', birim: 'dk' },
+          fy != null ? { baslik: 'Fire (bugün)', deger: yuz(fy) } : { baslik: 'Günlük ort. duruş', deger: T.kveri ? say(T.kd / T.kveri) : '—', birim: 'dk', alt: T.suren ? 'Süren gün sayılmadı' : '' },
           { baslik: 'Önceki döneme fark', deger: fk.deger, alt: fk.alt }];
       }
       return [
@@ -379,7 +380,7 @@
         var a = T.hat[ht];
         if (!a) { satir.push(['Hat ' + ht, 'veri yok', '—', '—', '—', '—', '—']); return; }
         var k = kumT.hat[ht];
-        satir.push(['Hat ' + ht, say(a.u), a.h ? say(a.h) : '—', a.h ? yuz(a.uh / a.h * 100) : '—', say(a.d), a.gun ? say(a.u / a.gun) : '—', k ? say(k.u) : '—']);
+        satir.push(['Hat ' + ht, say(a.u), a.h ? say(a.h) : '—', a.h ? yuz(a.uh / a.h * 100) : '—', say(a.d), a.gun ? say(a.ku / a.gun) : '—', k ? say(k.u) : '—']);
       });
       if (!S.hat) { satir.push(['Batın', 'Bağlı veri yok', '—', '—', '—', '—', '—']); satir.push(['Spanç', 'Bağlı veri yok', '—', '—', '—', '—', '—']); }
       return { kol: kol, satir: satir };
@@ -395,7 +396,7 @@
         if (!gelecek) { if (hv) cum += u; cumH += hh; }
         cu.push(gelecek ? null : cum); ch.push(gelecek ? null : cumH); etik.push(gunKisa(ilk));
         if (hh > 0) { hedefTop += hh; hedefAdet++; }
-        ogeler.push({ e: gunKisa(ilk), d: hv ? u : null, ipucu: [(grup > 1 ? gunKisa(ilk) + '–' + gunKisa(son) : gunTam(ilk)) + ': ' + (hv ? say(u) + (birim === 'durus' ? ' dk' : ' adet') : (kap ? 'kapalı' : 'veri yok')), kap && !hv ? 'hedefe sayılmaz' : (sr ? 'sürüyor · hedefe sayılmaz' : '')] });
+        ogeler.push({ e: gunKisa(ilk), d: hv ? u : null, ipucu: [(grup > 1 ? gunKisa(ilk) + '–' + gunKisa(son) : gunTam(ilk)) + ': ' + (hv ? say(u) + (birim === 'durus' ? ' dk' : ' adet') : (kap ? 'kapalı' : 'veri yok')), kap && !hv ? 'hedefe sayılmaz' : (sr ? 'Gün sürüyor · gün bitince hedefle karşılaştırılır' : '')] });
       }
       var kartlar = [], hedefOrt = hedefAdet ? hedefTop / hedefAdet : 0;
       var c1 = G.cubuk(ogeler, { yukseklik: 200, hedef: birim === 'durus' || !hedefOrt ? null : { d: hedefOrt, ad: 'hedef' }, ad: birim === 'durus' ? 'Günlük duruş' : 'Günlük üretim' });
@@ -427,7 +428,7 @@
       var ht = hatTablosu(T, r, vardF), eylem = excelEk(baslik, 'Makineler · ' + baslik, baslik + (S.hat ? ' · Hat ' + S.hat : '') + (S.vard ? ' · ' + S.vard : ''), ht.kol, ht.satir);
       if (birim === 'durus') {
         var kd = ['Hat', 'Duruş dk', 'Duruş oranı', 'Çalışma dk', 'Günlük ort. duruş'], sd = [];
-        I.hatlar.forEach(function (x) { if (S.hat && S.hat !== x) return; var a = T.hat[x]; if (!a) { sd.push(['Hat ' + x, 'veri yok', '—', '—', '—']); return; } sd.push(['Hat ' + x, say(a.d), (a.d + a.c) ? yuz(a.d / (a.d + a.c) * 100) : '—', say(a.c), a.gun ? say(a.d / a.gun) : '—']); });
+        I.hatlar.forEach(function (x) { if (S.hat && S.hat !== x) return; var a = T.hat[x]; if (!a) { sd.push(['Hat ' + x, 'veri yok', '—', '—', '—']); return; } sd.push(['Hat ' + x, say(a.d), (a.d + a.c) ? yuz(a.d / (a.d + a.c) * 100) : '—', say(a.c), a.gun ? say(a.kd / a.gun) : '—']); });
         govde.appendChild(kart('Hat bazında duruş', baslik, tabloYap(kd, sd)));
       } else {
         govde.appendChild(G.kart({ baslik: 'Hat / makine', alt: baslik, govde: tabloYap(ht.kol, ht.satir), eylem: eylem }));

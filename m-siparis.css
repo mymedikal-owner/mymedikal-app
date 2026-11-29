@@ -266,7 +266,7 @@
  
 #icerik[data-modul="dmo"] .dm-ozet-firma { display: flex; gap: 4px; padding: 3px; margin-bottom: var(--b3, 12px); background: var(--yuzey2); border-radius: var(--r-m, 12px); }
 #icerik[data-modul="dmo"] .dm-ozet-fdugme { flex: 1 1 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--yazi2); background: transparent; border: 0; border-radius: var(--r-s, 10px); cursor: pointer; }
-#icerik[data-modul="dmo"] .dm-ozet-fdugme.secili { background: var(--vurgu); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+#icerik[data-modul="dmo"] .dm-ozet-fdugme.secili { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 #icerik[data-modul="dmo"] .dm-ok-h { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
 #icerik[data-modul="dmo"] .dm-ok-ad { font-size: var(--t-xs); color: var(--soluk); overflow-wrap: break-word; }
 #icerik[data-modul="dmo"] .dm-ok-ad.uyari { color: var(--kritik); font-weight: 700; }

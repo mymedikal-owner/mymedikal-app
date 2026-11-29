@@ -24,7 +24,6 @@
     return yilli ? m + ' ' + String(p[0]).slice(2) : m;
   }
   function tarihTR(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
-  function hesapKur(rol) { return rol; }
    
   function bar(ogeler, o) {
     o = o || {}; var W = 640, H = o.yukseklik || 190, sol = 46, alt = 24, ust = 12, n = ogeler.length, yy = H - alt - ust;

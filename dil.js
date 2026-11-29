@@ -405,6 +405,7 @@
     ['Limanda / antrepoda', 'At port / in bonded warehouse'], ['Operasyonel özet (finans verisi yok)', 'Operational summary (no finance data)'], ['ÖRNEK VERİ — fabrika rakamları gerçek değil', 'SAMPLE DATA — factory figures are not real'], ['Siparişler — gecikme yaşlandırma', 'Orders — delay ageing'],
     ['Son 14 tam gün kompres toplamı', 'Compress total for the last 14 full days'], ['Tarihi bilinmiyor', 'Date unknown'], ['Yaklaşan son tarihler', 'Upcoming deadlines'], ['Yoldaki konteynerlerin haftalık varışı; durum dağılımı', 'Weekly arrivals of containers in transit; status distribution'], ['Yönetim paneli', 'Management panel'],
      
+    ['Ana sayfada en önemli 3 madde görünür. Dokununca ilgili ayrıntıya gidersiniz; “Tümü” bildirim panelini açar.', 'The home page shows the 3 most important items. Tap one to go to its details; “All” opens the notification panel.'],
     ['Ana sayfa, zil, arama', 'Home page, bell, search'], ['Ana sayfada en önemli en çok 3 madde çıkar. Dokununca ilgili ayrıntıya gidersiniz; “Tümü” bildirim panelini açar.', 'The home page shows at most the 3 most important items. Tap one to go to its details; “All” opens the notification panel.'],
     ['Bu uygulama MY Medikal verisini tek yerde gösterir. Rolünüz: ', 'This app shows MY Medikal data in one place. Your role: '], ['Bugün dikkat', 'Needs attention today'], ['Eldiven finans', 'Glove finance'], ['Kartın kıyas, kaynak ve açıklama gibi teknik notları ⓘ içindedir; ihtiyaç olunca açın.', 'A card’s technical notes (comparison, source, explanation) are inside ⓘ; open it when needed.'],
     ['Menünüzdeki modüller', 'Sections in your menu'], ['Menünüze yeni modül eklendi:', 'A new section was added to your menu:'], ['SAP’ye veya başka bir sisteme yazmaz; yalnız gösterir.', 'It does not write to SAP or any other system; it only displays.'], ['Uygulama salt okunurdur. ', 'The app is read-only. '],
@@ -566,7 +567,27 @@
     ['Kuruma göre', 'By institution'], ['Ürüne göre', 'By product'], ['İrsaliyeli', 'With waybill'], ['İrsaliyesiz', 'No waybill'], ['Koli girilmemiş', 'Boxes not entered'],
     ['koli girilmemiş', 'boxes not entered'], ['Not var', 'Has note'], ['Var', 'Yes'], ['Satır', 'Lines'], ['sevk satırı', 'dispatch lines'], ['toplam miktar', 'total quantity'],
     ['Koli', 'Boxes'], ['farklı kurum', 'distinct institutions'], ['Teslim noktası', 'Delivery points'], ['İrsaliye', 'Waybills'], ['farklı irsaliye', 'distinct waybills'],
-    ['Bu günde sevkiyat kaydı yok; önceki ya da sonraki güne geçin.', 'No dispatches on this day; go to the previous or next day.']
+    ['Bu günde sevkiyat kaydı yok; önceki ya da sonraki güne geçin.', 'No dispatches on this day; go to the previous or next day.'],
+    ['Kanıt yok', 'No evidence'],
+    ['Gri = teslim kaydı henüz bulunamadı.', 'Grey = no delivery record found yet.'],
+    ['Bugün için planlanmış sevkiyat yok; Filtre > Plan tarihi > Tümü seçin.', 'No shipments are planned for today; choose Filter > Plan date > All.'],
+    ['Koli ve irsaliye bilgisi son günlerde eksik olabilir; koli durumu Kargo teslim sekmesinde.', 'Box and waybill details may be missing for recent days; box status is on the Cargo delivery tab.'],
+    ['Tarayıcıda aç', 'Open in browser'], ['Aramayı kapat', 'End call'],
+    ['Henüz kimse yok — uygulamayı kullanan iş arkadaşlarınız burada görünecek', 'No one yet — colleagues who use the app will appear here'],
+    ['Banka limitleri (kredi kaydı)', 'Bank limits (credit record)'], ['Elle not', 'Manual note'], ['Dosya ekle', 'Add file'],
+    ['Gruba gönderilmedi', 'Not sent to the group'], ['cevap 15 dakika içinde gelmedi', 'no answer within 15 minutes'], ['asistan şu an kapalı', 'the assistant is currently off'],
+    ['bu soru asistanın konusu dışında', 'this question is outside the assistant\'s scope'], ['cevap alınamadı', 'no answer received'], ['cevap çok uzun', 'answer too long'],
+    ['cevap kabul edilmedi', 'answer was not accepted'], ['bağlantı hatası', 'connection error'], ['soru iletilemedi', 'question could not be sent'],
+    ['Mesaj bulunamadı', 'Message not found'], ['Sunucu meşgul, biraz sonra deneyin', 'Server busy, try again shortly'], ['Mesaj başka yerde değişti, tekrar deneyin', 'The message changed elsewhere, try again'],
+    ['Sabit', 'Pinned'], ['Kişiler', 'People'], ['Medya ve dosyalar', 'Media and files'], ['ortak grup', 'shared group'], ['En alta in', 'Scroll to bottom'],
+    ['Mesajı düzenle', 'Edit message'], ['Bu mesaj silindi', 'This message was deleted'], ['Kopyalandı', 'Copied'], ['Kopyalanamadı', 'Could not copy'],
+    ['Bu mesaj herkesten silinsin mi? Geri alınamaz.', 'Delete this message for everyone? This cannot be undone.'], ['Mesaj bilgisi', 'Message info'],
+    ['Gösterilecek kişi yok', 'No people to show'], ['İletilecek sohbetleri seçin (en çok 5)', 'Select chats to forward to (up to 5)'], ['İlet', 'Forward'],
+    ['En çok 5 sohbet seçilebilir', 'You can select up to 5 chats'], ['Mesaj menüsü', 'Message menu'], ['sordu', 'asked'],
+    ['Soranın yetkisiyle · bilgi amaçlıdır, onay ya da talimat değildir', 'With the asker\'s authority · for information only, not an approval or instruction'],
+    ['Asistana soruldu', 'Asked the assistant'], ['düzenlendi', 'edited'],
+    ['Sil', 'Delete'], ['Ek silindi', 'Attachment removed'], ['Silinemedi, tekrar dene', 'Could not delete, try again'], ['Kaldır', 'Remove'],
+    ['Yalnız ürün, ambalaj, etiket ve belge ekleyin. Hasta, hasta yakını, sağlık personeli yüzü, hasta bilekliği ya da dosyası, kimlik ve reçete eklemeyin. Ekler yalnız sizin klasörünüzde 30 gün saklanır, sonra silinir. Asistan ek içeriğini görmez.', 'Only add products, packaging, labels and documents. Do not add patients, relatives, staff faces, patient wristbands or files, IDs or prescriptions. Attachments are kept only in your own folder for 30 days, then deleted. The assistant does not see attachment contents.']
   ].forEach(function (p) { if (!Object.prototype.hasOwnProperty.call(TAM, p[0])) TAM[p[0]] = p[1]; });
   REGEX.unshift([/^koli girilen (\d+) satır$/, '$1 lines with boxes entered'], [/^Günlük liste (.+) güncellendi\.$/, 'Daily list updated $1.']);
    
@@ -1025,6 +1046,10 @@
   Object.keys(TAM_8036).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8036[k]; });
    
   var TAM_2711 = {
+    'Önce en az bir fotoğraf ya da dosya ekleyin.': 'First add at least one photo or file.',
+    'İrsaliye numarasını yazın.': 'Enter the delivery note number.',
+    'Bölüm, tür ve önem seçin.': 'Choose the section, type and importance.',
+    'Açıklamayı en az 10 karakter yazın.': 'Write a description of at least 10 characters.',
     'Dikkat gerektirenleri göster': 'Show items needing attention',
     'Son teslimi geçen': 'Past delivery deadline',
     'Riskli': 'At-risk',
@@ -1037,13 +1062,22 @@
     'Ek süre gerekli': 'Extension needed',
     'Ek süre gerekli (son teslime ≤7 gün, irsaliye çıkmadı)': 'Extension needed (≤7 days to deadline, no delivery note)',
     'Ek süre için son teslime ≤3 gün': 'Extension: ≤3 days to delivery deadline',
-    'Son teslim': 'Delivery deadline'
+    'Son teslim': 'Delivery deadline',
+    'Zamanında tam teslim, en riskli 5': 'On-time in-full delivery, top 5 at risk',
+    'Bekleyen': 'Waiting',
+    'Riskler': 'Risks',
+    'Bazı bölümlerin verisi şu an alınamadı.': 'Some sections could not be loaded right now.',
+    'Biraz sonra yeniden deneyin.': 'Please try again shortly.',
+    'Risk düzeyi': 'Risk level',
+    'Bir seferde en fazla 6 dosya eklenebilir; fazlası eklenmedi.': 'At most 6 files can be added at once; the rest were not added.'
   };
   Object.keys(TAM_2711).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_2711[k]; });
   REGEX.unshift([/^Son teslime ≤7 gün, irsaliye çıkmadı: son teslim (.+) \((.+)\)\.$/, function (m, t, k) { return 'Delivery deadline in ≤7 days, no delivery note: deadline ' + t + ' (' + cevir(k) + ').'; }],
     [/^irsaliyeden girişe ort\. (.+) gün \((hastane ortalaması|il ortalaması|il ortalaması \(kargo\))\)$/, function (m, g, k) { return 'avg. ' + g + ' days from delivery note to entry (' + cevir(k) + ')'; }],
     [/^irsaliyeden girişe ort\. (.+) gün$/, 'avg. $1 days from delivery note to entry'],
     [/^Son teslim (\d{2}\.\d{2}\.\d{4})$/, 'Delivery deadline $1'],
+    [/^\+(\d) hafta$/, '+$1 wk'],
+    [/^Ek süre başvuru son günü (\d{2}\.\d{2}\.\d{4})$/, 'Extension request last day $1'],
     [/^Son teslimi geçen: (.+) hastane$/, 'Past delivery deadline: $1 hospitals'],
     [/^Ek süre gerekli: (.+) hastane$/, 'Extension needed: $1 hospitals'],
     [/^Riskli: (.+) hastane$/, 'At-risk: $1 hospitals'],

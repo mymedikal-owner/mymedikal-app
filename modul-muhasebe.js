@@ -137,10 +137,6 @@
         kok.appendChild(h('details', { sinif: 'acilir-bolum ms-katla ust-bosluk', open: i === 0 ? '' : null }, [h('summary', null, [h('span', { metin: ayAdTR(a.ay) }), h('span', { sinif: 'ms-katla-say', metin: ks + ' adet fatura' })]), govde]));
       });
       kok.appendChild(h('p', { sinif: 'soluk kucuk', metin: 'Genel toplam yalnız satış faturası gruplarını içerir; iade faturası, fatura iptali ve iade iptali ayrı satırlarda gösterilir, toplama eklenmez (onay, işlenme, bekleyen ve red bu satırlarda sayılmaz). Kesilen: ay içinde kesilen. GİB onaylı: alıcıya ulaşmış, tamamlanmış. Muhasebeye işlenmiş: onaylı olup muhasebe belgesi oluşmuş. GİB onaylı ≈ muhasebeye işlenmiş: faturaların çoğu muhasebeye aktarılmış durumda. Red: alıcı/GİB reddi ya da ticari red. Tutarlar KDV hariç, TL; döviz ayrı gösterilir. Devlet hastanelerine kesilen e-arşiv faturalar doğru uygulamadır, hata sayılmaz.' }));
-      kok.appendChild(G.kart({ baslik: 'Bağlı veri yok', govde: h('div', { sinif: 'yigin' }, [
-        h('p', { sinif: 'kucuk', metin: 'Muhasebe ve GİB kurallarına aykırı faturalar listesi: Bağlı veri yok' }),
-        h('p', { sinif: 'kucuk', metin: 'Ayrı "DMO iadesi" red türü: Bağlı veri yok (DMO tarafı reddi "Alıcı reddi" altında görünür)' }),
-        h('p', { sinif: 'kucuk', metin: '"Tekrar kesildi / kesilmeyecek" bilgisi için giriş yolu henüz yok' })]) }));
     }
     function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('muhasebe', 'fatura_ozet').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
     yenile();
@@ -212,7 +208,7 @@
   function kapanis(v) {
     var k = v.kapanis, say = { tamam: 0, suruyor: 0, bekliyor: 0, gecikti: 0 };
     k.gorevler.forEach(function (g) { if (say[g.durum] != null) say[g.durum]++; });
-    var yuzde = Math.round(say.tamam / k.gorevler.length * 100);
+    var yuzde = Math.round(say.tamam / (k.gorevler.length || 1) * 100);
     var kanitVar = k.gorevler.some(function (g) { return g.kanit; });   
     var kol = [{ ad: 'Görev', k: 'ad', genis: true }, { ad: 'Sorumlu rol', k: 'rol' }, { ad: 'Son tarih kuralı', k: 'son' }, { ad: 'Durum', k: 'durum', ciz: function (r) { var d = K_DURUM[r.durum] || K_DURUM.bekliyor; return rozet(d[0], d[1], d[2]); } }];
     if (kanitVar) kol.push({ ad: 'Kanıt', k: 'kanit', genis: true, ciz: function (r) { return r.kanit || (r.veri_yok ? 'Veri yok' : '—'); } });
@@ -349,7 +345,7 @@
     var k = v.kapanis;
     if (!k) return null;
     var say = { tamam: 0, suruyor: 0, bekliyor: 0, gecikti: 0 }, n = k.gorevler.length || 1;
-    k.gorevler.forEach(function (g) { say[g.durum]++; });
+    k.gorevler.forEach(function (g) { if (say[g.durum] != null) say[g.durum]++; });
     var seg = [['tamam', 'Tamamlanan', 'var(--iyi)'], ['suruyor', 'Sürüyor', 'var(--s1)'], ['bekliyor', 'Bekliyor', 'var(--eksen)'], ['gecikti', 'Gecikti', 'var(--kritik)']];
     var cubuk = h('div', { sinif: 'ms-kapanis', role: 'img', 'aria-label': 'Kapanış ilerlemesi: ' + say.tamam + ' / ' + k.gorevler.length + ' tamam, ' + say.gecikti + ' gecikti' }, seg.map(function (x) { return say[x[0]] ? h('i', { style: 'width:' + (100 * say[x[0]] / n) + '%;background:' + x[2], title: x[1] + ' ' + say[x[0]] }) : null; }));
     return G.kart({ baslik: 'Ay sonu kapanış · ' + k.donem, govde: h('div', null, [cubuk, G.lejant(seg.map(function (x) { return [x[1] + ' ' + say[x[0]], x[2]]; }))]) });

@@ -939,7 +939,7 @@
        
       var fazla = document.documentElement.scrollHeight - window.innerHeight;
       if (fazla > 0 && hh - fazla >= 280) cerceve.style.height = (hh - fazla) + 'px';
-      if (window.pageYOffset) window.scrollTo(0, 0);
+      if (window.pageYOffset && !(arguments[0] && arguments[0].type === 'resize')) window.scrollTo(0, 0);   
     }
     window.addEventListener('resize', boyutla); window.addEventListener('orientationchange', boyutla);
     function mesaj(e) {

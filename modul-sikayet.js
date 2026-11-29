@@ -44,7 +44,7 @@
       f.appendChild(h('div', { sinif: 'ml-baslik' }, [h('h3', { metin: x.ad }), h('span', { sinif: 's41-dikkat ' + (SEV_SINIF[x.dikkat_seviye] || 'dusuk'), metin: 'Dikkat seviyesi: ' + (SEV_AD[x.dikkat_seviye] || 'İzleme') })]));
       f.appendChild(h('div', { sinif: 'ml-kpi-izgara' }, [kutu('Son 12 ay olay', G.say(x.sikayet_12ay), null), kutu('Toplam olay', G.say(x.sikayet_toplam), null),
         kutu('100 teslimatta olay', x.sikayet_per_100_teslimat != null ? G.say(x.sikayet_per_100_teslimat, 1) : '—', x.teslimat_12ay ? G.say(x.teslimat_12ay) + (EN ? ' deliveries in 12 months' : ' teslimat (12 ay)') : null),
-        kutu('Açık / kapalı', G.say(x.acik || 0) + ' / ' + G.say(x.kapali || 0), x.p1_olay ? x.p1_olay + (EN ? ' high priority' : ' öncelikli (P1)') : null)]));
+        kutu('Açık / kapalı', G.say(x.acik || 0) + ' / ' + G.say(x.kapali || 0), x.p1_olay ? x.p1_olay + (EN ? ' high priority' : ' öncelikli') : null)]));
       if (x.ceza_kesinti_tl || x.iptal_tutar_tl || x.satis_tl_12ay) f.appendChild(h('div', { sinif: 'ust-bosluk s41-kart-ozet' }, [sk('Ceza kesintisi (toplam, MY+DAY)', tl(x.ceza_kesinti_tl)), sk('Ceza kesintisi (12 ay, MY+DAY)', tl(x.ceza_kesinti_12ay_tl)), sk('İptal tutarı', tl(x.iptal_tutar_tl)), sk('Satış (12 ay)', tl(x.satis_tl_12ay))]));
       f.appendChild(h('div', { sinif: 's41-ikili ust-bosluk' }, [
         G.kart({ baslik: 'Şikâyet türleri', alt: 'Toplam', govde: yatayTur(T, 'var(--s1)') }),

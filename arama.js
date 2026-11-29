@@ -102,13 +102,6 @@
     if (obsBekle) return; obsBekle = true; (window.requestAnimationFrame || setTimeout)(calis);
   }
 
-  MM.sayfaAramaOdak = function () {
-    if (!icerik) return false;
-    var g = kendiKutu(); if (g && !g.hidden && g.offsetParent !== null) { try { g.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } g.focus(); return true; }
-    if (kutu && kutu.kutu.parentNode) { kutu.odak(); return true; }
-    return false;
-  };
-
   
 
 

@@ -136,7 +136,7 @@
     { tur: 'Eylem', ad: 'Temayı değiştir (açık / koyu)', alt: 'Görünüm', fn: function () { tema.click(); } },
     { tur: 'Eylem', ad: 'Bildirimleri aç', alt: 'Uyarılar', fn: function () { setTimeout(function () { zil.click(); }, 50); } },
     { tur: 'Eylem', ad: 'Tanıtımı yeniden göster', alt: 'Kısa tur', fn: function () { MM.tanitimAc && MM.tanitimAc(); } },
-    { tur: 'Eylem', ad: 'Verileri yenile', alt: 'Kaynakları yeniden oku', fn: function () { veriAl(true).then(function () { MM.bildirimYenile && MM.bildirimYenile(); }); } }
+    { tur: 'Eylem', ad: 'Verileri yenile', alt: 'Kaynakları yeniden oku', fn: function () { veriAl(true).then(function () { MM.bildirimYenile && MM.bildirimYenile(); }).catch(function () { }); } }
   ];
   function normal(s) { return (s || '').toLocaleLowerCase('tr'); }
   function filtrele(q) {
@@ -188,7 +188,7 @@
       liste.appendChild(o);
     });
     if (okunuyor) liste.appendChild(h('p', { sinif: 'palet-not palet-okunuyor', metin: 'Kaynaklar okunuyor…' }));
-    if (oz && Object.keys(oz.hata).length) liste.appendChild(h('p', { sinif: 'palet-not', metin: 'Şu an alınamayan veri: ' + Object.keys(oz.hata).join(', ') }));
+    if (oz && Object.keys(oz.hata).length) liste.appendChild(h('p', { sinif: 'palet-not', metin: 'Bazı bölümlerin verisi şu an alınamadı.' }));
   }
   function vurgu() {
     palet.querySelectorAll('.palet-oge').forEach(function (e, i) { e.classList.toggle('secili', i === secimNo); e.setAttribute('aria-selected', i === secimNo ? 'true' : 'false'); });
@@ -255,7 +255,7 @@
         h('span', { sinif: 'zil-sev' }, [gr.ikon(b.sev === 'bilgi' ? 'bilgi' : 'uyari', 18)]),
         h('span', { sinif: 'zil-metin' }, [h('b', { metin: b.baslik }), h('small', { metin: b.metin }), h('em', { metin: s[0] + ' · ' + b.kaynak })])]));
     });
-    if (Object.keys(oz.hata).length) g.appendChild(h('p', { sinif: 'palet-not', metin: 'Şu an alınamayan veri: ' + Object.keys(oz.hata).join(', ') }));
+    if (Object.keys(oz.hata).length) g.appendChild(h('p', { sinif: 'palet-not', metin: 'Bazı bölümlerin verisi şu an alınamadı.' }));
   }
   function panelAc() {
     if (nakliyeciMi()) return;
@@ -274,7 +274,7 @@
   MM.bildirimTazele = function () { return veriAl(true).then(function () { MM.bildirimYenile(); }).catch(function () { }); };   
   function yukleVeBildir() { veriAl().then(function () { MM.bildirimYenile(); }).catch(function () { }); }
   window.addEventListener('DOMContentLoaded', yukleVeBildir); if (document.readyState !== 'loading') yukleVeBildir();
-  setInterval(function () { if (!document.hidden) veriAl(true).then(function () { MM.bildirimYenile(); }); }, 300000);
+  setInterval(function () { if (!document.hidden) veriAl(true).then(function () { MM.bildirimYenile(); }).catch(function () { }); }, 300000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) yukleVeBildir(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel && !palet) panelKapat(); });
 

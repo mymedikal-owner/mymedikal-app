@@ -43,7 +43,7 @@
   function adim2() {
     return { baslik: 'Ana sayfa, zil, arama', govde: [
       h('ul', { sinif: 'tn-satirlar' }, [
-        satir('ana', 'Bugün dikkat', 'Ana sayfada en önemli en çok 3 madde çıkar. Dokununca ilgili ayrıntıya gidersiniz; “Tümü” bildirim panelini açar.'),
+        satir('ana', 'Bugün dikkat', 'Ana sayfada en önemli 3 madde görünür. Dokununca ilgili ayrıntıya gidersiniz; “Tümü” bildirim panelini açar.'),
         satir('zil', 'Zil', 'Üstteki zildeki kırmızı sayı yalnız okunmamış kritik uyarıları sayar; diğer uyarılar panelde listelenir.'),
         satir('arama', 'Arama', 'Üstteki Ara düğmesi (ya da “/” veya Ctrl/⌘ K) ile konteyner, sipariş, makine veya belgeyi yazıp doğrudan açarsınız.')
       ])

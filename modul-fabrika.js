@@ -314,7 +314,7 @@
     document.addEventListener('visibilitychange', onGorun);
     return function temizle() {
       canli_ = false; panoKapat(); clearInterval(zamanlayici); clearTimeout(bekci); clearInterval(ozetTmr); kok.classList.remove('mk-pano-ac'); tamDugmeKaldir(); window.removeEventListener('mm-makine-ek', ozetCiz);
-      document.removeEventListener('visibilitychange', onGorun); window.removeEventListener('message', mesaj);
+      document.removeEventListener('visibilitychange', onGorun); window.removeEventListener('message', mesaj); window.removeEventListener('resize', boyutla); window.removeEventListener('orientationchange', boyutla);
     };
   };
   MM.fabrika = { gunToplamlari: gunToplamlari, rozetMantik: rozetMantik, rozetEkle: rozetEkle, panoAl: panoAl, panoDoldur: panoDoldur };

@@ -71,8 +71,7 @@
   }
   function canliCiz(kutu, liste, veriMs, durum) {
     kutu.textContent = '';
-    var ogeler = [], simdi = Date.now(), uyarili = [], calisan = [];
-    var dar = false;   
+    var ogeler = [], simdi = Date.now(), uyarili = [];
     liste.forEach(function (c) {
       var eski = (simdi - veriMs + (c.veri_yas_sn || 0) * 1000) > ESKI_MS;
       var sayi = h('div', { sinif: 'me-canli-sayi', metin: say(c.adet) });
@@ -81,14 +80,10 @@
       var k = h('div', { sinif: 'me-canli-kutu' + (artar ? ' ok' : (eski || c.adet == null ? ' dur yok' : ' dur dus')) }, [h('div', { sinif: 'me-canli-hat', metin: 'Hat ' + c.hat }), sayi, alt,
         h('div', { sinif: 'me-canli-vard', 'data-hat': c.hat }),
         eski ? h('span', { sinif: 'me-etiket', metin: 'veri gecikmeli' }) : (c.calisiyor ? h('span', { sinif: 'me-etiket', metin: c.adet_tahmin ? 'canlı tahmini · adet tahmin' : 'canlı tahmini' }) : null)]);
-      (artar && dar ? calisan : uyarili).push(k);   
+      uyarili.push(k);   
       ogeler.push({ c: c, sayi: sayi, alt: alt, k: k, t0: simdi, artar: artar, veriMs: veriMs });
     });
     uyarili.forEach(function (k) { kutu.appendChild(k); });
-    if (calisan.length) {
-      var trc = window.MM.t || function (x) { return x };
-      kutu.appendChild(acilir('canli', h('summary', { metin: trc('Çalışan hatlar') + ' (' + calisan.length + ')' }), h('div', { sinif: 'me-canli-ic' }, calisan)));
-    }
     durum.canli = ogeler;
   }
 

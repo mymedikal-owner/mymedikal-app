@@ -65,7 +65,7 @@
 
    
   function rotayaGit(rota, sohbet, toplanti) {
-    if (rota === 'fabrika') { location.hash = '#fabrika'; return; }
+    if (rota === 'fabrika') { location.hash = '#makineler'; return; }
     if (rota !== 'mesaj') return;
     var M = window.MM && window.MM.mesaj;
     var mid = toplanti && typeof toplanti.mid === 'string' && /^[0-9]{14}-[A-Za-z0-9-]{1,64}$/.test(toplanti.mid) ? toplanti.mid : '';   

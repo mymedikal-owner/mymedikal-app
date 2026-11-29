@@ -51,7 +51,12 @@
     var gonderDugme = h('button', { type: 'button', sinif: 'dugme ny-gonder', disabled: true }, [G.ikon('gonder', 20), h('span', { metin: 'Gönder' })]);
     var listeKap = h('div', { sinif: 'ny-liste', 'aria-live': 'polite' });
 
-    function ekle(dosyalar) { Array.prototype.forEach.call(dosyalar, function (f) { if (secili.length < AZAMI) secili.push(f); }); cizSecili(); }
+    function ekle(dosyalar) {
+      var atilan = 0;
+      Array.prototype.forEach.call(dosyalar, function (f) { if (secili.length < AZAMI) secili.push(f); else atilan++; });
+      mesaj.className = 'ny-mesaj' + (atilan ? ' hata' : ''); mesaj.textContent = atilan ? MM.t('Bir seferde en fazla 6 dosya eklenebilir; fazlası eklenmedi.') : '';
+      cizSecili();
+    }
     kameraInp.addEventListener('change', function () { ekle(kameraInp.files || []); kameraInp.value = ''; });
     dosyaInp.addEventListener('change', function () { ekle(dosyaInp.files || []); dosyaInp.value = ''; });
     [bolum.girdi, tur.girdi, onem.girdi, aciklama].forEach(function (e) { e.addEventListener('input', durumGuncelle); e.addEventListener('change', durumGuncelle); });
@@ -70,7 +75,11 @@
       });
       durumGuncelle();
     }
-    function durumGuncelle() { gonderDugme.disabled = gonderiyor || !secili.length || !bolum.girdi.value || !tur.girdi.value || !onem.girdi.value || aciklama.value.trim().length < 10; }
+    function durumGuncelle() {
+      gonderDugme.disabled = gonderiyor || !secili.length || !bolum.girdi.value || !tur.girdi.value || !onem.girdi.value || aciklama.value.trim().length < 10;
+      var neden = gonderiyor ? '' : !secili.length ? 'Önce en az bir fotoğraf ya da dosya ekleyin.' : (!bolum.girdi.value || !tur.girdi.value || !onem.girdi.value) ? 'Bölüm, tür ve önem seçin.' : aciklama.value.trim().length < 10 ? 'Açıklamayı en az 10 karakter yazın.' : '';
+      if (gonderDugme.disabled && neden) gonderDugme.title = MM.t(neden); else gonderDugme.removeAttribute('title');
+    }
 
     gonderDugme.addEventListener('click', function () {
       if (gonderiyor) return;
@@ -117,7 +126,7 @@
     cizSecili();
     yenile();
 
-    function dene() { window.MMVeri.kaliteIsle().then(yenile); }
+    function dene() { window.MMVeri.kaliteIsle().then(yenile).catch(function () { }); }
     zamanlayici = setInterval(dene, 25000);
     window.addEventListener('online', dene);
     dene();

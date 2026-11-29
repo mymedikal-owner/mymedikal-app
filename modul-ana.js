@@ -232,7 +232,10 @@
         }
         govde.appendChild(izg);
       }
-      Object.keys(oz.hata).forEach(function (k) { govde.appendChild(h('div', { sinif: 'bant ' + (oz.hata[k].kod === 'ayar_bekleniyor' || oz.hata[k].kod === 'giris_gerekli' ? 'gri' : 'kirmizi'), role: 'status' }, [h('strong', { metin: (BOLUM_AD[k] || 'Bir bölüm') + ' verisi alınamadı' }), ' — ' + oz.hata[k].message])); });
+      Object.keys(oz.hata).forEach(function (k) { govde.appendChild(h('div', { sinif: 'bant ' + (oz.hata[k].kod === 'ayar_bekleniyor' || oz.hata[k].kod === 'giris_gerekli' ? 'gri' : 'kirmizi'), role: 'status' }, [h('strong', { metin: (BOLUM_AD[k] || 'Bir bölüm') + ' verisi alınamadı' }), ' — ' + MM.t('Biraz sonra yeniden deneyin.')])); try { console.warn('ozet', k, oz.hata[k].message); } catch (e) { } });
+    }).catch(function () {
+      if (iptal) return; govde.textContent = '';
+      govde.appendChild(gr.bos({ baslik: 'Özet şu an açılamadı', metin: 'Bağlantınızı kontrol edip yeniden deneyin.', tur: 'bekle', eylem: { ad: 'Yeniden dene', fn: function () { MM.git('#ana'); } } }));
     });
     return function () { iptal = true; if (talkDur) talkDur(); };
   };

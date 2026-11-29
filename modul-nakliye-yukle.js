@@ -72,8 +72,9 @@
     var listeKap = h('div', { sinif: 'ny-liste', 'aria-live': 'polite' });
 
     function ekle(dosyalar) {
-      Array.prototype.forEach.call(dosyalar, function (f) { if (secili.length < AZAMI) secili.push(f); });
-      if (dosyalar.length && secili.length >= AZAMI) mesaj.textContent = '';
+      var atilan = 0;
+      Array.prototype.forEach.call(dosyalar, function (f) { if (secili.length < AZAMI) secili.push(f); else atilan++; });
+      mesaj.className = 'ny-mesaj' + (atilan ? ' hata' : ''); mesaj.textContent = atilan ? MM.t('Bir seferde en fazla 6 dosya eklenebilir; fazlası eklenmedi.') : '';
       cizSecili();
     }
     kameraInp.addEventListener('change', function () { ekle(kameraInp.files || []); kameraInp.value = ''; });
@@ -95,7 +96,11 @@
       });
       durumGuncelle();
     }
-    function durumGuncelle() { gonderDugme.disabled = gonderiyor || !secili.length || irsInp.value.trim().length < 4; }
+    function durumGuncelle() {
+      gonderDugme.disabled = gonderiyor || !secili.length || irsInp.value.trim().length < 4;
+      var neden = gonderiyor ? '' : !secili.length ? 'Önce en az bir fotoğraf ya da dosya ekleyin.' : irsInp.value.trim().length < 4 ? 'İrsaliye numarasını yazın.' : '';
+      if (gonderDugme.disabled && neden) gonderDugme.title = MM.t(neden); else gonderDugme.removeAttribute('title');
+    }
 
     gonderDugme.addEventListener('click', function () {
       if (gonderiyor) return;
@@ -144,7 +149,7 @@
     yenile();
 
     
-    function dene() { window.MMVeri.yuklemeIsle().then(yenile); }
+    function dene() { window.MMVeri.yuklemeIsle().then(yenile).catch(function () { }); }
     zamanlayici = setInterval(dene, 25000);
     window.addEventListener('online', dene);
     dene();

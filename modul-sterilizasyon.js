@@ -7,7 +7,7 @@
 
   function sayiYaz(n) { return n == null || !isFinite(n) ? '—' : G.say(n); }
   function tarihTR(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : '—'; }
-  function gunKisa(iso) { var p = String(iso).slice(0, 10).split('-'); return p[2] + '.' + p[1]; }
+  function gunKisa(iso) { var p = iso ? String(iso).slice(0, 10).split('-') : []; return p.length === 3 ? p[2] + '.' + p[1] : '—'; }
 
   MM.moduller.sterilizasyon = function (kok) {
     var yuk = null, hata = null, canli = true, sekme = 'lotlar', q = '';
@@ -18,7 +18,7 @@
     function ozetKutular(v) {
       var o = v.ozet || {};
       return G.ozetSerit([
-        { baslik: 'Sevk geçiş deposunda', deger: sayiYaz(o.depoda_adet), birim: o.depoda_adet == null ? '' : 'adet', ikon: 'stok', alt: (o.depoda_ns_adet ? 'ayrıca steril olmayan (NS): ' + G.say(o.depoda_ns_adet) + ' adet' : '') },
+        { baslik: 'Sevk geçiş deposunda', deger: sayiYaz(o.depoda_adet), birim: o.depoda_adet == null ? '' : 'adet', ikon: 'stok', alt: (o.depoda_ns_adet ? 'ayrıca steril olmayan: ' + G.say(o.depoda_ns_adet) + ' adet' : '') },
         { baslik: 'Depodaki lot', deger: sayiYaz(o.depoda_lot), birim: o.depoda_lot == null ? '' : 'lot', ikon: 'belge' },
         { baslik: 'Kalite kararı bekleyen', deger: sayiYaz(o.kalite_bekleyen_parti), birim: o.kalite_bekleyen_parti == null ? '' : 'parti', ikon: 'saat', alt: 'son 30 günde açılan' }], { en: 3 });
     }

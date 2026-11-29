@@ -18,29 +18,6 @@
   function aralik(n, f) { var a = []; for (var i = 0; i < n; i++) a.push(f(i)); return a; }
 
    
-  MM.moduller.stok = function (kok) {
-    var KOD = { '8682279940335': ['ÖRNEK Eldiven M (200/kutu)', 'P-ÖRNEK-01', '2028-03', 'Ana depo · A-12', 4200], '8682279940342': ['ÖRNEK Spanç 7,5×7,5', 'P-ÖRNEK-02', '2027-09', 'Ana depo · B-04', 18500], '8682279940359': ['ÖRNEK Gazlı bez 10×10', 'P-ÖRNEK-03', '2027-06', 'Mamul depo · C-02', 960] };
-    var secili = '8682279940335', adet = 1, mod = 'sayim';
-    var sonuc = h('div', { sinif: 'tarama-sonuc', 'aria-live': 'polite' }), say = h('output', { sinif: 'adet-deger', metin: '1' });
-    function sonucCiz() {
-      var m = KOD[secili]; sonuc.textContent = '';
-      sonuc.appendChild(h('div', { sinif: 'tarama-ad' }, [h('b', { metin: m[0] }), ornekEt()]));
-      var dl = h('dl', { sinif: 'degerler' }); [['Barkod (EAN)', secili], ['Parti / lot', m[1]], ['Son kullanma', m[2]], ['Depo yeri', m[3]], ['Sistemdeki miktar', MM.sayi(m[4]) + ' adet (ÖRNEK)']].forEach(function (c) { dl.appendChild(h('dt', { metin: c[0] })); dl.appendChild(h('dd', { metin: c[1] })); });
-      sonuc.appendChild(dl);
-    }
-    var kod = h('div', { sinif: 'cip-sira', role: 'group', 'aria-label': 'Örnek barkodlar' }, Object.keys(KOD).map(function (k) { return h('button', { type: 'button', sinif: 'cip', 'aria-pressed': 'false', onclick: function (e) { secili = k; Array.prototype.forEach.call(e.currentTarget.parentNode.children, function (c) { c.classList.toggle('secili', c === e.currentTarget); c.setAttribute('aria-pressed', String(c === e.currentTarget)); }); sonucCiz(); } }, [k.slice(-6) + ' · ' + KOD[k][0].replace('ÖRNEK ', '')]); }));
-    var cerceve = h('div', { sinif: 'tarayici', role: 'img', 'aria-label': 'Barkod okuyucu görünümü (örnek)' }, [h('div', { sinif: 'tarayici-cizgi' }), h('div', { sinif: 'barkod-cizim' }, aralik(34, function (i) { return h('i', { style: 'width:' + (1 + (i * 7 % 4)) + 'px;margin-right:' + (1 + (i * 5 % 3)) + 'px' }); })), h('span', { sinif: 'tarayici-not', metin: 'Kamerayı barkoda tutun' })]);
-    var modlar = h('div', { sinif: 'cip-sira', role: 'group', 'aria-label': 'İşlem türü' }, [['giris', 'Mal girişi'], ['cikis', 'Çıkış'], ['sayim', 'Sayım']].map(function (m) { return h('button', { type: 'button', sinif: 'cip' + (mod === m[0] ? ' secili' : ''), 'aria-pressed': String(mod === m[0]), onclick: function (e) { mod = m[0]; Array.prototype.forEach.call(e.currentTarget.parentNode.children, function (c) { var on = c === e.currentTarget; c.classList.toggle('secili', on); c.setAttribute('aria-pressed', String(on)); }); } }, [m[1]]); }));
-    var ad = h('div', { sinif: 'adet' }, [h('button', { type: 'button', sinif: 'dugme ikincil', 'aria-label': 'Azalt', onclick: function () { adet = Math.max(1, adet - 1); say.textContent = adet; } }, ['−']), say, h('button', { type: 'button', sinif: 'dugme ikincil', 'aria-label': 'Artır', onclick: function () { adet++; say.textContent = adet; } }, ['+'])]);
-    var telefon = h('div', { sinif: 'telefon-cerceve' }, [h('div', { sinif: 'telefon-ust' }, [h('b', { metin: 'Depo — barkod tarama' }), ornekEt()]), cerceve, kod, modlar, sonuc, h('div', { sinif: 'adet-sira' }, [h('span', { metin: 'Adet' }), ad]), h('button', { type: 'button', sinif: 'dugme tam', onclick: function () { bildir('Önizleme: kayıt yapılmadı. Gerçek sürümde SAP\'ye yazma yetkisi ve onay kuralı gerekir.'); } }, [gr.ikon('tik', 18), ' Kaydı onayla (örnek)'])]);
-    sonucCiz();
-    var stok = [['ÖRNEK Eldiven M', 'Ana depo', 4200, 'P-ÖRNEK-01', 620], ['ÖRNEK Eldiven L', 'Ana depo', 2750, 'P-ÖRNEK-04', 410], ['ÖRNEK Spanç 7,5×7,5', 'Ana depo', 18500, 'P-ÖRNEK-02', 330], ['ÖRNEK Gazlı bez 10×10', 'Mamul depo', 960, 'P-ÖRNEK-03', 90], ['ÖRNEK Batın kompres', 'Mamul depo', 5400, 'P-ÖRNEK-05', 45]];
-    var tablo = gr.tablo({ kolonlar: [{ ad: 'Malzeme', k: 'ad' }, { ad: 'Depo', k: 'depo' }, { ad: 'Miktar', k: 'miktar', sag: true, ciz: function (r) { return MM.sayi(r.miktar); } }, { ad: 'Parti', k: 'parti' }, { ad: 'SKT (gün)', k: 'skt', sag: true, ciz: function (r) { return h('span', { sinif: 'skt ' + (r.skt < 60 ? 'kirmizi' : (r.skt < 180 ? 'sari' : '')), metin: r.skt + (r.skt < 60 ? ' · yakın' : '') }); } }],
-      satirlar: stok.map(function (s) { return { ad: s[0], depo: s[1], miktar: s[2], parti: s[3], skt: s[4] }; }), sira: { k: 'skt', yon: 'yukari' } });
-    var sag = h('div', null, [gr.kart({ baslik: 'Stok durumu', alt: 'SAP stok tablolarından gelecek (salt okunur)', govde: tablo, eylem: ornekEt() }), h('div', { sinif: 'kpi-izgara ust-bosluk' }, [gr.kpi({ baslik: 'Toplam kalem', deger: '5', birim: 'malzeme (örnek)', etiket: { metin: 'ÖRNEK', tur: 'ornek' } }), gr.kpi({ baslik: 'SKT 60 günden az', deger: '3', birim: 'parti (örnek)', durum: 'uyari', etiket: { metin: 'ÖRNEK', tur: 'ornek' } })])]);
-    kabuk(kok, { ad: 'Stok', alt: 'Depo ve mamul stok, barkodla hareket', govde: h('div', { sinif: 'stok-kolon' }, [telefon, sag]), });
-  };
-
    
   MM.moduller.ik = function (kok) {
     var tur = 'Yıllık izin', bas = '', bit = '';
@@ -76,7 +53,7 @@
         ayr.appendChild(h('div', { sinif: 'kart2-ust' }, [h('div', null, [h('h3', { metin: s[1] }), h('p', { sinif: 'kart2-alt', metin: 'Talep no ' + s[0] + ' · ' + s[2] })]), ornekEt()]));
         var dl = h('dl', { sinif: 'degerler' }); [['Konu', s[4]], ['Onay kuralı', s[5]], ['Durum', { bekleyen: 'Karar bekliyor', onaylanan: 'Onaylandı', reddedilen: 'Reddedildi' }[s[3]]], ['Onay yolu', 'Mevcut onay akışı']].forEach(function (c) { dl.appendChild(h('dt', { metin: c[0] })); dl.appendChild(h('dd', { metin: c[1] })); });
         ayr.appendChild(dl);
-        if (s[3] === 'bekleyen') ayr.appendChild(h('div', { sinif: 'onay-dugme' }, [h('button', { type: 'button', sinif: 'dugme', onclick: function () { bildir('Önizleme: ONAY iletilmedi. Gerçek sürüm kodu mevcut onay akışına iletir.'); } }, [gr.ikon('tik', 18), ' ONAY']), h('button', { type: 'button', sinif: 'dugme ikincil', onclick: function () { bildir('Önizleme: RED iletilmedi.'); } }, [gr.ikon('kapat', 18), ' RED'])]));
+        if (s[3] === 'bekleyen') ayr.appendChild(h('div', { sinif: 'onay-dugme' }, [h('button', { type: 'button', sinif: 'dugme', disabled: true, title: 'Önizleme: kayıt yapmaz' }, [gr.ikon('tik', 18), ' ONAY']), h('button', { type: 'button', sinif: 'dugme ikincil', disabled: true, title: 'Önizleme: kayıt yapmaz' }, [gr.ikon('kapat', 18), ' RED'])]));
       }
       govde.appendChild(h('div', { sinif: 'inbox' }, [liste, ayr]));
     }
@@ -233,7 +210,7 @@
       }
       if (window.MMVeri.sohbetEkAcik && window.MMVeri.sohbetEkAcik()) {
         ekGirdi = h('input', { type: 'file', accept: 'image/jpeg,image/png,application/pdf', multiple: true, hidden: true });
-        ekDugme = h('button', { type: 'button', sinif: 'dugme ikincil as-ek-dugme', 'aria-label': Tt('Ek ekle'), metin: Tt('Ek') });
+        ekDugme = h('button', { type: 'button', sinif: 'dugme ikincil as-ek-dugme', 'aria-label': Tt('Dosya ekle'), metin: Tt('Dosya ekle') });
         ekDugme.addEventListener('click', function () { if (ekler.length < 3) ekGirdi.click(); });
         ekGirdi.addEventListener('change', async function () {
           var secilen = Array.prototype.slice.call(ekGirdi.files || []); ekGirdi.value = '';
@@ -463,6 +440,7 @@
     }
     function bankaAd(ad, anahtar, boy) { return h('span', { sinif: 'hz-bad' }, [bankaLogo(ad, anahtar, boy), h('span', { metin: ad == null ? 'Belirtilmemiş' : ad })]); }
     function yuzde(n) { return n == null ? '—' : pc(n.toLocaleString(LOC, { maximumFractionDigits: 2 })); }
+    function gunAy(g) { var s = g ? String(g) : ''; return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '.' + s.slice(5, 7) : '—'; }
     function kaynakSatir(ad, tarih) { return h('p', { sinif: 'hz-kaynak kucuk soluk', hidden: !tarih, metin: tarih ? 'Tarih itibarıyla ' + trT(String(tarih).slice(0, 10)) : '' }); }   
     function bnk(s) { return s == null ? 'Belirtilmemiş' : String(s).replace(/\(.*?\)/g, '').replace(/[-–].*$/, '').replace(/\d+/g, '').trim().toLocaleUpperCase('tr') || 'Belirtilmemiş'; }
     function gunMetin(g) { return g == null ? '—' : (g < 0 ? Math.abs(g) + ' gün geçti' : (g === 0 ? 'bugün' : g + ' gün kaldı')); }
@@ -792,7 +770,7 @@
         var bayatSay = L.filter(function (x) { return x.bayat === true; }).length;
         k.appendChild(h('div', { sinif: 'kpi-izgara hz-lim-kpi' }, [
           gr.kpi({ baslik: 'Toplam limit', deger: mn(tLim), birim: L.length + ' kurum · ' + (T.limitli_kurum_adedi != null ? T.limitli_kurum_adedi : L.filter(function (x) { return x.limit_tl != null; }).length) + ' limitli', ikon: 'liste', durum: tLim == null ? 'yok' : null }),
-          gr.kpi({ baslik: 'Toplam risk (kullanılan)', deger: mn(tRisk), birim: tLim ? yuzde(100 * tRisk / tLim) + ' dolu' : '', ikon: 'cubuk', durum: tRisk == null ? 'yok' : null }),
+          gr.kpi({ baslik: 'Toplam risk (kullanılan)', deger: mn(tRisk), birim: tLim && tRisk != null ? yuzde(100 * tRisk / tLim) + ' dolu' : '', ikon: 'cubuk', durum: tRisk == null ? 'yok' : null }),
           gr.kpi({ baslik: 'Toplam boş limit', deger: mn(tBos), birim: tBos != null && tBos < 0 ? 'aşım' : 'kullanılabilir', ikon: 'tik', durum: tBos == null ? 'yok' : (tBos < 0 ? 'kritik' : 'iyi') })]));
         if (bayatSay) k.appendChild(h('div', { sinif: 'bant sari ust-bosluk', role: 'status' }, [h('strong', { metin: 'Güncel olmayan limit var' }), ' — ' + bayatSay + ' bankanın limiti eski revizyondan; boş limit rakamı eski olabilir.']));
         var S = L.slice().sort(function (a, b) { return (b.bos_tl == null ? -Infinity : b.bos_tl) - (a.bos_tl == null ? -Infinity : a.bos_tl); });
@@ -883,8 +861,8 @@
             ks.filter(function (c) { return c.kod !== 'bayat'; }).forEach(function (c) { det.appendChild(h('p', { sinif: 'hz-limit kucuk soluk hz-kontrol', metin: kontrolMetin(c) })); });
             if (x.limit_tl != null) det.appendChild(h('p', { sinif: 'hz-limit kucuk soluk', metin: 'Findeks gözüyle: limit ' + mn(x.limit_tl) + ' / risk ' + mn(x.risk_tl) }));
             var dug = h('button', { type: 'button', sinif: 'hz-lim-satir', 'aria-expanded': 'false', onclick: function () { ac = !ac; det.hidden = !ac; dug.setAttribute('aria-expanded', ac ? 'true' : 'false'); dug.classList.toggle('acik', ac); } }, [
-              h('span', { sinif: 'hz-lim-ust' }, [bankaLogo(x.banka, x.logo), h('span', { sinif: 'hz-lim-ad', metin: x.gorunen_ad || x.banka }), neg ? h('span', { sinif: 'hz-asim', metin: 'Limit aşımı' }) : null, u.guncel_degil ? h('span', { sinif: 'hz-bayat', metin: 'güncel değil (' + String(u.guncelleme).slice(8, 10) + '.' + String(u.guncelleme).slice(5, 7) + ')' }) : (bayat ? h('span', { sinif: 'hz-bayat', metin: 'Güncel değil' }) : null)]),
-              h('span', { sinif: 'hz-lim-izgara' }, [hucre('Limit', ik(u.limit_toplam_tl)), hucre('Teminat', ik(u.teminat_toplam_tl)), hucre('Risk', ik(u.risk_toplam_tl)), hucre('Kullanılabilir', u.kullanilabilir_tl == null ? 'Bağlı veri yok' : ik(u.kullanilabilir_tl), u.guncel_degil && u.kullanilabilir_tl != null ? 'güncel değil (' + String(u.guncelleme).slice(8, 10) + '.' + String(u.guncelleme).slice(5, 7) + '), toplama girmedi' : (u.kullanilabilir_usd != null ? dvz(u.kullanilabilir_usd, 'USD') : ''), neg)])]);
+              h('span', { sinif: 'hz-lim-ust' }, [bankaLogo(x.banka, x.logo), h('span', { sinif: 'hz-lim-ad', metin: x.gorunen_ad || x.banka }), neg ? h('span', { sinif: 'hz-asim', metin: 'Limit aşımı' }) : null, u.guncel_degil ? h('span', { sinif: 'hz-bayat', metin: 'güncel değil (' + gunAy(u.guncelleme) + ')' }) : (bayat ? h('span', { sinif: 'hz-bayat', metin: 'Güncel değil' }) : null)]),
+              h('span', { sinif: 'hz-lim-izgara' }, [hucre('Limit', ik(u.limit_toplam_tl)), hucre('Teminat', ik(u.teminat_toplam_tl)), hucre('Risk', ik(u.risk_toplam_tl)), hucre('Kullanılabilir', u.kullanilabilir_tl == null ? 'Bağlı veri yok' : ik(u.kullanilabilir_tl), u.guncel_degil && u.kullanilabilir_tl != null ? 'güncel değil (' + gunAy(u.guncelleme) + '), toplama girmedi' : (u.kullanilabilir_usd != null ? dvz(u.kullanilabilir_usd, 'USD') : ''), neg)])]);
             return h('article', { sinif: 'hz-banka hz-lim' + (neg ? ' asim' : '') }, [dug, det]);
           }, { sinif: 'hz-banka-izgara hz-lim-liste-kap', n: hzn() })]));
           if (Y.length) d.appendChild(h('p', { sinif: 'hz-kaynak kucuk soluk ust-bosluk', metin: 'Bağlı veri yok: ' + Y.map(function (x) { return x.gorunen_ad || x.banka; }).join(', ') }));
@@ -893,7 +871,7 @@
         function goster() { gov.textContent = ''; gov.appendChild(sec === 'limit' ? limitGor() : borcGor()); }
         k.appendChild(gr.segment([['borc', 'Bankaya borcumuz'], ['limit', 'Kullanılabilir limit']], sec, function (id) { sec = id; try { sessionStorage.setItem(ANA, id); } catch (e) {   } goster(); }, { ad: 'Banka limitleri görünümü' }));
         k.appendChild(h('div', { sinif: 'ust-bosluk' }, [gov])); goster();
-        k.appendChild(h('section', { sinif: 'ust-bosluk hz-findeks' }, [h('h3', { metin: 'Findeks (KKB) gözüyle limitler' }), findeksLimitler()]));
+        k.appendChild(h('section', { sinif: 'ust-bosluk hz-findeks' }, [h('h3', { metin: 'Banka limitleri (kredi kaydı)' }), findeksLimitler()]));
         return k;
       }
        
@@ -989,7 +967,7 @@
       }
       return kok;
     }
-    function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('finans', 'finans').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
+    function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('finans', 'finans').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }).catch(function () { }); }
     yenile();
     return function () { canli = false; };
   };
@@ -1058,12 +1036,12 @@
       if (M) { if (M.meetCerceveAc) M.meetCerceveAc('meet/'); else M.disAc(M.meetTamAdres('meet/')); }
       else meetIcAc();
     });
-    kok.appendChild(gr.kart({ baslik: 'Mumu Meet', govde: meetAlan }));
+    kok.appendChild(h('div', { sinif: 'ust-bosluk' }, [meetAlan]));
     setTimeout(function () { if (!kok.isConnected) return; var M = meetKabuk(); if (M) { if (M.meetCerceveAc) M.meetCerceveAc('meet/'); else meetIcAc(); } else meetIcAc(); }, 0);   
     var form = h('div', { sinif: 'yeni-izgara' }, [alan('Konu', konuS), alan('Tarih', gunI), alan('Saat', saatS), alan('Süre', sureS)]);
     var yedek = h('details', { sinif: 'ust-bosluk' }, [h('summary', { metin: 'Dış katılımcılı toplantı (Google Meet)' })]);   
     kok.appendChild(yedek);
-    yedek.appendChild(h('div', { sinif: 'ust-bosluk' }, [gr.kart({ baslik: 'Yedek yol (Yapay zekâ dinleyici gelene kadar)', govde: h('div', null, [form, h('div', { sinif: 'ust-bosluk' }, [dugme]), durum]) })]));
+    yedek.appendChild(h('div', { sinif: 'ust-bosluk' }, [gr.kart({ baslik: 'Elle not', govde: h('div', null, [form, h('div', { sinif: 'ust-bosluk' }, [dugme]), durum]) })]));
     yedek.appendChild(h('div', { sinif: 'ust-bosluk' }, [gr.kart({ baslik: 'Nasıl çalışır?', govde: h('ol', { sinif: 'ozellik-liste' }, [
       h('li', { metin: 'Formu doldurup “Toplantı isteğini hazırla”ya dokunun; posta programınızda hazır bir mail açılır.' }),
       h('li', { metin: 'Katılacak kişileri mailin CC satırına ekleyin, gündemi yazın ve gönderin.' }),

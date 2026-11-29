@@ -44,7 +44,7 @@
     '*': ['dmo-ihaleler', 'dmo-siparisler', 'dmo-muayene', 'dmo-ceza', 'fy', 'tb', 'as', 's49'],
     ozet: ['dmo-ihaleler', 'as', 's49'], acik: ['as'], hastaneler: ['dmo-ihaleler', 'as'], ihaleler: ['dmo-ihaleler', 'fy'],
     ihale: ['dmo-ihaleler', 'dmo-siparisler', 'fy', 'tb', 'as'], siparis: ['dmo-ihaleler', 'dmo-siparisler', 'fy', 'tb', 'as'], muayene: ['dmo-ihaleler', 'dmo-siparisler', 'dmo-muayene', 'as'],
-    ceza: ['dmo-ihaleler', 'dmo-ceza', 'fy'], belge: ['dmo-ihaleler', 'tb'], anlik: [], mektup: ['dmo-ihaleler']
+    ceza: ['dmo-ihaleler', 'dmo-ceza', 'fy'], belge: ['dmo-ihaleler', 'tb'], anlik: [], mektup: ['dmo-ihaleler', 'as']
   };
   async function fyOku() {
      
@@ -327,7 +327,7 @@
       var ot = yuk.s49 && yuk.s49.hastane_otif;
       if (!ot || !(ot.en_riskli_5 || []).length) return null;   
       var l = ot.en_riskli_5 || [];
-      return G.kart({ baslik: 'Hastane OTIF, en riskli 5', govde: h('div', null, [
+      return G.kart({ baslik: 'Zamanında tam teslim, en riskli 5', govde: h('div', null, [
         l.length ? h('div', { sinif: 'dm-ot-liste' }, l.map(function (x) {
           return h('div', { sinif: 'dm-ot-satir' }, [h('div', { sinif: 'dm-ot-ust' }, [firmaRozet(x.firma), h('strong', { metin: x.hastane || 'Hastane yok' }), x.il ? h('span', { sinif: 'soluk kucuk', metin: x.il }) : null]),
             h('div', { sinif: 'dm-ot-iz', role: 'img', 'aria-label': 'Zamanında ve tam teslim ' + yuzde(x.otif_yuzde) }, [h('i', { style: 'width:' + Math.max(1, x.otif_yuzde || 0) + '%' })]),
@@ -465,7 +465,7 @@
        
       var ayr = [['Firmaya göre kırılım', 'MY ve DAY ayrı ayrı', function () { return h('div', { sinif: 'dm-iki' }, [firmaKarti('MY', fk.MY), firmaKarti('DAY', fk.DAY)]); }],
         ['Ödeme zaman çizelgesi', 'ödenmemiş DMO faturaları', odemeKarti], ['İhale hattı', 'aktif, siparişli, teslimi başlayan', huniKarti],
-        ['Hastane OTIF, en riskli 5', 'zamanında ve tam teslim', otifKarti], ['Ceza ve iptal kotası', 'iptal hakkı doluluğu', kotaKarti], ['Aylara göre ihale', 'sipariş ayına göre sayı', ayGrafigi]];
+        ['Zamanında tam teslim, en riskli 5', 'zamanında ve tam teslim', otifKarti], ['Ceza ve iptal kotası', 'iptal hakkı doluluğu', kotaKarti], ['Aylara göre ihale', 'sipariş ayına göre sayı', ayGrafigi]];
       var ayrSatirlar = ayr.map(function (r) {
         var kart = r[2](); if (!kart) return null;
         return h('button', { type: 'button', sinif: 'dm-ayr dm-ayr-tek', onclick: function () { G.sheet(r[0], function (g) { g.appendChild(kart); }).ac(); } }, [h('strong', { metin: r[0] }), h('span', { sinif: 'soluk kucuk', metin: r[1] })]);
@@ -645,7 +645,7 @@
         h('div', { sinif: 'dm-mk-iknk-ust' }, [h('strong', { metin: x.hastane || 'Hastane yok' }), x.il ? h('span', { sinif: 'soluk kucuk', metin: x.il }) : null, x.ek_sure_basvurusu_gerekli === true ? h('span', { sinif: 'dm-mk-et', metin: 'Ek süre başvurusu' }) : null]),
         h('div', { sinif: 'kucuk soluk', metin: gecmis }),
         x.en_erken_son_teslim ? h('div', { sinif: 'kucuk soluk', metin: 'Son teslim ' + tarihTR(x.en_erken_son_teslim) }) : null,
-        x.ek_sure_basvuru_son_gun ? h('div', { sinif: 'kucuk soluk', metin: 'Son teslim ' + tarihTR(x.ek_sure_basvuru_son_gun) }) : null]);
+        x.ek_sure_basvuru_son_gun ? h('div', { sinif: 'kucuk soluk', metin: 'Ek süre başvuru son günü ' + tarihTR(x.ek_sure_basvuru_son_gun) }) : null]);
     }
     function mkRiskKarti(firma, no, m) {   
       var r = m.teslimat_riski || {};
@@ -986,7 +986,7 @@
         h('div', { sinif: 'dm-sp-ust' }, [firmaRozet(s.firma), h('strong', { metin: s.hastane || 'Hastane yok' }), s.il ? h('span', { sinif: 'soluk kucuk', metin: s.il }) : null, r ? etiket(r) : null]),
         h('div', { sinif: 'dm-sp-orta' }, [
           h('span', {}, ['Sipariş no ', h('strong', { metin: sipNo(s) })]),
-          h('span', { sinif: 'soluk kucuk', metin: 'Satın alma sip. ' + s.siparis_no + (s.parti_no != null ? ' / ' + s.parti_no : '') + ' · ' + iknUrun(s.firma, s.ikn) }),
+          h('span', { sinif: 'soluk kucuk', metin: 'Satın alma sip. ' + (s.siparis_no == null || s.siparis_no === '' ? '—' : s.siparis_no) + (s.parti_no != null ? ' / ' + s.parti_no : '') + ' · ' + iknUrun(s.firma, s.ikn) }),
           urunAdAdet(s) ? h('span', { sinif: 'kucuk', metin: urunAdAdet(s) }) : null,
           h('span', {}, [TESLIM_AD[s.teslim_durum] || 'Teslim durumu yok'])]),
         h('div', { sinif: 'dm-sp-alt' }, [

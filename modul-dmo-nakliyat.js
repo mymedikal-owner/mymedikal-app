@@ -11,7 +11,7 @@
   function yz(n) { var s = sayi(n, 1); return s == null ? '—' : '%' + s; }
   function gun(n) { var s = sayi(n, 1); return s == null ? '—' : s + ' gün'; }
   function tarihTR(iso) { if (!iso) return '—'; var p = String(iso).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : iso; }
-  function kisaTarih(iso) { var p = String(iso).split('-'); return p[2] + '.' + p[1]; }
+  function kisaTarih(iso) { var p = iso ? String(iso).split('-') : []; return p.length === 3 ? p[2] + '.' + p[1] : '—'; }
   function z2(n) { return (n < 10 ? '0' : '') + n; }
   function zamanTR(asof) { var d = asof ? new Date(asof) : null; return d && !isNaN(d.getTime()) ? z2(d.getDate()) + '.' + z2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()) : null; }
   function firmaRozet(f) { return h('span', { sinif: 'dm-firma ' + (f === 'DAY' ? 'day' : 'my'), metin: f || '?' }); }

@@ -59,7 +59,7 @@
     if (g) return { barkod: g['01'], gs1: true, lot: g['10'] || '', skt: sktYMD(g['17']), seri: g['21'] || '' };
     return { barkod: sade(metin), gs1: false, lot: '', skt: '', seri: '' };
   }
-  function anahtar(b) { return String(b || '').replace(/\D/g, '').replace(/^0+/, ''); }   
+  function anahtar(b) { var s = String(b || '').replace(/[\s-]/g, ''); return /^\d+$/.test(s) ? s.replace(/^0+/, '') : ''; }   
 
    
   function veriOku(dosya) { return window.MMVeri.oku('stok', dosya).then(function (r) { return r.veri; }); }
@@ -155,7 +155,7 @@
 
     function goster(metin) {
       var sorgu = kapsa(metin);
-      if (!anahtar(sorgu.barkod)) { durum.textContent = 'Okunan değer barkod numarası değil: ' + sorgu.barkod; return; }
+      if (!anahtar(sorgu.barkod)) { durum.textContent = 'Okunan değer barkod numarası değil: ' + sorgu.barkod; return false; }
       durdur(); yenidenBtn.classList.remove('bk-gizli');
       gorunum.classList.add('bk-gizli');
       durum.textContent = 'Okunan barkod: ' + sorgu.barkod + (sorgu.gs1 ? ' (GS1/UBB)' : '');
@@ -203,7 +203,7 @@
           var kaynak = new ZX.HTMLCanvasElementLuminanceSource(tuval);
           var bmp = new ZX.BinaryBitmap(new ZX.HybridBinarizer(kaynak));
           var r = okuyucu.decode(bmp), m = r && r.getText();
-          if (m) { var simdi = Date.now(); if (m !== sonMetin || simdi - sonZaman > 2000) { sonMetin = m; sonZaman = simdi; if (secenek.okunca) { try { secenek.okunca(m); } catch (x) {} } goster(m); return; } }
+          if (m) { var simdi = Date.now(); if (m !== sonMetin || simdi - sonZaman > 2000) { sonMetin = m; sonZaman = simdi; if (secenek.okunca) { try { secenek.okunca(m); } catch (x) {} } if (goster(m) !== false) return; } }
         }
       } catch (e) {   }
       dongu = setTimeout(function () { tara(ZX); }, 120);

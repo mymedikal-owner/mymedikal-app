@@ -20,10 +20,10 @@
       if (x.d.grup === 'yolda' && x.d.kalan != null) hf[Math.min(7, Math.max(0, Math.ceil(x.d.kalan / 7) - 1))]++;
       if (x.d.ds === 'late') sayilar.late++; else if (x.d.grup === 'yolda') sayilar.yolda++; else if (x.d.grup === 'liman') sayilar.liman++; else if (x.d.grup === 'gelen' || x.d.grup === 'teslim') sayilar.gelen++; else sayilar.bekleyen++;
     });
-    var et = ['Bu hf'].concat([1, 2, 3, 4, 5, 6, 7].map(function (i) { return '+' + i + ' hf'; }));
+    var et = ['Bu hafta'].concat([1, 2, 3, 4, 5, 6, 7].map(function (i) { return '+' + i + ' hafta'; }));
     var kap = h('div', null, [gr.cubuk(hf.map(function (n, i) { return { e: et[i], d: n, ipucu: [n + ' konteyner', i === 0 ? 'önümüzdeki 7 gün içinde varış' : 'varış: ' + i + '–' + (i + 1) + '. hafta (liste verisi, tahmini ETA)'] }; }), { yukseklik: window.innerWidth < 600 ? 100 : 150, ad: 'Haftalık varış' }),
       gr.yatay([{ e: 'Yolda', d: sayilar.yolda, renk: 'var(--s1)', tikla: function () { MM.git('?esekme=yolda#eldiven'); } }, { e: 'Limanda / antrepoda', d: sayilar.liman, renk: 'var(--uyari)', tikla: function () { MM.git('?esekme=liman#eldiven'); } },
-        { e: 'Serbest süresi dolan', d: sayilar.late, renk: 'var(--kritik)', tikla: function () { MM.git('?esekme=liman#eldiven'); } }, { e: 'Bekleyen / hold', d: sayilar.bekleyen, renk: 'var(--gri)', tikla: function () { MM.git('?esekme=bekleyen#eldiven'); } }, { e: 'İthal / teslim', d: sayilar.gelen, renk: 'var(--iyi)', tikla: function () { MM.git('?esekme=gelen#eldiven'); } }].filter(function (x) { return x.d > 0 || x.e === 'Yolda'; }), { birim: 'konteyner' })]);
+        { e: 'Serbest süresi dolan', d: sayilar.late, renk: 'var(--kritik)', tikla: function () { MM.git('?esekme=liman#eldiven'); } }, { e: 'Bekleyen', d: sayilar.bekleyen, renk: 'var(--gri)', tikla: function () { MM.git('?esekme=bekleyen#eldiven'); } }, { e: 'İthal / teslim', d: sayilar.gelen, renk: 'var(--iyi)', tikla: function () { MM.git('?esekme=gelen#eldiven'); } }].filter(function (x) { return x.d > 0 || x.e === 'Yolda'; }), { birim: 'konteyner' })]);
     return kart('Eldiven — varışlar ve durum', 'Yoldaki konteynerlerin haftalık varışı; durum dağılımı', kap, ['Eldiven', '#eldiven'], { kolonlar: ['Dilim', 'Konteyner'], satirlar: hf.map(function (n, i) { return [et[i], n]; }) });
   }
   function siparis(oz) {
@@ -99,9 +99,9 @@
         alan.textContent = '';
         sekmeler[secili].forEach(function (f) { var k = f(oz); if (k) alan.appendChild(k); });
       }
-      govde.appendChild(gr.segment([['ozet', 'Özet'], ['risk', 'Yaklaşan son tarihler'], ['veri', 'Veri durumu']], secili, function (id) { secili = id; ciz(); }));
+      govde.appendChild(gr.segment([['ozet', 'Özet'], ['risk', 'Riskler'], ['veri', 'Veri durumu']], secili, function (id) { secili = id; ciz(); }));
       govde.appendChild(alan); ciz();
-      Object.keys(oz.hata).forEach(function (k) { govde.appendChild(h('div', { sinif: 'bant kirmizi', role: 'status' }, [h('strong', { metin: 'Bir bölümün verisi alınamadı' }), ' — ' + oz.hata[k].message])); });
+      Object.keys(oz.hata).forEach(function (k) { govde.appendChild(h('div', { sinif: 'bant kirmizi', role: 'status' }, [h('strong', { metin: 'Bir bölümün verisi alınamadı' }), ' — ' + MM.t('Biraz sonra yeniden deneyin.')])); try { console.warn('ozet', k, oz.hata[k].message); } catch (e) { } });
     });
     return function () { iptal = true; };
   };

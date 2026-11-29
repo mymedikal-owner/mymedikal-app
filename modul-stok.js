@@ -79,7 +79,7 @@
     }
     function isaretler(o, urunMu) {   
       var l = [];
-      if (o.lotHata) l.push(rozet('⚠ ' + T('Lot 10 hane değil', 'Batch is not 10 digits'), 'var(--kirmizi)'));
+      if (o.lotHata) l.push(rozet(T('Lot 10 hane değil', 'Batch is not 10 digits'), 'var(--soluk)'));
       if (o.hareketsiz) l.push(rozet(T('Ürün 60+ gün hareketsiz', 'Product inactive 60+ days') + (o.hareketsizGun != null ? ' · ' + o.hareketsizGun + (EN ? ' d' : ' gün') : ''), '#7a7a7a', T('Bu parti değil, malzeme × tesis düzeyinde: ürünün son mal hareketi 60 günden eski. Ürün toplamı görünümünde de görünür.', 'Not this batch: at material × plant level the last stock movement is older than 60 days. Also shown in the Product totals view.')));
       if (o.planda) l.push(rozet('★ ' + T('Üretim planında', 'In production plan'), '#1565c0', T('Bu malzeme + lot açık üretim siparişinde hâlâ bekliyor', 'This material + batch is still pending in an open production order')));
       return l.length ? h('div', { sinif: 'alt' }, l) : null;

@@ -297,7 +297,7 @@
       s_.forEach(function (r) {
         var t = h('tr', { sinif: (o.satirSinif ? o.satirSinif(r) : '') + (o.satirTikla ? ' tikla' : ' acilir') + (o.kolonlar.length <= 3 ? ' kisa' : ''), tabindex: '0', onclick: o.satirTikla ? function () { o.satirTikla(r); } : function (e) { if (matchMedia('(max-width: 599px)').matches && !e.target.closest('a,button')) t.classList.toggle('acik'); },
           onkeydown: function (e) { if (e.key === 'Enter') { if (o.satirTikla) o.satirTikla(r); else t.classList.toggle('acik'); } } });
-        o.kolonlar.forEach(function (c) { var v = c.ciz ? c.ciz(r) : r[c.k]; t.appendChild(h('td', { sinif: c.sag ? 'sag' : '', 'data-et': c.ad }, [v == null ? '—' : (typeof v === 'object' ? v : String(v))])); });
+        o.kolonlar.forEach(function (c) { var v = c.ciz ? c.ciz(r) : r[c.k]; t.appendChild(h('td', { sinif: c.sag ? 'sag' : '', 'data-et': c.ad }, [v == null || (typeof v === 'number' && isNaN(v)) ? '—' : (typeof v === 'object' ? v : String(v))])); });
         tb.appendChild(t);
       });
       if (!s_.length) tb.appendChild(h('tr', null, [h('td', { colspan: o.kolonlar.length, sinif: 'veri-yok', metin: o.bos || 'Kayıt yok.' })]));
@@ -401,7 +401,7 @@
       var r = getir(), kol = r.kolonlar, rows = r.satirlar.map(function (s) { return kol.map(function (c) { var v = c.csv ? c.csv(s) : (c.ciz ? c.ciz(s) : s[c.k]); return v && typeof v === 'object' ? (v.textContent || '') : v; }); });
       var metin = csvMetin({ ad: r.ad, filtre: r.filtre, kolonlar: kol, satirlar: rows }), ad = dosyaAdi(r.ad) + '.csv';
       var blob = new Blob([metin], { type: 'text/csv;charset=utf-8' });
-      if (iosMu()) { try { navigator.share({ files: [new File([blob], ad, { type: 'text/csv' })], title: r.ad }); } catch (e) {   } return; }
+      if (iosMu()) { try { var pz = navigator.share({ files: [new File([blob], ad, { type: 'text/csv' })], title: r.ad }); if (pz && pz.catch) pz.catch(function () {   }); } catch (e) {   } return; }
       var u = URL.createObjectURL(blob), a = h('a', { href: u, download: ad }); document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     } }, [ikon('indir', 16), "Excel'e aktar"]);
   }

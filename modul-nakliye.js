@@ -44,7 +44,7 @@
     var m = ok ? z2(d.getDate()) + '.' + z2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + z2(d.getHours()) + ':' + z2(d.getMinutes()) : null;
     return h('div', { sinif: 'tq-veri-satir veri-tarihi', metin: ok ? T('Veri') + ': ' + m + ' ' + T('itibarıyla') : T('Veri') + ': ' + T('zamanı bilinmiyor') });
   }
-  function kisaTarih(iso) { var p = iso.split('-'); return p[2] + '.' + p[1]; }
+  function kisaTarih(iso) { var p = iso ? String(iso).split('-') : []; return p.length === 3 ? p[2] + '.' + p[1] : '—'; }
    
   function cizgi(x) {
     var k = x.k, st = STIL[x.kova], son = k.cikis ? h('span', { sinif: 'ns-nokta dolu', style: 'background:' + st.isaret }) : h('span', { sinif: 'ns-nokta bos', style: 'border-color:' + st.isaret });
@@ -78,7 +78,7 @@
   function kdSatir(k) {
     var d = k.kargo_durum;
     var ac = function (e) { e.currentTarget.classList.toggle('acik'); };
-    if (!d || d === 'kapsam_disi' || d === 'portalda_yok') return h('span', { sinif: 'kt-not', onclick: ac, metin: 'Teslim edilmedi DEĞİL, kanıt yok' + (k.kargo_neden ? ' · ' + k.kargo_neden : '') });
+    if (!d || d === 'kapsam_disi' || d === 'portalda_yok') return h('span', { sinif: 'kt-not', onclick: ac, metin: 'Kanıt yok' +(k.kargo_neden ? ' · ' + k.kargo_neden : '') });
     var p = [];
     if (k.tasiyici) p.push(k.tasiyici);
     if (d === 'teslim_edildi') p.push('Teslim ' + tarihTR(k.kargo_teslim_tarihi) + (k.kargo_teslim_gun != null ? ' (' + kgun(k.kargo_teslim_gun) + ')' : ''));
@@ -142,7 +142,7 @@
     var gri = ['kapsam_disi', 'portalda_yok'].filter(function (d) { return dgl[d]; });
     if (gri.length) {
       par.push(yigin(gri.map(function (d) { return { ad: KD_GRI[d], n: dgl[d], renk: 'var(--gri)' }; }), true));
-      par.push(h('p', { sinif: 'kucuk soluk dn-not', metin: 'Gri = teslim edilmedi DEĞİL, kanıt yok: bu teslimatlar için taşıyıcı portalında kayıt bulunamadı ya da taşıyıcı listesi tam değil. Boş sıfır değildir.' }));
+      par.push(h('p', { sinif: 'kucuk soluk dn-not', metin: 'Gri = teslim kaydı henüz bulunamadı.' }));
     }
     var durumSek = h('div', null, [h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Teslim durumu', govde: h('div', { sinif: 'dn-kargo' }, par) })])]);
     sek.push(['durum', 'Teslim durumu', durumSek]);
@@ -332,7 +332,7 @@
         if (st.durum && r.durum !== st.durum) return false; if (st.sirket && r.sirket !== st.sirket) return false; return !q || satirMetin(r, ARA_ALAN).indexOf(q) >= 0;
       }).sort(function (a, b) { return (b.plan_tarihi || '') < (a.plan_tarihi || '') ? -1 : (b.plan_tarihi || '') > (a.plan_tarihi || '') ? 1 : 0; });
       var f = [st.d === 'bugun' ? 'Plan tarihi: bugün (' + td(bg) + ')' : st.d === 'tarih' ? 'Plan tarihi: ' + td(st.tarih) : 'Plan tarihi: tümü', 'Durum: ' + (st.durum || 'tümü'), 'Şirket: ' + (st.sirket || 'MY + DAY')]; if (st.ara) f.push('Arama: ' + st.ara);
-      alan.appendChild(G.veriTablo({ ad: 'Lojistik', filtre: f.join(' · '), kolonlar: kol, satirlar: s, sayfa: 10, bos: st.d === 'bugun' ? 'Bugün için planlanmış sevkiyat yok; “Tümü” sekmesine bakın.' : 'Bu süzgeçte kayıt yok.' }));
+      alan.appendChild(G.veriTablo({ ad: 'Lojistik', filtre: f.join(' · '), kolonlar: kol, satirlar: s, sayfa: 10, bos: st.d === 'bugun' ? 'Bugün için planlanmış sevkiyat yok; Filtre > Plan tarihi > Tümü seçin.' : 'Bu süzgeçte kayıt yok.' }));
     }
     ciz(); return kap;
   }
@@ -366,7 +366,7 @@
     if (!okn) {
       var pn = planNotu(v); if (pn) kap.appendChild(pn);
       kap.appendChild(veriSatiri(v.asof || v.uretim));
-      kap.appendChild(h('p', { sinif: 'kucuk soluk', metin: 'Koli ve irsaliye bilgisi son günlerde eksik olabilir; koli durumu Kargo sekmesinde.' }));
+      kap.appendChild(h('p', { sinif: 'kucuk soluk', metin: 'Koli ve irsaliye bilgisi son günlerde eksik olabilir; koli durumu Kargo teslim sekmesinde.' }));
     }
     else {
       var odk = okn.dosya_zamani ? MM.yasDk(okn.dosya_zamani) : null;
@@ -479,7 +479,7 @@
        
       var vs = veriSatiri(v.asof).textContent;
       ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi · ' + vs }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' })]));
-      ust.appendChild(h('div', { sinif: 'ust-bosluk nk-sekme' }, [G.sekmeler([['sevk', 'Sevkiyat', !eski && o.gecikmis ? h('span', { sinif: 'cip-sayi', metin: o.gecikmis + ' gecikmiş' }) : null], ['loj', 'Lojistik'], ['gunluk', 'Günlük rapor'], ['kargo', 'Kargo teslim']], gorunum, function (d) { gorunum = d || 'sevk'; try { localStorage.setItem(SEK_ANAHTAR, gorunum); } catch (e) {   } ciz(); }, { ad: 'Ekran bölümü', sinif: 'segment-dugme', goster: 3 })]));
+      ust.appendChild(h('div', { sinif: 'ust-bosluk nk-sekme' }, [G.sekmeler([['sevk', 'Sevkiyat', !eski && o.gecikmis ? h('span', { sinif: 'cip-sayi', metin: o.gecikmis + ' gecikmiş' }) : null], ['loj', 'Lojistik'], ['gunluk', 'Günlük rapor'], ['kargo', 'Kargo teslim']], gorunum, function (d) { gorunum = d || 'sevk'; try { localStorage.setItem(SEK_ANAHTAR, gorunum); } catch (e) {   } ciz(); }, { ad: 'Ekran bölümü', sinif: 'segment-dugme', goster: 4 })]));
       var turGr = { ad: 'Tür', secenekler: [['', 'Özel + DMO'], ['dmo', 'DMO'], ['ozel', 'Özel (doğrudan temin dahil)']], secili: turF, varsayilan: '', sec: function (d) { turF = d || ''; ciz(); } };
       function turTem() { turF = ''; }
       if (gorunum === 'loj') { govde.appendChild(lojistikGorunum(turSuz(v, turF), loj, ciz, turGr, turTem)); return; }
@@ -515,8 +515,8 @@
       var alan = h('div');
       var xlYer = h('span', { sinif: 'nk-xl-yer' });
       govde.appendChild(h('div', { sinif: 'nk-arac-sira' }, [G.aracCubugu({
-        arama: { deger: ara, yerTutucu: 'Ara', degisti: function (t) { ara = t; listeCiz(); } },
-        cipler: [{ id: 'gecikmis', ad: STIL.gecikmis.ad, secili: durum === 'gecikmis', degisti: function (on) { durum = on ? 'gecikmis' : ''; ciz(); } }],
+        arama: altSek === 'ozet' ? null : { deger: ara, yerTutucu: 'Ara', degisti: function (t) { ara = t; listeCiz(); } },
+        cipler: altSek === 'ozet' ? [] : [{ id: 'gecikmis', ad: STIL.gecikmis.ad, secili: durum === 'gecikmis', degisti: function (on) { durum = on ? 'gecikmis' : ''; ciz(); } }],
         filtre: { baslik: 'Filtre', gruplar: gruplarF, temizle: function () { durum = ''; sirket = ''; zaman = ''; kdurum = ''; turF = ''; musteri = ''; ara = ''; ciz(); } } }), xlYer]));
       govde.appendChild(h('div', { sinif: 'nk-segment-sira' }, [G.segment([['liste', 'Teslimat listesi'], ['ozet', 'Sevkiyat özeti']], altSek, function (d) { altSek = d; ciz(); }, { ad: 'Sevkiyat bölümü' })]));
       govde.appendChild(alan);
@@ -584,7 +584,7 @@
        
       }
     }
-    function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('nakliye', 'nakliye').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
+    function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku('nakliye', 'nakliye').then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }).catch(function () { }); }
     yenile();
     return function () { canli = false; };
   };

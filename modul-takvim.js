@@ -155,7 +155,7 @@
       h('div', null, [h('div', { sinif: 'tq-ayr-sayi', style: 'color:' + st.yazi, metin: x.gun == null ? 'Tarih bilinmiyor' : (x.gun < 0 ? Math.abs(x.gun) + ' gün geçti' : (x.gun === 0 ? 'Bugün' : x.gun + ' gün kaldı')) }), h('div', { sinif: 'tq-ayr-alt', metin: st.ad })])]));
     var dl = h('dl', { sinif: 'degerler tq-dl' });
     [['Belge / yükümlülük', k.belge], ['Kuruluş / alan', kurulusMetin(k.kurulus) || 'kayıtlı değil'], ['Son tarih', k.son_tarih ? tarihTR(k.son_tarih) : 'kayıtlı değil'], ['Kaynaktaki tarih metni', k.tarih_metni || 'kayıtlı değil'],
-      ['Tarih kesinliği', k.son_tarih ? (k.yaklasik ? 'Yaklaşık (gün belirsiz olabilir)' : 'Kesin') : '—'], ['Risk bandı', st.ad]].concat(cfg.id === 'kalite' ? [['Belge türü', belgeTuru(k.belge)]].concat(k.sorumlu ? [['Sorumlu', k.sorumlu]] : [], k.sonraki_adim ? [['Sonraki adım', k.sonraki_adim]] : []) : []).concat(cfg.id === 'kalite' && k.dosya ? [['Belge', k.dosya + (k.dosya_tarihi ? ' · ' + tarihTR(k.dosya_tarihi) : '')]] : []).forEach(function (a) { dl.appendChild(h('dt', { metin: a[0] })); dl.appendChild(h('dd', { metin: String(a[1]) })); });
+      ['Tarih kesinliği', k.son_tarih ? (k.yaklasik ? 'Yaklaşık (gün belirsiz olabilir)' : 'Kesin') : '—'], ['Risk düzeyi', st.ad]].concat(cfg.id === 'kalite' ? [['Belge türü', belgeTuru(k.belge)]].concat(k.sorumlu ? [['Sorumlu', k.sorumlu]] : [], k.sonraki_adim ? [['Sonraki adım', k.sonraki_adim]] : []) : []).concat(cfg.id === 'kalite' && k.dosya ? [['Belge', k.dosya + (k.dosya_tarihi ? ' · ' + tarihTR(k.dosya_tarihi) : '')]] : []).forEach(function (a) { dl.appendChild(h('dt', { metin: a[0] })); dl.appendChild(h('dd', { metin: String(a[1]) })); });
     f.appendChild(G.kart({ baslik: 'Belge bilgisi', govde: dl }));
     var yakin = o.liste.filter(function (y) { return y.i !== idx && y.gun != null && x.gun != null && Math.abs(y.gun - x.gun) <= 14; }).slice(0, 5);
     if (yakin.length) { var l = h('div', { sinif: 'tq-liste' }); yakin.forEach(function (y) { l.appendChild(belgeKarti(y, cfg)); }); f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: '±14 gün içindeki diğer son tarihler', govde: l })])); }
@@ -192,7 +192,7 @@
       h('strong', { metin: T('Süresi geçti') + ' ' + g + ' · 7 ' + T('günde') + ' ' + y })]);
   }
   function matris(o) {
-    var kv = ['gecti', 'k7', 'k30', 'k90', 'ok', 'bilinmiyor'], sat = {};
+    var kv = ['gecti', 'k7', 'k30', 'k90', 'ok', 'bilgi', 'bilinmiyor'], sat = {};
     TUR_SIRA.forEach(function (t) { sat[t] = { gecti: 0, k7: 0, k30: 0, k90: 0, ok: 0, bilgi: 0, bilinmiyor: 0, top: 0 }; });
     o.liste.forEach(function (x) { var s = sat[belgeTuru(x.k.belge)]; s[x.kova]++; s.top++; });
     var satirlar = TUR_SIRA.filter(function (t) { return sat[t].top; }).map(function (t) { return [t].concat(kv.map(function (b) { return sat[t][b]; }), [sat[t].top]); });
@@ -294,7 +294,7 @@
       durum.tedSec = null;
     }
     var say = { 'Yüksek': 0, 'Orta': 0, 'Düşük': 0 }, az = 0, firmaSay = { MY: 0, DAY: 0 };
-    tum.forEach(function (x) { say[x.risk]++; if (x.az_veri) az++; firmaSay[x.sirket] = (firmaSay[x.sirket] || 0) + 1; });
+    tum.forEach(function (x) { if (say[x.risk] != null) say[x.risk]++; if (x.az_veri) az++; firmaSay[x.sirket] = (firmaSay[x.sirket] || 0) + 1; });
     var kp = h('div', { sinif: 'kpi-izgara tq-kpi' });
     [['Yüksek', 'Yüksek risk', 'kritik', 'uyari', 'Puan 4 ve üstü'], ['Orta', 'Orta risk', 'uyari', 'saat', 'Puan 2-3'], ['Düşük', 'Düşük risk', null, 'tik', 'Puan 0-1']].forEach(function (b) {
       kp.appendChild(G.kpi({ baslik: b[1], deger: String(say[b[0]]), birim: 'tedarikçi', durum: say[b[0]] && b[2] ? b[2] : null, ikon: b[3], alt: b[4], tikla: function () { durum.tedRisk = durum.tedRisk === b[0] ? '' : b[0]; yeniden(); } }));
@@ -461,7 +461,8 @@
             bk]));
         }
       }
-      function yenile() { hata = null; yuk = null; ciz(); window.MMVeri.oku(cfg.modul, cfg.dosya).then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
+      var yenileNo = 0;
+      function yenile() { var no = ++yenileNo; hata = null; yuk = null; ciz(); window.MMVeri.oku(cfg.modul, cfg.dosya).then(function (r) { if (no !== yenileNo) return; yuk = r; hata = null; }).catch(function (e) { if (no !== yenileNo) return; hata = e; }).then(function () { if (canli && no === yenileNo) ciz(); }); }
       sekCiz();
       yenile();
       return function () { canli = false; };

@@ -238,9 +238,9 @@
       return h('article', { sinif: 'dm-sp' }, [
         h('div', { sinif: 'dm-sp-ust' }, [h('strong', { metin: b.hastane || 'Hastane belirtilmemiş' }), h('span', { sinif: 'dm-temlik', metin: BELGE_TUR[b.tur] || b.tur })]),
         h('div', { sinif: 'dm-sp-orta' }, [h('span', {}, ['Tarih ', h('strong', { metin: tarihTR(b.tarih) + (b.saat ? ' ' + b.saat : '') })]),
-          h('span', {}, ['İrsaliye no ', h('strong', { metin: ir.length ? ir.join(', ') : 'yok' })]),
+          ir.length ? h('span', {}, ['İrsaliye no ', h('strong', { metin: ir.join(', ') })]) : h('span', { sinif: 'soluk', metin: 'İrsaliye no yok' }),
           h('span', {}, [h('strong', { metin: (b.ikn || []).length ? b.ikn.map(function (n) { return iknTam('', n); }).join(' · ') : 'IKN yok' })]),
-          h('span', {}, ['Sipariş ', h('strong', { metin: (b.siparis_no || []).length ? b.siparis_no.join(', ') : 'yok' })])]),
+          (b.siparis_no || []).length ? h('span', {}, ['Sipariş ', h('strong', { metin: b.siparis_no.join(', ') })]) : h('span', { sinif: 'soluk', metin: 'Sipariş no yok' })]),
         h('div', { sinif: 'dm-sp-alt' }, [esl ? h('span', {}, ['Eşleşme: ', h('strong', { metin: esl })]) : h('span', { sinif: 'soluk', metin: 'Siparişe bağlanmadı' }),
           b.gorsel && teslimGorselGor() ? gorselDugme(b.gorsel) : null])]);
     }
@@ -303,14 +303,18 @@
       var oc = yuk.s49 && yuk.s49.odeme_cizelgesi, fg = fiyatGor();
       if (!oc || !(oc.satirlar || []).length) return null;   
       var tlMap = {}; if (fg && yuk.s49f) (yuk.s49f.odeme_gunleri || []).forEach(function (x) { tlMap[x.odeme_gunu] = x; });
-      var en = Math.max.apply(null, oc.satirlar.map(function (x) { return (x.fatura_MY || 0) + (x.fatura_DAY || 0); })) || 1;
-      var sat = oc.satirlar.map(function (x) {
+       
+      var gMY = TF_FIRMA === 'DAY' ? 0 : 1, gDAY = TF_FIRMA === 'MY' ? 0 : 1;
+      var satirlar = oc.satirlar.map(function (x) { return Object.assign({}, x, { fatura_MY: gMY ? x.fatura_MY : 0, fatura_DAY: gDAY ? x.fatura_DAY : 0 }); }).filter(function (x) { return (x.fatura_MY || 0) + (x.fatura_DAY || 0) > 0; });
+      if (!satirlar.length) return null;
+      var en = Math.max.apply(null, satirlar.map(function (x) { return (x.fatura_MY || 0) + (x.fatura_DAY || 0); })) || 1;
+      var sat = satirlar.map(function (x) {
         var t = (x.fatura_MY || 0) + (x.fatura_DAY || 0), tt = tlMap[x.odeme_gunu];
         return h('div', { sinif: 'dm-od-satir' + (x.gecikmis ? ' gecikmis' : '') }, [
           h('div', { sinif: 'dm-od-ust' }, [h('strong', { metin: tarihTR(x.odeme_gunu) }), h('span', { sinif: 'soluk kucuk', metin: x.gecikmis ? Math.abs(x.kalan_gun) + ' gün geçti' : x.kalan_gun + ' gün kaldı' })]),
           h('div', { sinif: 'dm-od-iz', role: 'img', 'aria-label': tarihTR(x.odeme_gunu) + ': ' + t + ' fatura' }, [h('i', { sinif: 'my', style: 'width:' + ((x.fatura_MY || 0) / en * 100).toFixed(1) + '%' }), h('i', { sinif: 'day', style: 'width:' + ((x.fatura_DAY || 0) / en * 100).toFixed(1) + '%' })]),
-          h('div', { sinif: 'dm-od-alt kucuk' }, [h('span', {}, [firmaRozet('MY'), ' ' + say(x.fatura_MY) + ' fatura']), h('span', {}, [firmaRozet('DAY'), ' ' + say(x.fatura_DAY) + ' fatura']),
-            tt ? h('span', {}, ['Tutar ', h('strong', { metin: tl((tt.tutar_MY_tl || 0) + (tt.tutar_DAY_tl || 0)) })]) : null])]);
+          h('div', { sinif: 'dm-od-alt kucuk' }, [gMY ? h('span', {}, [firmaRozet('MY'), ' ' + say(x.fatura_MY) + ' fatura']) : null, gDAY ? h('span', {}, [firmaRozet('DAY'), ' ' + say(x.fatura_DAY) + ' fatura']) : null,
+            tt ? h('span', {}, ['Tutar ', h('strong', { metin: tl((gMY ? tt.tutar_MY_tl || 0 : 0) + (gDAY ? tt.tutar_DAY_tl || 0 : 0)) })]) : null])]);
       });
       return G.kart({ baslik: 'Ödeme zaman çizelgesi', govde: h('div', null, [h('div', { sinif: 'dm-od-liste' }, sat)]) });
     }
@@ -423,7 +427,7 @@
     }
      
     function ayGrafigi() {
-      var tum = yuk.v['dmo-ihaleler'].ihaleler || [], ay = {};
+      var tum = (yuk.v['dmo-ihaleler'].ihaleler || []).filter(function (i) { return !TF_FIRMA || i.firma === TF_FIRMA; }), ay = {};   
       tum.forEach(function (i) { var k = i.siparis_ay_yil; if (!k) return; var o = ay[k] = ay[k] || { MY: 0, DAY: 0 }; o[i.firma === 'DAY' ? 'DAY' : 'MY']++; });
       var anahtar = Object.keys(ay).sort().slice(-12);
       if (!anahtar.length) return G.kart({ baslik: 'Aylara göre ihale', govde: h('p', { sinif: 'dm-yok', metin: 'Ay bilgisi olan ihale yok (görünüm bekleniyor).' }) });

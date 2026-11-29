@@ -528,7 +528,7 @@
   });
    
   [['Önceki dönemde veri yok', 'No data for the previous period'], ['hedefe sayılmaz', 'not counted toward target'], ['sürüyor', 'in progress'], ['Önceki dönem: ', 'Previous period: '],
-    ['Amir bilgisi olmayan vardiya: ', 'Shifts without supervisor information: '], [' vardiya kaydı', ' shift records'], ['Veri saati: ', 'Data time: '], ['Hat ', 'Line ']].forEach(function (p) {
+    ['Amir bilgisi olmayan vardiya: ', 'Shifts without supervisor information: '], [' vardiya kaydı', ' shift records'], ['Veri saati: ', 'Data time: '], ['(gecikmeli)', '(delayed)'], ['Hat ', 'Line ']].forEach(function (p) {
     if (!PARCA_L.some(function (x) { return x[0] === p[0]; })) PARCA_L.push(p);
   });
    
@@ -1110,7 +1110,9 @@
       'kalkmış, henüz varmamış (kalkış öncesi dahil değil)': 'departed, not yet arrived (pre-departure not included)',
       'Gün sürüyor · gün bitince hedefle karşılaştırılır': 'Day in progress · compared with target when the day ends',
       'Süren gün sayılmadı': 'Ongoing day not counted',
-      'Açık olay (kapanmamış)': 'Open events (not closed)', 'Son 12 ay olay (açık+kapalı)': 'Events, last 12 months (open + closed)',
+      'Bekliyor': 'Pending', 'Açık': 'Open', 'Kapalı': 'Closed', 'Tamamlandı': 'Completed', 'İptal': 'Cancelled', 'Gecikmiş': 'Overdue', 'Durum bilinmiyor': 'Status unknown',
+      'İrsaliye no yok': 'No delivery note number', 'Sipariş no yok': 'No order number',
+      'Kıyas için önceki dönem verisi yok': 'No previous-period data to compare', 'Bugün sürüyor; kıyas gün bitince': 'Today is in progress; comparison once the day ends',      'Açık olay (kapanmamış)': 'Open events (not closed)', 'Son 12 ay olay (açık+kapalı)': 'Events, last 12 months (open + closed)',
       'açık sipariş · MY+DAY (tüm ihale ve doğrudan)': 'open orders · MY+DAY (all tenders and direct)'
     };
     Object.keys(YENI).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = YENI[k]; });

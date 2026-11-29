@@ -42,9 +42,9 @@
       if (!yuk) { kok.appendChild(G.iskelet('kart', 3)); return; }
       var v = yuk.veri, dk = MM.yasDk(v.asof), eski = dk == null || dk > 150;
       if (v.ornek === true) kok.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
-      if (eski) kok.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '. Rakamlar güncel olmayabilir.']));
+      if (eski) kok.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', saatTR(v.asof)) })]));
       kok.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }),
-        h('span', { metin: 'Son güncelleme ' + saatTR(v.asof) + ' · Kayıt saati ' + (v.sap_veri_zamani ? String(v.sap_veri_zamani).slice(11, 16) : '—') })]));
+        h('span', { metin: 'Veri saati: ' + saatTR(v.asof) + (eski ? ' ' + MM.t('(gecikmeli)') : '') + ' · Kayıt saati ' + (v.sap_veri_zamani ? String(v.sap_veri_zamani).slice(11, 16) : '—') })]));
       var bg = v.bugun, hf = v.hafta, ay = v.ay, yl = v.yil;
       var bosMetin = function (b) { return b.net == null ? 'veri yok' : 'boş ciro hariç ' + para(b.net_bos_haric); };
       var yilKpi = yl ? G.kpi({ baslik: 'Bu yıl', deger: yl.net == null ? '—' : para(yl.net), ikon: 'para', durum: yl.net == null ? 'yok' : null, alt: yl.net == null ? 'veri yok' : 'Muhasebe net satışı · ' + tarihTR(yl.bas) + ' – ' + tarihTR(yl.bit) + ' · ' + degisim(yl) + ' · ' + bosMetin(yl) }) : null;
@@ -132,9 +132,9 @@
       if (!yuk) { kok.appendChild(G.iskelet('kart', 3)); return; }
       var v = yuk.veri, dk = MM.yasDk(v.asof), eski = dk == null || dk > ESKI_DK;
       if (v.ornek === true) kok.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
-      if (eski) kok.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '. Rakamlar güncel olmayabilir.']));
+      if (eski) kok.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', saatTR(v.asof)) })]));
       kok.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }),
-        h('span', { metin: 'Son güncelleme ' + saatTR(v.asof) + ' · Kayıt saati ' + (v.sap_veri_zamani ? String(v.sap_veri_zamani).slice(8, 10) + '.' + String(v.sap_veri_zamani).slice(5, 7) + ' ' + String(v.sap_veri_zamani).slice(11, 16) : '—') })]));
+        h('span', { metin: 'Veri saati: ' + saatTR(v.asof) + (eski ? ' ' + MM.t('(gecikmeli)') : '') + ' · Kayıt saati ' + (v.sap_veri_zamani ? String(v.sap_veri_zamani).slice(8, 10) + '.' + String(v.sap_veri_zamani).slice(5, 7) + ' ' + String(v.sap_veri_zamani).slice(11, 16) : '—') })]));
       var aylar = (v.aylar || []).filter(function (a) { return a.sirketler && a.sirketler.length; });
       kok.appendChild(h('div', { sinif: 'ust-bosluk' }, [uyariKart(v)]));
       if (!aylar.length) { kok.appendChild(G.bos({ tur: 'bekle', baslik: 'Bağlı veri yok', metin: 'Bu dönem için fatura kaydı bulunamadı.' })); return; }

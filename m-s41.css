@@ -33,7 +33,7 @@
 .s41-ara { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 16px; border: 1px solid var(--cizgi); border-radius: var(--r-m); background: var(--yuzey); color: var(--yazi); }
 .s41-bar { display: flex; flex-direction: column; gap: var(--b2); margin: var(--b3) 0; }
 .s41-satir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--b3); padding: var(--b2) 0; border-bottom: 1px solid var(--cizgi); }
-.s41-satir .ad { font-weight: 600; overflow-wrap: anywhere; }
+.s41-satir .ad { font-weight: 600; min-width: 0; overflow-wrap: break-word; word-break: normal; }    
 .s41-satir .alt { grid-column: 1 / -1; color: var(--soluk); font-size: var(--t-xs); overflow-wrap: anywhere; }
 .s41-satir .sag { text-align: right; font-variant-numeric: tabular-nums; }
 .s41-satir.tikla { cursor: pointer; }

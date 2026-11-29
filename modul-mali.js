@@ -48,6 +48,7 @@
 
    
   var ESKI_DK = 36 * 60;
+  function saatMali(iso) { try { return new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date(iso)); } catch (e) { return '—'; } }
   var ROLL = [['son_3_ay', 'Son 3 ay', 3], ['son_6_ay', 'Son 6 ay', 6], ['son_9_ay', 'Son 9 ay', 9], ['son_12_ay', 'Son 12 ay', 12]];
   var SATIRLAR = [
     ['Brüt satış', 'brut_satis', 'kalem'], ['İade ve indirimler', 'iade_indirim', 'gider'], ['Net satış', 'net_satis', 'ara'],
@@ -211,7 +212,7 @@
       if (!f) { govde.appendChild(G.bos({ baslik: 'TFRS tabloları alınamadı', metin: 'Analiz verisi okunamadı ya da henüz hazırlanmadı.', eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
       if (an.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
       var dk = MM.yasDk(an.asof);
-      if (dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '. Değerler güncel olmayabilir.']));
+      if (dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', saatMali(an.asof)) })]));
        
       ust.appendChild(h('div', { sinif: 'bant sari', role: 'note' }, [h('strong', { metin: f.standart + ': ' }), f.uyari || '']));
       ust.appendChild(h('p', { sinif: 'soluk kucuk', metin: (f.sirket || 'MY') + ' · ' + (f.para_birimi || 'TL') + ' · ' + (f.day_notu || '') }));
@@ -331,7 +332,7 @@
       var s = v.sirketler[st.sirket], dl = donemListesi(s);
       if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
       var dk = MM.yasDk(v.asof);
-      if (dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '. Değerler güncel olmayabilir.']));
+      if (dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', saatMali(v.asof)) })]));
       if (sirketler.length > 1) ust.appendChild(G.cipler(sirketler.map(function (k) { return [k, k]; }), st.sirket, function (k) { st.sirket = k; st.donem = null; ciz(); }, 'Şirket'));
       if (!dl.length) { govde.appendChild(G.bos({ baslik: st.sirket + ' için dönem yok', metin: 'Bu şirketin mali tablosu henüz hazır değil.' })); return; }
       if (!st.donem || !dl.some(function (x) { return x.id === st.donem; })) st.donem = dl[0].id;

@@ -217,7 +217,7 @@
       if (YUKLENDI && m.id !== 'ana' && !m.onizleme && !window.MM.moduller[m.id]) return false;   
       if (m.onizleme && !ym) return false;   
       if (window.MMVeri && !window.MMVeri.ozelErisim(m.id)) return false;
-      if (m.id === 'kalite-yukle') return !window.MMVeri || window.MMVeri.kaliteGorur(ym);   
+      if (m.id === 'kalite-yukle') { var kAk = window.MMVeri && window.MMVeri.kaliteAcik ? window.MMVeri.kaliteAcik() : null; if (kAk && !kAk.acik && kAk.neden === 'kapali') return false; return !window.MMVeri || window.MMVeri.kaliteGorur(ym); }   
       return window.MMVeri ? window.MMVeri.bolumGorur(m.id, rolAl()) : (!r || r.indexOf(rolAl()) >= 0);   
     });
     if (MODULLER.some(function (m) { return m.id === 'kalite-yukle'; }) && !MODULLER.some(function (m) { return m.id === 'kalite'; })) {   

@@ -195,9 +195,9 @@
     var s = (f || []).filter(function (x) { return x.fire_yuzde != null; });
     if (!s.length) return bekleniyor('Fire');
     var mx = Math.max.apply(null, s.map(function (x) { return x.fire_yuzde; }).concat([1]));
-    var og = s.map(function (x) { return { e: 'Hat ' + x.hat, d: x.fire_yuzde, alt: x.uretilen != null ? say(x.uretilen) + ' adet üretim' : '', etiketDeger: x.uretilen === 0 ? '—' : '%' + x.fire_yuzde.toFixed(1).replace('.', ','), renk: x.fire_yuzde >= 3 ? 'var(--kirmizi)' : 'var(--sari)' }; });
+    var og = s.filter(function (x) { return x.uretilen !== 0; }).map(function (x) { return { e: 'Hat ' + x.hat, d: x.fire_yuzde, alt: x.uretilen != null ? say(x.uretilen) + ' adet üretim' : '', etiketDeger: x.uretilen === 0 ? '—' : '%' + x.fire_yuzde.toFixed(1).replace('.', ','), renk: x.fire_yuzde >= 3 ? 'var(--kirmizi)' : 'var(--sari)' }; });
     var yok = (f || []).filter(function (x) { return x.fire_yuzde == null; }).map(function (x) { return 'Hat ' + x.hat; });
-    return h('div', null, [G.yatay(og, { maks: mx }),
+    return h('div', null, [og.length ? G.yatay(og, { maks: mx }) : null,
       h('p', { sinif: 'me-soluk', metin: 'Fire oranı makinenin bildirdiği değerdir (üretim adedi üzerinden %). Adet ya da m² olarak fire miktarı henüz yok (Kısmi).' + (yok.length ? ' Fire verisi yok: ' + yok.join(', ') + '. Dokuma tezgâhlarında fire verisi yok.' : ' Dokuma tezgâhlarında fire verisi yok.') })]);
   }
 
@@ -299,15 +299,21 @@
     T.durusOran = (T.d + T.c) > 0 ? T.d / (T.d + T.c) * 100 : null;
     return T;
   }
+   
+  function gunOrtDurus(T) {
+    var top = 0, var_ = false;
+    Object.keys(T.hat || {}).forEach(function (k) { var a = T.hat[k]; if (a && a.gun) { top += a.kd / a.gun; var_ = true; } });
+    return var_ ? say(top) : '—';
+  }
   function kart(baslik, alt, govde) { return G.kart({ baslik: baslik, alt: alt, govde: govde }); }
   function tabloYap(kolonlar, satirlar) {
     return h('div', { sinif: 'me-tablo-kaydir' }, [h('table', { sinif: 'me-oee-tablo me-gp-tablo' }, [
       h('thead', null, [h('tr', null, kolonlar.map(function (c) { return h('th', { scope: 'col', metin: c }); }))]),
       h('tbody', null, satirlar.map(function (r) { return h('tr', null, r.map(function (c) { return h('td', { metin: c == null ? '—' : String(c) }); })); }))])]);
   }
-  function farkKutu(simdi, onceki) {
+  function farkKutu(simdi, onceki, suren) {
     var f = onceki ? (simdi - onceki) / onceki * 100 : null;
-    return { deger: f == null ? '—' : '%' + Math.abs(f).toFixed(1).replace('.', ',') + (f > 0 ? ' ' + (window.MM.t || String)('artış') : (f < 0 ? ' ' + (window.MM.t || String)('düşüş') : '')), alt: onceki ? 'Önceki dönem: ' + say(onceki) : 'Önceki dönemde veri yok' };
+    return { deger: f == null ? '—' : '%' + Math.abs(f).toFixed(1).replace('.', ',') + (f > 0 ? ' ' + (window.MM.t || String)('artış') : (f < 0 ? ' ' + (window.MM.t || String)('düşüş') : '')), alt: onceki ? 'Önceki dönem: ' + say(onceki) : (suren && !simdi ? 'Bugün sürüyor; kıyas gün bitince' : 'Kıyas için önceki dönem verisi yok') };
   }
   function gecmisPanel(D, K, mod, ek) {
     var I = gecmisIndeks(D), bugun = isoGun(new Date()), yetkili = !!K;
@@ -357,13 +363,13 @@
       return [s, o];
     }
     function kutular(T, P, r, birim) {
-      var fs = farkSayilari(T, P, r, birim), fk = farkKutu(fs[0], fs[1]), suren = T.suren ? MM.t('sürüyor') : '';
+      var fs = farkSayilari(T, P, r, birim), fk = farkKutu(fs[0], fs[1], T.suren), suren = T.suren ? MM.t('sürüyor') : '';
       if (birim === 'durus') {
         var fy = ek && ek.fire ? ek.fire() : null;
         return [
           { baslik: 'Duruş (dk)', deger: say(T.d), birim: 'dk', alt: suren },
           { baslik: 'Duruş oranı', deger: yuz(T.durusOran), alt: T.c ? 'Çalışma ' + say(T.c) + ' dk' : '' },
-          fy != null ? { baslik: 'Fire (bugün)', deger: yuz(fy) } : { baslik: 'Günlük ort. duruş', deger: T.kveri ? say(T.kd / T.kveri) : '—', birim: 'dk', alt: T.suren ? 'Süren gün sayılmadı' : '' },
+          fy != null ? { baslik: 'Fire (bugün)', deger: yuz(fy) } : { baslik: 'Günlük ort. duruş', deger: gunOrtDurus(T), birim: 'dk', alt: T.suren ? 'Süren gün sayılmadı' : '' },
           { baslik: 'Önceki döneme fark', deger: fk.deger, alt: fk.alt }];
       }
       return [

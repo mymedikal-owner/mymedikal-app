@@ -1121,13 +1121,14 @@
   REGEX.push([/^(▲ )?(\d+) serbest süre doldu$/, '$1$2 container(s) past free time'],
     [/^ · (.+) itibarıyla siparişin bir bölümü portal listesinin dışında$/, ' · as of $1, part of the order is outside the portal list'], [/^ · siparişin bir bölümü portal listesinin dışında$/, ' · part of the order is outside the portal list'],
     [/^⚠ veri eksik$/, '⚠ data missing'],
+    [/^(IKN\b.*)$/, function (_, x) { return x.split(' · ').map(function (q, i) { return i && Object.prototype.hasOwnProperty.call(TAM, q) ? TAM[q] : q; }).join(' · '); }],
     [/^▼ %(\d+) altı: (.*)$/, function (_, e, l) { var EL = { 'İrsaliye': 'Delivery note', 'Teslim': 'Delivery', 'Kabul': 'Acceptance', 'Kabul bekleyen': 'Awaiting acceptance' }; return '▼ below ' + e + '%: ' + l.split(' · ').map(function (x) { return EL[x] || x; }).join(' · '); }],
     [/^(.*) faaliyet belgesi \(Sicil (\d+)\)$/, '$1 activity certificate (Registry No. $2)'], [/^(\d+) siparişin ortalaması · eşik %(\d+)$/, 'Average of $1 orders · $2% threshold'], [/^%(\d+) eşik$/, '$1% threshold'],
     [/^KDV hariç( · .*)?$/, 'excl. VAT$1'], [/^Dikkat gerektirenler \((\d+)\)$/, 'Needing attention ($1)'], [/^Diğer siparişler \((\d+)\)$/, 'Other orders ($1)']);
   [['DAY firması', 'DAY company'], ['MY firması', 'MY company'], [' siparişte tutar yok', ' order(s) without amount'], ['Cezalı süre: ', 'Penalty period: ']].forEach(function (p) { PARCA.push(p); });
   PARCA.sort(function (a, b) { return b[0].length - a[0].length; });
   var onbellek = {};
-  function yuzdeEN(s) { return s.replace(/%(\d+)(?:,(\d+))?(?![\d])/g, function (_, a, b) { return a + (b ? '.' + b : '') + '%'; }); }   
+  function yuzdeEN(s) { return s.replace(/%(\d+)(?:[,.](\d+))?(?!\d)/g, function (_, a, b) { return a + (b ? '.' + b : '') + '%'; }); }   
   function cevir(m) {
     if (!EN || m == null) return m;
     var anahtar = String(m);
@@ -1138,8 +1139,8 @@
     if (Object.prototype.hasOwnProperty.call(onbellek, anahtar)) return onbellek[anahtar];
     var s = anahtar;
     REGEX.forEach(function (r) { s = s.replace(r[0], r[1]); });
-    s = yuzdeEN(s);
     PARCA.forEach(function (p) { if (s.indexOf(p[0]) >= 0) s = degis(s, p[0], p[1]); });
+    s = yuzdeEN(s);   
     s = s.replace(/(^|\D)1 days (ago|left|late|overdue)/g, '$11 day $2').replace(/(^|\D)1 days\b/g, '$11 day');
     onbellek[anahtar] = s; return s;
   }

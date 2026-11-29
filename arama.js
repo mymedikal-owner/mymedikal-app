@@ -27,12 +27,19 @@
     s = String(s == null ? '' : s);
     
 
-    if (s.length !== 35 || /…$/.test(s)) return s;
-    var p = s.replace(/\s+$/, '').split(/\s+/);
-    if (p.length < 2 || AD_KELIME.indexOf(p[p.length - 1].toLocaleLowerCase('tr')) >= 0) return s;
+    if (ADLAR[s]) return s;   
+    var yaz = function (o) { ADLAR[o] = 1; return o; };
+    var kesik = /…$/.test(s);   
+    if (!kesik && s.length !== 35) return s;
+    var taban = kesik ? s.slice(0, -1) : s;
+    if (/\s$/.test(taban)) return s;
+    var p = taban.replace(/\s+$/, '').split(/\s+/);
+    if (p.length < 2) return s;
+    if (AD_KELIME.indexOf(p[p.length - 1].toLocaleLowerCase('tr')) >= 0) return yaz(p.join(' ') + '…');   
     p.pop();
-    return p.join(' ') + '…';
+    return yaz(p.join(' ') + '…');
   };
+  var ADLAR = {};
 
   MM.aramaNorm = function (s) {
     return String(s == null ? '' : s).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');

@@ -183,7 +183,7 @@
       if (x.tur !== son) { son = x.tur; liste.appendChild(h('div', { sinif: 'palet-grup', role: 'presentation', metin: x.tur === 'Modül' && !q ? 'Modüller' : (x.tur === 'Eylem' ? 'Eylemler' : x.tur) })); }
       var o = h('div', { sinif: 'palet-oge' + (i === secimNo ? ' secili' : ''), role: 'option', id: 'palet-' + i, 'aria-selected': i === secimNo ? 'true' : 'false', onclick: function () { paletSec(i); }, onpointermove: function () { if (secimNo !== i) { secimNo = i; vurgu(); } } }, [
         h('span', { sinif: 'palet-ik' }, [gr.ikon({ Modül: 'ana', Konteyner: 'gemi', Sipariş: 'siparis', Makine: 'makineler', Belge: 'belge', Eylem: 'sag' }[x.tur] || 'sag', 18)]),
-        h('span', { sinif: 'palet-ad' }, [h('b', { metin: MM.adTam(x.ad) }), h('small', { metin: MM.okunurAlt(x.alt) })]), h('span', { sinif: 'palet-tur', metin: x.tur })]);
+        h('span', { sinif: 'palet-ad' }, [h('b', { metin: x.dizin ? x.ad : MM.adTam(x.ad) }), h('small', { metin: MM.okunurAlt(x.alt) })]), h('span', { sinif: 'palet-tur', metin: x.tur })]);
       liste.appendChild(o);
     });
     if (okunuyor) liste.appendChild(h('p', { sinif: 'palet-not palet-okunuyor', metin: 'Kaynaklar okunuyor…' }));

@@ -136,7 +136,7 @@
     if (id === 'dmo') {
       if (!ek.dmo || !ek.dmo.veri || !ek.dmo.veri.toplam) return null; v = ek.dmo.veri; var t = v.toplam;
       if (t.siparis_sayisi == null) return null;
-      return { sayi: String(t.siparis_sayisi), birim: 'açık DMO siparişi', alt: t.kalan != null ? 'kalan ' + sayi(t.kalan) + ' adet' : '', ton: null, asof: v.uretim_zamani ? String(v.uretim_zamani).replace(' ', 'T') + '+03:00' : null };
+      return { sayi: String(t.siparis_sayisi), birim: 'açık sipariş · MY+DAY', alt: t.kalan != null ? 'kalan ' + sayi(t.kalan) + ' adet' : '', ton: null, asof: v.uretim_zamani ? String(v.uretim_zamani).replace(' ', 'T') + '+03:00' : null };
     }
     return null;   
   }

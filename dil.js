@@ -234,6 +234,7 @@
 
    
   var PARCA_L = [
+    ['Muhasebe net satışı', 'Accounting net sales'], ['Açık sipariş mektubu', 'Open order letter'], ['açık sipariş · MY+DAY', 'open orders · MY+DAY'],
     ['Belge/irsaliye/teslim kanıtı', 'Document / waybill / proof of delivery'], ['DMO muayene ret', 'DMO inspection rejection'], ['DMO iptal', 'DMO cancellation'], ['Eksik teslimat', 'Incomplete delivery'], ['Geç teslim', 'Late delivery'],
     ['Yanlış malzeme/beden teslimi', 'Wrong item / size delivered'], ['Ürün kalitesi', 'Product quality'], ['Hasarlı teslimat', 'Damaged delivery'],
     [' — son güncelleme ', ' — last updated '], ['. Gösterilen değerler güncel olmayabilir.', '. Values shown may be out of date.'], [' güncellendi', ' updated'], ['yerel kopya', 'local copy'],
@@ -326,7 +327,7 @@
      
     ['İhale, sipariş ve ceza takibi', 'Tender, order and penalty tracking'], ['ÖRNEK VERİ — hastane adları, sipariş numaraları ve tutarlar gerçek değil', 'SAMPLE DATA — hospital names, order numbers and amounts are not real'], ['Portal: ', 'Portal data: '],
     [' penceresi', ' window'], ['tutarlar KDV hariç, para birimi TL', 'amounts exclude VAT, currency TRY'], ['Siparişler / risk', 'Orders / risk'], ['Riskli sipariş oranı', 'At-risk order rate'], ['Riskli sipariş', 'At-risk orders'], ['Cezalı sürede oranı', 'In-penalty-period rate'],
-    ['Cezalı sürede (son teslim geçti)', 'In penalty period (delivery deadline passed)'], ['Cezalı sürede', 'In penalty period'], ['Açık sipariş', 'Open orders'], ['Riskli hastaneler', 'At-risk hospitals'], ['Riskli hastane etiketi yok', 'No at-risk hospital label'], ['Riskli hastane', 'At-risk hospital'],
+    ['Cezalı sürede (son teslim geçti)', 'In penalty period (delivery deadline passed)'], ['Cezalı sürede', 'In penalty period'], ['Açık sipariş', 'Open orders'], ['Açık mektup', 'Open letters'], ['Riskli hastaneler', 'At-risk hospitals'], ['Riskli hastane etiketi yok', 'No at-risk hospital label'], ['Riskli hastane', 'At-risk hospital'],
     ['Son teslim yakın', 'Delivery deadline near'], ['Cezalı süresi geçmiş', 'Penalty period passed'], ['İptale düştü (süre doldu)', 'Cancelled (time expired)'], ['Ek süre istenecek', 'Extra time to be requested'], ['İtiraz adayı', 'Objection candidate'],
     ['Temlik uyarısı (sipariş %25+)', 'Assignment warning (order 25%+)'], ['Muayenede işlem gereken', 'Inspection action required'], ['Siparişli ihale', 'Tenders with orders'], ['Gerçekleşen ceza', 'Penalty incurred'],
     ['Kapsam: irsaliyesi kayıtlı ', 'Scope: with delivery note on record '], ['Yasaklılık sınırı: ', 'Debarment threshold: '], ['kota grubunda aşım', 'quota groups over limit'], ['kota grubunda sınıra yakın', 'quota groups near limit'], ['siparişi olan gruplar', 'groups with orders'],

@@ -36,7 +36,7 @@
     'Maliyet tabanı: ': 'Cost floor: ', ' geçmiş fiyat': ' past price(s)', ' gün kaldı': ' day(s) left', ' · süresi geçti': ' · expired', ' · bugün': ' · today', ' ilgili kalem': ' relevant item(s)',
     'DMO: robot ': 'DMO: robot ', 'DMO dışı: günlük defter': 'Non-DMO: daily log', ' · eski': ' · stale', ' kalem seç': ' select',
      
-    'Sterilizasyon': 'Sterilization', 'Sevk geçiş deposu ve lotlar': 'Dispatch transit store and lots', 'Kalite bildir': 'Report quality issue', 'Bugün': 'Today', 'Lotlar': 'Lots',
+    'Sterilizasyon': 'Sterilization', 'Sevk geçiş deposu ve lotlar': 'Dispatch transit store and lots', 'Kalite bildir': 'Report quality issue', 'Bildir': 'Report', 'Bugün': 'Today', 'Lotlar': 'Lots',
     'Sevk geçiş deposunda': 'In dispatch transit store', 'Karantinada': 'In quarantine','Kalite kararı bekleyen': 'Awaiting quality decision', 'son 30 günde açılan': 'opened in the last 30 days',
     'Giren adet': 'Units in', 'Çıkan adet': 'Units out', 'son 7 gün': 'last 7 days', 'Günlük giren adet': 'Daily units in', 'Günlük çıkan adet': 'Daily units out',
     'Hareket bilgisi şu an alınamıyor.': 'Movement data is not available right now.', 'Son 7 günde sevk geçiş deposunda hareket olmadı.': 'No movement in the dispatch transit store in the last 7 days.',

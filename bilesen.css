@@ -237,3 +237,5 @@ body.sheet-acik { overflow: hidden; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .bant.ornek, :root:not([data-tema="acik"]) .etiket.ornek { color: var(--vurgu-yazi); } :root:not([data-tema="acik"]) .kirinti-ayrac { color: var(--soluk2); } }
 :root[data-tema="koyu"] .bant.ornek, :root[data-tema="koyu"] .etiket.ornek { color: var(--vurgu-yazi); }
 :root[data-tema="koyu"] .kirinti-ayrac { color: var(--soluk2); }
+ 
+.kalite-birlesik-sekme .segment-dugme { min-height: 44px; }

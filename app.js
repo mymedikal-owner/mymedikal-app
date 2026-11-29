@@ -107,7 +107,7 @@
     { id: 'sterilizasyon', ad: 'Sterilizasyon', aktif: true },
     { id: 'uretim-plan', ad: 'Üretim Planı', kisa: 'Plan', aktif: true },
     { id: 'ihale', ad: 'İhaleler', aktif: true },
-    { id: 'kalite-yukle', ad: 'Kalite bildir', aktif: true },
+    { id: 'kalite-yukle', ad: 'Kalite bildir', aktif: true, menuAlt: 'kalite' },   
     { id: 'nakliye-yukle', ad: 'Yükleme', aktif: true, nakliyeci: true },
     { id: 'erisim-yok', ad: 'Erişim', aktif: true, erisimYok: true },   
     { id: 'ik', ad: 'İK', aktif: true, onizleme: true },
@@ -192,6 +192,9 @@
       if (m.id === 'kalite-yukle') return !window.MMVeri || window.MMVeri.kaliteGorur(ym);   
       return window.MMVeri ? window.MMVeri.bolumGorur(m.id, rolAl()) : (!r || r.indexOf(rolAl()) >= 0);   
     });
+    if (MODULLER.some(function (m) { return m.id === 'kalite-yukle'; }) && !MODULLER.some(function (m) { return m.id === 'kalite'; })) {   
+      MODULLER = MODULLER.map(function (m) { if (m.id !== 'kalite-yukle') return m; var k = {}; for (var a in m) k[a] = m[a]; k.ad = 'Kalite'; return k; });
+    }
     MODULLER = MODULLER.filter(function (m) { return !m.onizleme; }).concat(MODULLER.filter(function (m) { return m.onizleme; }));   
     window.MM.modulListe = MODULLER.map(function (m) { return { id: m.id, ad: m.ad, onizleme: !!m.onizleme }; });   
   }
@@ -351,8 +354,14 @@
     if (aktifTemizle) { aktifTemizle(); aktifTemizle = null; }
     icerik.textContent = '';
     document.title = m.ad + ' — MY Medikal';
+    var hedef = icerik;
+    if ((m.id === 'kalite' || m.id === 'kalite-yukle') && yolParcalari()[1] !== 'belge' && MODULLER.some(function (x) { return x.id === 'kalite'; }) && MODULLER.some(function (x) { return x.id === 'kalite-yukle'; }) && window.MM.gr && window.MM.gr.segment) {
+       
+      icerik.appendChild(h('div', { sinif: 'kalite-birlesik-sekme' }, [window.MM.gr.segment([['kalite', 'Kalite'], ['kalite-yukle', 'Bildir']], m.id, function (id) { location.hash = '#' + id; }, { ad: 'Kalite bölümleri' })]));
+      hedef = h('div'); icerik.appendChild(hedef);
+    }
     if (m.aktif && window.MM.moduller[m.id]) {
-      aktifTemizle = window.MM.moduller[m.id](icerik) || null;
+      aktifTemizle = window.MM.moduller[m.id](hedef) || null;
     } else {
       icerik.appendChild(h('section', { sinif: 'yakinda-kutu' }, [
         h('h2', { metin: m.ad }),

@@ -37,7 +37,19 @@
   var UD = null;   
   function mSayi(v) { return typeof v === 'number' && isFinite(v); }
   function m2Yaz(n) { return n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  var DV = null;   
+  function dokumaYeni(dv) {    
+    if (!dv || !Array.isArray(dv.tezgahlar) || !dv.ozet) return null;
+    var oz = dv.ozet;
+    if (!dv.tezgahlar.some(function (x) { return x && 'm2_vardiya' in x; }) && !('m2_vardiya' in oz)) return null;
+    var l = dv.tezgahlar.filter(function (x) { return x && x.no != null && x.salon != null; }).map(function (x) { return { no: x.no, salon: x.salon, m2: mSayi(x.m2_vardiya) ? x.m2_vardiya : null, en: mSayi(x.en_cm) ? x.en_cm : null }; });
+    if (!l.length) return null;
+    var sm = {}; (dv.salonlar || []).forEach(function (s) { if (s && s.salon != null) sm[String(s.salon)] = s; });
+    return { ad: '', zaman: dv.asof || dv.veri_zamani || '', liste: l, yeni: true, salonM2: sm,
+      vardiya: mSayi(oz.m2_vardiya) ? oz.m2_vardiya : null, bugun: mSayi(oz.m2_bugun) ? oz.m2_bugun : null, tanimsizTezgah: mSayi(oz.m2_tanimsiz_tezgah) ? oz.m2_tanimsiz_tezgah : 0 };
+  }
   function dokumaGecerli(d) {    
+    var yn = dokumaYeni(DV); if (yn) return yn;
     var m = d && d.dokuma_m2;
     if (!m || typeof m !== 'object' || !Array.isArray(m.liste)) return null;
     var l = m.liste.filter(function (x) { return x && x.no != null && x.salon != null; });
@@ -165,13 +177,20 @@
     var sifirHepsi = !v.liste.some(function (x) { return mSayi(x.m2) && x.m2 > 0; });   
     var dkEski = Date.now() - Date.parse(v.zaman) > ESKI_MS * 5;   
     var alt = [v.ad, dkEski ? tr('(gecikmeli)') : ''].filter(Boolean).join(' · ');
-    var ozet = h('div', { sinif: 'me-dk-ozet' }, [h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Toplam') }), h('b', { metin: sifirHepsi ? '—' : m2Yaz(toplam) + ' m²' })])]);
+    var m2Metin = function (n) { return mSayi(n) ? m2Yaz(n) + ' m²' : '—'; };
+    var ozet = v.yeni
+      ? h('div', { sinif: 'me-dk-ozet me-dk-ikili' }, [
+        h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Bu vardiya m²') }), h('b', { metin: m2Metin(v.vardiya) })]),
+        h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Bugün m²') }), h('b', { metin: m2Metin(v.bugun) })])])
+      : h('div', { sinif: 'me-dk-ozet' }, [h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Toplam') }), h('b', { metin: sifirHepsi ? '—' : m2Yaz(toplam) + ' m²' })])]);
     var salonlar = h('div', { sinif: 'me-dk-salonlar', style: 'grid-template-columns:repeat(' + Math.max(sal.length, 1) + ',minmax(0,1fr))' }, sal.map(function (s) {
-      return h('div', { sinif: 'me-dk-kutu' }, [h('span', { sinif: 'me-soluk', metin: tr('Salon') + ' ' + s.salon }), h('b', { metin: s.sayi && !sifirHepsi ? m2Yaz(s.toplam) : '—' })]);
+      var sy = v.yeni ? (v.salonM2[s.salon] || {}).m2_vardiya : null;
+      return h('div', { sinif: 'me-dk-kutu' }, [h('span', { sinif: 'me-soluk', metin: tr('Salon') + ' ' + s.salon }), h('b', { metin: v.yeni ? (mSayi(sy) ? m2Yaz(sy) + ' m²' : '—') : (s.sayi && !sifirHepsi ? m2Yaz(s.toplam) : '—') })]);
     }));
     var govde = h('div', null, [ozet, salonlar]);
-    if (sifirHepsi) govde.appendChild(h('p', { sinif: 'me-soluk me-uyari', metin: udSay >= v.liste.length - tanim ? tr('Planlı üretim dışı') + ' · ' + say(udSay) : tr('Tüm tezgâhlar 0 bildiriyor; ölçüm gelmedi sayıldı, toplam yazılmadı') }));
-    if (tanim) govde.appendChild(h('p', { sinif: 'me-soluk', metin: tr('{n} tezgahta m² bilgisi tanımsız (toplama katılmadı)').replace('{n}', say(tanim)) }));
+    if (v.yeni) tanim = v.tanimsizTezgah;
+    if (sifirHepsi && !v.yeni) govde.appendChild(h('p', { sinif: 'me-soluk me-uyari', metin: udSay >= v.liste.length - tanim ? tr('Planlı üretim dışı') + ' · ' + say(udSay) : tr('Tüm tezgâhlar 0 bildiriyor; ölçüm gelmedi sayıldı, toplam yazılmadı') }));
+    if (tanim) govde.appendChild(h('p', { sinif: 'me-soluk', metin: v.yeni ? tr('{n} tezgâh m²\'ye girmedi (ölçüm ya da en bilgisi yok)').replace('{n}', say(tanim)) : tr('{n} tezgahta m² bilgisi tanımsız (toplama katılmadı)').replace('{n}', say(tanim)) }));
     var ac = h('details', { sinif: 'acilir-bolum me-dk-ac' }, [h('summary', { metin: tr('Tezgah bazında') })]);
     if (durum.acik) ac.setAttribute('open', '');
     ac.addEventListener('toggle', function () { durum.acik = ac.open; });
@@ -182,7 +201,7 @@
       liste.appendChild(G.cipler([['t', tr('Tümü')]].concat(sal.map(function (s) { return [s.salon, tr('Salon') + ' ' + s.salon]; })), durum.salon, function (id) { durum.salon = id; durum.n = DK_ILK; listeCiz(); }, tr('Salon süzgeci')));
       liste.appendChild(h('div', { sinif: 'me-dk-izgara' }, gor.map(function (x) {
         var sayi = mSayi(x.m2), disi = !!(UD && UD[String(x.no)]);
-        return h('div', { sinif: 'me-dk-hucre' + (disi ? ' tanimsiz' : (sayi && x.m2 === 0 ? ' sifir' : '') + (sayi ? '' : ' tanimsiz')) }, [h('span', { metin: String(x.no) }), h('b', { metin: disi ? tr('üretim dışı') : (sayi ? m2Yaz(x.m2) : tr('tanımsız')) })]);
+        return h('div', { sinif: 'me-dk-hucre' + (disi ? ' tanimsiz' : (sayi && x.m2 === 0 ? ' sifir' : '') + (sayi ? '' : ' tanimsiz')) }, [h('span', { metin: String(x.no) + (v.yeni ? ' · ' + (mSayi(x.en) ? say(x.en) + ' cm' : '—') : '') }), h('b', { metin: disi ? tr('üretim dışı') : (sayi ? m2Yaz(x.m2) + (v.yeni ? ' m²' : '') : (v.yeni ? '—' : tr('tanımsız'))) })]);
       })));
       if (tum.length > gor.length) liste.appendChild(h('button', { type: 'button', sinif: 'mini-dugme', metin: tr('Daha fazla göster'), onclick: function () { durum.n += DK_ILK; listeCiz(); } }));
     }
@@ -625,9 +644,10 @@
             if (!canli_) return;
             try {   
               var rd = await window.MMVeri.oku('fabrika', 'dokuma-veri'), tz = (rd.veri || {}).tezgahlar || [], ks = {};
+              DV = rd.veri || null;
               tz.forEach(function (x) { if (x && x.uretim_disi === true) ks[String(x.no)] = true; });
               UD = Object.keys(ks).length ? ks : null;
-            } catch (e2) { UD = null; }
+            } catch (e2) { UD = null; DV = null; }
             ciz(d); ekYuklendi = true; sonEk = simdi; donemYukle(); gecmisYukle();
             vardMap = d.vardiya_hat || {};
             await operatorYukle();

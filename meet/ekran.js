@@ -418,6 +418,8 @@
       if (odaK) {   
         if (!taklit) await window.MeetApi.toplantiDavet(odaK, oidler);
         if (nesil !== davetNesil) return;
+        
+        if (!taklit) { var sm = Date.now(); davetYazSessiz(odaK, 'Toplantı', sm, sm + 3600000, '', oidler); }
         oidler.forEach(function (o) { davetKaydet(o, 'davet'); davetSecili.delete(o); });
         davetSon('davet'); tost2(oidler.length + ' kişiye davet gönderildi');
       } else {      
@@ -1126,6 +1128,15 @@
   }
   function planHataMetni(e) { return e && e.kod === 'gecersiz' ? 'Toplantı bilgileri geçersiz. Başlık, zaman ve davetlileri kontrol edin.' : odaHataMetni(e); }
   function taklitOda() { return { kod: rastgele(B64U, 22), kisaKod: kisaGoster(rastgele(KISA_ALF, 8)), durum: 'bekliyor' }; }
+  
+  function davetYazSessiz(kod, baslik, basMs, bitMs, kisaKod, davetliler) {
+    if (taklit || !kod || !davetliler || !davetliler.length) return;
+    try {
+      var mv = window.MMVeri || (window.parent && window.parent.MMVeri);
+      if (!mv || typeof mv.davetYaz !== 'function') return;
+      mv.davetYaz({ kod: kod, baslik: baslik, baslangic: new Date(basMs).toISOString(), bitis: new Date(bitMs).toISOString(), kisaKod: kisaKod || '', davetliler: davetliler }).catch(function () {   });
+    } catch (e5) {   }
+  }
   async function planGonder(simdi) {
     if (mesgul) return;
     var baslik = $('p-baslik').value.trim();
@@ -1149,6 +1160,8 @@
     ['p-planla', 'p-simdi'].forEach(function (i) { $(i).disabled = false; });
     mesgul = false;
     if (!basari) return;
+    
+    if (!simdi) davetYazSessiz(basari.kod, baslik, ms, ms + sure * 60000, basari.kisaKod, o.davetliler);
     if (simdi) { planKapat(); lobiOdaKatil(basari.kod, false); return; }   
     planSon = basari; planKapat();
     $('p-kisakod').textContent = basari.kisaKod; $('p-link').value = basari.link; $('p-ics').hidden = !basari.planli; $('p-sonuc-hata').hidden = true;

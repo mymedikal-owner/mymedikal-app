@@ -535,6 +535,23 @@
     return { id: id };
   }
   
+  
+  async function davetYaz(d) {
+    try {
+      var hedef = String(A().sohbetDriveId || '').trim();
+      if (!sohbetOid()) return false;
+      if (!hedef || !d || typeof d.kod !== 'string' || !Array.isArray(d.davetliler) || !d.davetliler.length) return false;
+      var token = await sohbetJetonu(), id = sekizHex(), t = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; };
+      var zaman = t.getUTCFullYear() + p(t.getUTCMonth() + 1) + p(t.getUTCDate()) + 'T' + p(t.getUTCHours()) + p(t.getUTCMinutes()) + p(t.getUTCSeconds());
+      var yol = sohbetOid() + '/davet-' + zaman + '-' + id + '.json';
+      var kayit = { kod: d.kod, baslik: String(d.baslik || '').slice(0, 120), baslangic: d.baslangic, bitis: d.bitis, kisaKod: String(d.kisaKod || '').slice(0, 16), davetliler: d.davetliler.slice(0, 200), surum: 1 };
+      var adres = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(hedef) + '/root:/' + yol.split('/').map(encodeURIComponent).join('/') + ':/content?@microsoft.graph.conflictBehavior=fail';
+      var ham = window.CapacitorWebFetch || window.fetch;
+      var r = await ham.call(window, adres, { method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(kayit), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+      return !!r.ok;
+    } catch (e) { return false; }
+  }
+  
   async function sohbetCevap(id) {
     var ac = sohbetAcik(), hedef = String(A().sohbetDriveId || '').trim();
     if (!ac.acik || !/^[0-9a-f]{8}$/.test(String(id))) return null;
@@ -754,6 +771,7 @@
     sohbetAcik: sohbetAcik,
     sohbetKapi: sohbetKapi,
     sohbetSor: sohbetSor,
+    davetYaz: davetYaz,
     sohbetEkAcik: sohbetEkAcik,
     sohbetEkHazirla: sohbetEkHazirla,
     sohbetEkSil: sohbetEkSil,

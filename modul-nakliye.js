@@ -176,12 +176,41 @@
         tablo: { kolonlar: ['Gün', 'Çıkış', 'Teslim'], satirlar: s30.map(function (x) { return [kisaTarih(x.tarih), x.cikis, x.teslim]; }) } })])]);
     }
      
-    var il = (kg.il || []).filter(function (x) { return x.teslim_gun_ort != null; }).slice(0, 12);
+     
+    var IL_TAKMA = { 'AFYON': 'AFYONKARAHİSAR', 'İÇEL': 'MERSİN' }, ilBirles = {}, ilSira = [];
+    (kg.il || []).forEach(function (x) {
+      var a0 = String(x.il == null ? '' : x.il).toLocaleUpperCase('tr'), a = IL_TAKMA[a0] || a0, b = ilBirles[a];
+      if (!b) { b = ilBirles[a] = { il: a, giden_gonderi: 0, teslim_gonderi: 0, _w: 0, _s: 0 }; ilSira.push(b); }
+      b.giden_gonderi += x.giden_gonderi || 0; b.teslim_gonderi += x.teslim_gonderi || 0;
+      if (x.teslim_gun_ort != null && x.teslim_gun_olcum > 0) { b._w += x.teslim_gun_olcum; b._s += x.teslim_gun_ort * x.teslim_gun_olcum; }
+    });
+    ilSira.forEach(function (b) { b.teslim_gun_ort = b._w > 0 ? b._s / b._w : null; });
+    ilSira.sort(function (p, q) { return q.giden_gonderi - p.giden_gonderi; });
+    var il = ilSira.filter(function (x) { return x.teslim_gun_ort != null; }).slice(0, 12);
     if (il.length) {
       var mx = Math.max.apply(null, il.map(function (x) { return x.teslim_gun_ort; }));
       var ilNot = kg.il_bilinmeyen_gonderi ? 'İli bilinmeyen ' + ksay(kg.il_bilinmeyen_gonderi) + ' gönderi bu grafiğe girmez.' : 'İli bilinmeyen gönderi yok.';
+       
+      var HR = window.TR_IL_HARITA, hKap = null;
+      if (HR && HR.ciz) {
+        var bilI = {}; ilSira.forEach(function (x) { if (x.teslim_gun_ort != null) bilI[x.il] = x; });
+        var durI = {}, secI = '', hOz = h('div', { sinif: 'kt-il-ozet', 'aria-live': 'polite' }), hHarita = h('div', { sinif: 'dn-harita' });
+        Object.keys(HR.iller).forEach(function (a) { var x = bilI[a]; durI[a] = x ? (x.teslim_gun_ort >= 10 ? 'ciddi' : 'tamam') : 'yok'; });
+        var adI = function (a) { var x = bilI[a], et = a.charAt(0) + a.slice(1).toLocaleLowerCase('tr'); return x ? et + ': ort. ' + kgun(x.teslim_gun_ort) + ' · ' + ksay(x.teslim_gonderi) + ' / ' + ksay(x.giden_gonderi) + ' teslim' : et + ': veri yok'; };
+        var ciz2 = function () {
+          hHarita.textContent = ''; hOz.textContent = '';
+          hHarita.appendChild(HR.ciz({ durum: durI, sec: secI, etiket: 'İl haritası', ad: adI, tikla: function (a) { secI = secI === a ? '' : a; ciz2(); } }));
+          if (secI) hOz.textContent = adI(secI);
+        };
+        ciz2();
+        var ilSel2 = h('select', { sinif: 'dn-il-sec', 'aria-label': 'İl seç', onchange: function () { secI = this.value; ciz2(); } },
+          [h('option', { value: '', metin: 'Tüm iller' })].concat(Object.keys(bilI).sort(function (p, q) { return p.localeCompare(q, 'tr'); }).map(function (a) { return h('option', { value: a, metin: a.charAt(0) + a.slice(1).toLocaleLowerCase('tr') }); })));
+        var ciz2Eski = ciz2; ciz2 = function () { ciz2Eski(); ilSel2.value = secI && bilI[secI] ? secI : ''; };
+        hKap = h('div', { sinif: 'kt-il-harita' }, [hHarita, ilSel2, hOz,
+          h('div', { sinif: 'dn-lejant' }, [['tamam', 'Ortalama 10 günden az'], ['ciddi', '10 gün ve üzeri'], ['yok', 'Veri yok']].map(function (r) { return h('span', {}, [h('i', { sinif: 'dn-il ' + r[0] }), r[1]]); }))]);
+      }
       sek.push(['il', 'İl bazında', h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'İl bazında ortalama teslim süresi', alt: 'En çok gönderi giden 12 il · çıkıştan teslime gün · ' + ilNot,
-        govde: G.yatay(il.map(function (x) { return { e: x.il, alt: ksay(x.teslim_gonderi) + ' / ' + ksay(x.giden_gonderi) + ' teslim', d: x.teslim_gun_ort, etiketDeger: kgun(x.teslim_gun_ort), renk: x.teslim_gun_ort >= 10 ? 'var(--ciddi)' : 'var(--vurgu)' }; }), { maks: mx, ad: 'İl bazında teslim günü' }) })])]);
+        govde: h('div', null, [hKap, G.yatay(il.map(function (x) { return { e: x.il, alt: ksay(x.teslim_gonderi) + ' / ' + ksay(x.giden_gonderi) + ' teslim', d: x.teslim_gun_ort, etiketDeger: kgun(x.teslim_gun_ort), renk: x.teslim_gun_ort >= 10 ? 'var(--ciddi)' : 'var(--vurgu)' }; }), { maks: mx, ad: 'İl bazında teslim günü' })]) })])]);
     }
      
     var uy = kg.uzun_yolda || [];

@@ -42,13 +42,6 @@
   var UYZ_AD = { cikis_var_portal_yok: 'Çıktı, portalda teslim yok', portal_fazla: 'Portalda teslim çıkıştan fazla', siparisten_fazla: 'Çıkış siparişten fazla' };
   var DURUM_AD = { tamam: 'Tamamlandı', kismi: 'Tamamlanmadı', baslanmadi: 'Sevke başlanmadı' };
    
-  var IL_IZGARA = [
-    ['EDİRNE', 'KIRKLARELİ', 'İSTANBUL', 'KOCAELİ', 'DÜZCE', 'ZONGULDAK', 'BARTIN', 'KASTAMONU', 'SİNOP', 'SAMSUN', 'ORDU', 'GİRESUN', 'TRABZON', 'RİZE', 'ARTVİN'],
-    ['TEKİRDAĞ', '', 'YALOVA', 'SAKARYA', 'BOLU', 'KARABÜK', 'ÇANKIRI', 'ÇORUM', 'AMASYA', 'TOKAT', 'GÜMÜŞHANE', 'BAYBURT', 'ERZURUM', 'KARS', 'ARDAHAN'],
-    ['ÇANAKKALE', 'BALIKESİR', 'BURSA', 'BİLECİK', 'ESKİŞEHİR', 'ANKARA', 'KIRIKKALE', 'YOZGAT', 'SİVAS', 'ERZİNCAN', 'TUNCELİ', 'BİNGÖL', 'AĞRI', 'IĞDIR'],
-    ['İZMİR', 'MANİSA', 'UŞAK', 'KÜTAHYA', 'AFYONKARAHİSAR', 'KIRŞEHİR', 'NEVŞEHİR', 'KAYSERİ', 'MALATYA', 'ELAZIĞ', 'MUŞ', 'BİTLİS', 'VAN'],
-    ['AYDIN', 'DENİZLİ', 'BURDUR', 'ISPARTA', 'KONYA', 'AKSARAY', 'NİĞDE', 'OSMANİYE', 'KAHRAMANMARAŞ', 'ADIYAMAN', 'DİYARBAKIR', 'BATMAN', 'SİİRT', 'HAKKARİ'],
-    ['MUĞLA', 'ANTALYA', '', 'KARAMAN', 'MERSİN', 'ADANA', 'HATAY', 'KİLİS', 'GAZİANTEP', 'ŞANLIURFA', 'MARDİN', 'ŞIRNAK']];
    
   function uyzAyrinti(a) {
     a = String(a || ''); var m;
@@ -279,20 +272,18 @@
     function ilHarita(v) {
       var arr = (v.il_harita || {})[firma]; if (!arr) return null;
       var bil = {}; arr.forEach(function (x) { bil[buyuk(x.il)] = x; });
-      var yer = {}, satirlar = IL_IZGARA.map(function (r) { return r.slice(); });
-      IL_IZGARA.forEach(function (r) { r.forEach(function (a) { if (a) yer[a] = 1; }); });
-      var fazla = Object.keys(bil).filter(function (a) { return !yer[a]; }).sort();
-      if (fazla.length) satirlar.push(fazla);
-      var say4 = { tamam: 0, kismi: 0, baslanmadi: 0, yok: 0 }, kutu = h('div', { sinif: 'dn-harita', role: 'group', 'aria-label': 'İl haritası' });
-      satirlar.forEach(function (r, ri) {
-        r.forEach(function (a, ci) {
-          if (!a) return;
-          var b = bil[a], dr = b ? b.durum : 'yok'; if (say4[dr] == null) dr = 'yok'; say4[dr]++;
-          var et = a.charAt(0) + a.slice(1).toLocaleLowerCase('tr');
-          var ad = et + (b ? ': ' + (DURUM_AD[dr] || '') + ' · ' + say(b.hastane_sayisi) + ' hastane · sevk ' + yz(b.sevk_yuzde) : ': bu seçimde yok');
-          kutu.appendChild(h('button', { type: 'button', sinif: 'dn-il ' + dr + (ilSec === a ? ' sec' : ''), style: 'grid-column:' + (ci + 1) + ';grid-row:' + (ri + 1), title: ad, 'aria-label': ad, 'aria-pressed': ilSec === a ? 'true' : 'false', onclick: function () { ilSec = ilSec === a ? '' : a; ciz(); } }, [a.slice(0, 3)]));
-        });
+      var HR = window.TR_IL_HARITA; if (!HR || !HR.ciz) return null;
+      var say4 = { tamam: 0, kismi: 0, baslanmadi: 0, yok: 0 }, durum = {}, adlar = {};
+      Object.keys(HR.iller).forEach(function (a) {
+        var b = bil[a], dr = b ? b.durum : 'yok'; if (say4[dr] == null) dr = 'yok'; say4[dr]++; durum[a] = dr;
+        adlar[a] = a.charAt(0) + a.slice(1).toLocaleLowerCase('tr') + (b ? ': ' + (DURUM_AD[dr] || '') + ' · ' + say(b.hastane_sayisi) + ' hastane · sevk ' + yz(b.sevk_yuzde) : ': bu seçimde yok');
       });
+      var kutu = h('div', { sinif: 'dn-harita' });
+      kutu.appendChild(HR.ciz({ durum: durum, sec: ilSec, etiket: 'İl haritası', ad: function (a) { return adlar[a]; }, tikla: function (a) { ilSec = ilSec === a ? '' : a; ciz(); } }));
+       
+      var ilSel = h('select', { sinif: 'dn-il-sec', 'aria-label': 'İl seç', onchange: function () { ilSec = this.value; ciz(); } },
+        [h('option', { value: '', metin: 'Tüm iller' })].concat(Object.keys(bil).sort(function (x, y) { return x.localeCompare(y, 'tr'); }).map(function (a) { return h('option', { value: a, metin: a.charAt(0) + a.slice(1).toLocaleLowerCase('tr') }); })));
+      ilSel.value = ilSec && bil[ilSec] ? ilSec : '';
       var lej = h('div', { sinif: 'dn-lejant' }, [['tamam', 'Tamamlandı'], ['kismi', 'Tamamlanmadı'], ['baslanmadi', 'Sevke başlanmadı'], ['yok', 'Bu seçimde yok']].map(function (r) { return h('span', {}, [h('i', { sinif: 'dn-il ' + r[0] }), r[1] + ' ' + say4[r[0]]]); }));
       var bilg = null;
       if (ilSec) {
@@ -300,7 +291,7 @@
         bilg = h('div', { sinif: 'dn-il-bilgi' }, [h('strong', { metin: ilSec.charAt(0) + ilSec.slice(1).toLocaleLowerCase('tr') }), h('span', { metin: s ? (DURUM_AD[s.durum] || '') + ' · ' + say(s.hastane_sayisi) + ' hastane · sevk ' + yz(s.sevk_yuzde) : 'Bu seçimde yok' }),
           h('button', { type: 'button', sinif: 'mini-dugme', onclick: function () { ilSec = ''; ciz(); } }, ['Süzgeci kaldır'])]);
       }
-      return G.kart({ baslik: 'İl haritası', alt: 'sevk durumu · ile dokunun, listeler o ile süzülsün', govde: h('div', null, [kutu, lej, bilg]) });
+      return G.kart({ baslik: 'İl haritası', alt: 'sevk durumu · ile dokunun, listeler o ile süzülsün', govde: h('div', null, [kutu, ilSel, lej, bilg]) });
     }
     function ciz() {
       ust.textContent = ''; ozetKap.textContent = ''; govde.textContent = ''; sekKap.textContent = ''; icerik.textContent = ''; cv = null; coz = null;

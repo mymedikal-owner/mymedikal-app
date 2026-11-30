@@ -747,7 +747,7 @@
     'Bu görünümde hastane yok': 'No hospitals in this view', 'adet gönderilecek': 'units to be dispatched', 'adedi son teslimi geçmiş': 'quantity past its last delivery date', 'tıklayınca ilgili liste açılır': 'tapping opens the related list',
     'Riskli sipariş: cezalı süre ya da teslim işlemi bekliyor': 'At-risk orders: penalty period or delivery action pending',
     'İtiraz edilebilir sipariş (teslim var, hastane kabulü yok)': 'Orders open to objection (delivered, no hospital acceptance)',
-    'Nakliyeci bazında gecikme': 'Delay by carrier', 'Sipariş akışı': 'Order flow', 'İl haritası': 'Province map', 'günlük adet · MY + DAY': 'daily units · MY + DAY',
+    'Nakliyeci bazında gecikme': 'Delay by carrier', 'Sipariş akışı': 'Order flow', 'İl haritası': 'Province map', 'Tüm iller': 'All provinces', 'İl seç': 'Select province', 'Ortalama 10 günden az': 'Average under 10 days', '10 gün ve üzeri': '10 days or more','günlük adet · MY + DAY': 'daily units · MY + DAY',
     'sevk durumu · ile dokunun, listeler o ile süzülsün': 'dispatch status · tap a province to filter the lists by it', 'Çıktı, portalda teslim yok': 'Dispatched, no delivery on the portal',
     'İhale bazında çıktı, teslim ve DMO onayı': 'Dispatch, delivery and DMO approval by tender', 'İl bazında teslim süresi': 'Delivery time by province', 'Uyuşmazlık süzgeci': 'Mismatch filter',
     'Çıkış siparişten fazla': 'Dispatch exceeds order', 'çıkıştan teslime ortalama gün · en yavaş üstte': 'average days from dispatch to delivery · slowest first',

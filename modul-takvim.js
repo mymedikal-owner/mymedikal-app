@@ -19,7 +19,20 @@
   function seri(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5; }
   function kalanGun(iso) { if (!iso) return null; return Math.round(seri(iso) - bugunSeri()); }
    
+   
   function kovaK(k, gun) { return k && k.bilgi_notu === true && gun != null && gun < 0 ? 'bilgi' : kova(gun); }
+   
+  var BELGE_GRUPLARI = [['Sanayi odası / sicil', /sanayi\s+(sicil|odas)|oda\s+faaliyet|ticaret\s+sicil/i], ['Yerli malı belgesi', /yerli\s+mal/i], ['Kapasite raporu', /kapasite\s+raporu/i], ['Teşvik belgesi', /te[sş]vik/i]];
+  function belgeKontrol(v) {
+    var bs = bugunSeri(), kay = (v && v.kayitlar) || [];
+    return BELGE_GRUPLARI.map(function (g) {
+      var uy = kay.filter(function (k) { return k && g[1].test(String(k.belge || k.konu || '')) && /^\d{4}-\d{2}-\d{2}$/.test(k.son_tarih || ''); })
+        .sort(function (a, b) { return seri(b.son_tarih) - seri(a.son_tarih); });
+      if (!uy.length) return { ad: g[0], tarih: null, gun: null, durum: 'Bağlı veri yok' };
+      var k = uy[0], gun = Math.round(seri(k.son_tarih) - bs);
+      return { ad: g[0], tarih: k.son_tarih, gun: gun, durum: gun < 0 ? (k.bilgi_notu === true ? 'Bilgi' : 'Süresi geçti') : (gun <= 30 ? '30 gün içinde' : (gun <= 90 ? '90 gün içinde' : 'Süresi var')) };
+    });
+  }
   function kova(gun) { if (gun == null) return 'bilinmiyor'; if (gun < 0) return 'gecti'; if (gun <= 7) return 'k7'; if (gun <= 30) return 'k30'; if (gun <= 90) return 'k90'; return 'ok'; }
   var KOVA = { gecti: ['Süresi geçti', 'kirmizi'], k7: ['7 gün içinde', 'kirmizi'], k30: ['30 gün içinde', 'turuncu'], k90: ['90 gün içinde', 'sari'], ok: ['90 günden sonra', 'yesil'], bilgi: ['Bilgi', 'gri'], bilinmiyor: ['Tarih bilinmiyor', 'gri'] };
    
@@ -43,7 +56,7 @@
     s.yaklasan = l.filter(function (x) { return x.gun != null && x.gun <= 90; });
     return s;
   }
-  MM.takvim = { hazirla: hazirla, ozet: ozet, kova: KOVA, tarihTR: tarihTR };
+  MM.takvim = { hazirla: hazirla, ozet: ozet, kova: KOVA, tarihTR: tarihTR, belgeKontrol: belgeKontrol };
 
    
   function kurulusMetin(v) { var s = String(v == null ? '' : v).trim(); return /teyit|bekleniyor/i.test(s) ? '' : s; }
@@ -340,6 +353,15 @@
       kp.appendChild(G.kpi({ baslik: b[1], deger: String(o[b[0]]), birim: 'kayıt', durum: o[b[0]] && b[2] ? b[2] : null, ikon: STIL[b[0]].ikon, alt: b[3], tikla: function () { durum.uKova = durum.uKova === b[0] ? '' : b[0]; yeniden(); } }));
     });
     kap.appendChild(kp);
+    var bk0 = belgeKontrol(v), bl = h('div', { sinif: 'tq-liste' });
+    bk0.forEach(function (b) {
+      var st = STIL[b.durum === 'Süresi geçti' ? 'gecti' : (b.durum === '30 gün içinde' ? 'k30' : (b.durum === '90 gün içinde' ? 'k90' : (b.durum === 'Süresi var' ? 'ok' : 'bilgi')))];
+      bl.appendChild(h('div', { sinif: 'tq-kart', style: '--isaret:' + st.isaret }, [
+        h('span', { sinif: 'tq-kart-ikon', style: 'color:' + st.yazi + ';background:' + st.zemin }, [G.ikon(st.ikon, 20)]),
+        h('span', { sinif: 'tq-kart-metin' }, [h('span', { sinif: 'tq-kart-ad', metin: b.ad })]),
+        h('span', { sinif: 'tq-kart-sag' }, [h('b', { style: 'color:' + st.yazi, metin: b.durum }), b.tarih ? h('span', { metin: tarihTR(b.tarih) }) : null])]));
+    });
+    kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Resmî belge tarih kontrolü', alt: '', govde: bl })]));
     var cp = [['', 'Tümü', hepsi.length]];
     kn.forEach(function (c) { if (kat[c]) cp.push([c, c, kat[c]]); });
     kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.cipler(cp, ck, function (d) { durum.uKat = d; yeniden(); }, 'Kategori filtresi')]));

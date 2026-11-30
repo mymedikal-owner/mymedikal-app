@@ -42,6 +42,31 @@
     });
   };
    
+  MM.disaAktarEkle = function (kok) {
+    if (!kok || !kok.querySelectorAll || !gr.disaAktarCubugu) return;
+    Array.prototype.forEach.call(kok.querySelectorAll('table'), function (t) {
+      if (t.getAttribute('data-disa') || t.closest('.veri-tablo, .disa-aktar-oto, .sheet-arka')) return;
+      var satir = t.querySelectorAll('tbody tr').length, kol = t.querySelectorAll('thead th').length;
+      if (!satir || !kol) return;
+      t.setAttribute('data-disa', '1');
+      var kap = t.closest('.kart, .kart2, .kart-govde, section, article') || t.parentNode;
+      if (kap && kap.querySelector('.excel-dugme, .disa-aktar-cubugu')) return;
+      var sar = t.closest('.tablo-kaydir') || t;
+      var bas = (t.closest('section, .kart, .kart2, article') || document).querySelector('h2, h3, h4');
+      var ad = (t.getAttribute('aria-label') || (bas && bas.textContent) || (document.title || 'Tablo')).trim().slice(0, 80);
+      var cub = gr.disaAktarCubugu(function () { var r = gr.tabloOku(t); return { ad: ad, filtre: '', kolonlar: r.kolonlar, satirlar: r.satirlar }; });
+      if (!cub || !sar.parentNode) return;
+      var yer = MM.h('div', { sinif: 'disa-aktar-oto' }, [cub]); sar.parentNode.insertBefore(yer, sar);
+    });
+  };
+   
+  MM.kaynakDenetim = function (kok) {
+    if (!kok || !kok.querySelector) return;
+    var var_ = !!kok.querySelector('.veri-tarihi, .tazelik-rozet, .tazelik, .kaynak-etiket, .kaynak-not[data-kaynak="1"], .kaynak-cip');
+    if (var_ || !kok.querySelector('table, .kpi, .kart')) { kok.removeAttribute('data-kaynak-yok'); return; }
+    if (kok.getAttribute('data-kaynak-yok') !== '1') { kok.setAttribute('data-kaynak-yok', '1'); try { console.warn('[kaynak] ' + (kok.getAttribute('data-modul') || '') + ': veri kaynağı/tarihi belirtilmemiş'); } catch (e) {   } }
+  };
+   
   MM.ornekKisalt = function (kok) {
     if (!kok || !kok.querySelectorAll) return;
     Array.prototype.forEach.call(kok.querySelectorAll('.bant.ornek'), function (e) {
@@ -58,7 +83,7 @@
      
     function modulIsaret() { var id = (location.hash || '#ana').slice(1).split(/[/?]/)[0] || 'ana'; ic.setAttribute('data-modul', id); }
     modulIsaret(); window.addEventListener('hashchange', modulIsaret);
-    new MutationObserver(function () { if (bek) return; bek = true; requestAnimationFrame(function () { bek = false; try { MM.tazelikBirlestir(ic); MM.ornekKisalt(ic); } catch (e) {   } }); }).observe(ic, { childList: true, subtree: true });
+    new MutationObserver(function () { if (bek) return; bek = true; requestAnimationFrame(function () { bek = false; try { MM.tazelikBirlestir(ic); MM.ornekKisalt(ic); MM.disaAktarEkle(ic); MM.kaynakDenetim(ic); } catch (e) {   } }); }).observe(ic, { childList: true, subtree: true });
     MM.tazelikBirlestir(ic); MM.ornekKisalt(ic);
   })();
    

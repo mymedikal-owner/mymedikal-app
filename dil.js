@@ -476,7 +476,8 @@
     ['Bankaya borcumuz', 'Our debt to banks'],['Kullanılabilir limit', 'Available limit'], ['Banka limitleri görünümü', 'Bank limits view'], ['Bankaya toplam borcumuz', 'Total debt to banks'],
     ['Borcumuz (TL karşılığı)', 'Our debt (TL equivalent)'], ['TL borç', 'TL debt'], ['USD borç', 'USD debt'], ['Kredi', 'Loans'], [' adet', ' item(s)'], [' kredi', ' loan(s)'],
     ['Taksitli kredide kalan anapara + faiz, diğerlerinde kalan anapara.', 'Instalment loans: remaining principal + interest; others: remaining principal.'],
-    ['Bağlı veri yok', 'No connected data'], ['Bağlı veri yok: ', 'No connected data: '], ['Kredi bilgisi bağlanınca bankaya borcumuz burada görünecek.', 'Our debt to banks will appear here once loan data is connected.'],
+    ['Resmî belge tarih kontrolü', 'Official document date check'], ['Her belgede en güncel kayıt esas alınır', 'The most recent record is used for each document'], ['Sanayi odası / sicil', 'Chamber of industry / registry'], ['Yerli malı belgesi', 'Domestic goods certificate'], ['Kapasite raporu', 'Capacity report'], ['Teşvik belgesi', 'Incentive certificate'], ['Süresi var', 'Valid'],
+    ['Bağlı veri yok', 'No connected data'],['Bağlı veri yok: ', 'No connected data: '], ['Kredi bilgisi bağlanınca bankaya borcumuz burada görünecek.', 'Our debt to banks will appear here once loan data is connected.'],
     ['Limit ve risk tablosu bağlanınca kullanılabilir limit burada görünecek.', 'Available limit will appear here once the limit and risk table is connected.'],
     ['Toplam kullanılabilir limit', 'Total available limit'], ['Toplam risk', 'Total risk'], [' bankada limit aşımı', ' banks over limit'], [' bankanın tablosu 7 günden eski; kullanılabilir tutar eski olabilir.', ' banks have a table older than 7 days; the available amount may be outdated.'],
     ['Limit aşımı', 'Over limit'], ['Güncel değil', 'Not current'], ['güncel değil (', 'not current ('], ['Toplam eksik olabilir', 'Total may be incomplete'], [' banka güncel değil, toplamlara girmedi: ', ' banks not current, excluded from the totals: '], [', toplama girmedi', ', not in the total'], ['Limit kalemleri', 'Limit items'], ['Teminat kalemleri', 'Collateral items'], ['Risk kalemleri', 'Risk items'],
@@ -1088,6 +1089,24 @@
     'Bir seferde en fazla 6 dosya eklenebilir; fazlası eklenmedi.': 'At most 6 files can be added at once; the rest were not added.'
   };
   Object.keys(TAM_2711).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_2711[k]; });
+   
+  var TAM_3011_DMO = {
+    'İhale bilgisi: bağlı veri yok': 'Tender information: no linked data',
+    'İhale adı bağlı veri yok': 'Tender name: no linked data',
+    'bağlı veri yok': 'no linked data',
+    'IKN ': 'IKN ',
+    ' · Son teslim ': ' · Last delivery ',
+    'Cezalı süre ': 'Penalty period ',
+    'Lojistik ': 'Logistics ',
+    'Ek süre onay bekliyor': 'Extension awaiting approval',
+    'Ek süre başvurusu gerekli': 'Extension request needed',
+    'Ek süre durumu bağlı veri yok': 'Extension status: no linked data',
+    'Ek süre yok': 'No extension',
+    'Teslim edildi · lojistik kaydı bağlı veri yok': 'Delivered · no linked logistics record',
+    'Lojistiğe verildi · DMO\'da teslim girişi yok': 'Handed to logistics · no delivery entry in DMO'
+  };
+  Object.keys(TAM_3011_DMO).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_3011_DMO[k]; });
+  REGEX.unshift([/^Ek süre başvurusu gerekli · son gün (.+)$/, 'Extension request needed · last day $1']);
   REGEX.unshift([/^Son teslime ≤7 gün, irsaliye çıkmadı: son teslim (.+) \((.+)\)\.$/, function (m, t, k) { return 'Delivery deadline in ≤7 days, no delivery note: deadline ' + t + ' (' + cevir(k) + ').'; }],
     [/^irsaliyeden girişe ort\. (.+) gün \((hastane ortalaması|il ortalaması|il ortalaması \(kargo\))\)$/, function (m, g, k) { return 'avg. ' + g + ' days from delivery note to entry (' + cevir(k) + ')'; }],
     [/^irsaliyeden girişe ort\. (.+) gün$/, 'avg. $1 days from delivery note to entry'],
@@ -1121,6 +1140,15 @@
     Object.keys(YENI).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = YENI[k]; });
   })();
    
+  (function () {
+    var G4 = {
+      "PDF'e aktar": 'Export to PDF', 'Tarih': 'Date', 'Ay': 'Month', 'Başlangıç': 'Start', 'Bitiş': 'End', 'Tarihi temizle': 'Clear date', 'Son tarih': 'Due date',
+      'Spanç': 'Gauze pads (spanç)', 'Günlük aksiyon raporu': 'Daily action report', 'Bağlı veri yok': 'No connected data', 'Kaynak': 'Source', 'Süzgeç': 'Filter', 'Yok': 'None',
+      'YK no': 'YK no.'    
+    };
+    Object.keys(G4).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = G4[k]; });
+  })();
+   
   REGEX.push([/^(▲ )?(\d+) serbest süre doldu$/, '$1$2 container(s) past free time'],
     [/^ · (.+) itibarıyla siparişin bir bölümü portal listesinin dışında$/, ' · as of $1, part of the order is outside the portal list'], [/^ · siparişin bir bölümü portal listesinin dışında$/, ' · part of the order is outside the portal list'],
     [/^⚠ veri eksik$/, '⚠ data missing'],
@@ -1129,6 +1157,7 @@
     [/^(.*) faaliyet belgesi \(Sicil (\d+)\)$/, '$1 activity certificate (Registry No. $2)'], [/^(\d+) siparişin ortalaması · eşik %(\d+)$/, 'Average of $1 orders · $2% threshold'], [/^%(\d+) eşik$/, '$1% threshold'],
     [/^KDV hariç( · .*)?$/, 'excl. VAT$1'], [/^Dikkat gerektirenler \((\d+)\)$/, 'Needing attention ($1)'], [/^Diğer siparişler \((\d+)\)$/, 'Other orders ($1)']);
   [['DAY firması', 'DAY company'], ['MY firması', 'MY company'], [' siparişte tutar yok', ' order(s) without amount'], ['Cezalı süre: ', 'Penalty period: ']].forEach(function (p) { PARCA.push(p); });
+  [['Siparişe göre', 'By order'], ['Lojistik · siparişe göre', 'Logistics · by order'], ['E-irsaliye no: ', 'E-waybill no.: '], ['İhale no (sipariş dosya no)', 'Tender no. (order file no.)'], ['İhale tarihi (bağlı veri yok)', 'Tender date (no linked data)'], ['İhale tarihi', 'Tender date']].forEach(function (p) { PARCA.push(p); });
   PARCA.sort(function (a, b) { return b[0].length - a[0].length; });
   var onbellek = {};
   function yuzdeEN(s) { return s.replace(/%(\d+)(?:[,.](\d+))?(?!\d)/g, function (_, a, b) { return a + (b ? '.' + b : '') + '%'; }); }   

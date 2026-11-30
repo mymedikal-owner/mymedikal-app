@@ -405,6 +405,12 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 .dm-sd-urun { flex: 1 1 60%; min-width: 0; overflow-wrap: anywhere; }
 .dm-sd-kadet { flex: none; }
 .dm-sd-not { flex: 1 1 100%; color: var(--yazi2); overflow-wrap: anywhere; }
+.dm-sd-ihale { display: grid; gap: var(--b2); padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
+.dm-sd-ih { display: grid; gap: 2px; min-width: 0; font-size: 13px; }
+.dm-sd-ihad { overflow-wrap: anywhere; }
+.dm-sd-ih .dm-sd-not strong { color: var(--yazi); }
+.dm-sd-uyari { flex: 1 1 100%; color: var(--yazi); background: var(--turuncu-zemin); border-radius: var(--r-s); padding: 4px var(--b2); overflow-wrap: anywhere; }
 .dm-sd-ayrinti { margin-top: var(--b4); }
+@media (max-width: 700px) { .dm-hs .dm-sp-alt.dm-hs-loj { display: flex; } }
 .dm-sd-ayrinti > .dm-ayr-det-ozet { min-height: 44px; }
 @media (max-width: 700px) { .dm-sd-sayilar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dm-sd-sayi strong { font-size: 24px; } }

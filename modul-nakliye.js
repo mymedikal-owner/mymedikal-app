@@ -307,8 +307,24 @@
           { ad: 'Şirket', secenekler: [['', 'MY + DAY'], ['MY', 'MY'], ['DAY', 'DAY']], secili: st.sirket, varsayilan: '', sec: function (d) { st.sirket = d || ''; yeniden(); } },
           turGr] } })]));
     if (st.d === 'tarih') kap.appendChild(h('div', { sinif: 'ust-bosluk sv-tarih' }, [h('label', null, ['Plan tarihi ', h('input', { type: 'date', value: st.tarih, 'aria-label': 'Plan tarihi', onchange: function (e) { st.tarih = e.target.value || bg; yeniden(); } })])]));
+    if (!st.grup) st.grup = 'satir';
+    kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.segment([['satir', 'Satır satır'], ['siparis', 'Siparişe göre']], st.grup, function (d) { st.grup = d || 'satir'; ciz(); }, { ad: 'Gruplama' })]));
     var alan = h('div', { sinif: 'ust-bosluk' });
     kap.appendChild(alan);
+     
+    function siparisGrupla(s) {
+      var m = {}, sira = [];
+      s.forEach(function (r) { var a = r.siparis_no || r.yk_no || '—'; var g = m[a]; if (!g) { g = m[a] = { siparis_no: a, yk_no: r.yk_no || null, kurum: r.teslim_alan_kurum || null, satir: 0, koli: 0, kv: false, mk: {}, ku: {} }; sira.push(g); }
+        g.satir++; if (r.koli != null) { g.koli += r.koli; g.kv = true; } if (r.miktar != null) g.mk[r.birim || '—'] = (g.mk[r.birim || '—'] || 0) + r.miktar; if (r.teslim_alan_kurum) g.ku[r.teslim_alan_kurum] = 1; });
+      return sira.sort(function (a, b) { return b.satir - a.satir || (a.siparis_no < b.siparis_no ? -1 : 1); });
+    }
+    var kolSip = [
+      { ad: 'Sipariş no', k: 'siparis_no', ciz: function (g) { return g.siparis_no; } },
+      { ad: 'YK no', k: 'yk_no', ciz: function (g) { return dolu(g.yk_no); } },
+      { ad: 'Teslim alan kurum', k: 'kurum', ciz: function (g) { var n = Object.keys(g.ku).length; return dolu(g.kurum) + (n > 1 ? ' +' + (n - 1) : ''); }, csv: function (g) { return g.kurum || ''; } },
+      { ad: 'Satır', k: 'satir', sag: true, ciz: function (g) { return say(g.satir); }, deger: function (g) { return g.satir; } },
+      { ad: 'Miktar', k: 'mk', sag: true, ciz: function (g) { return miktarMetin(g.mk); }, csv: function (g) { return miktarMetin(g.mk); } },
+      { ad: 'Koli', k: 'koli', sag: true, ciz: function (g) { return g.kv ? say(g.koli) : '—'; }, deger: function (g) { return g.kv ? g.koli : null; }, csv: function (g) { return g.kv ? g.koli : ''; } }];
     var kol = [
       { ad: 'Teslim alan kurum', k: 'teslim_alan_kurum', ciz: function (r) { return dolu(r.teslim_alan_kurum); } },
       { ad: 'Durum', k: 'durum', ciz: function (r) { return lojRozet(r); }, csv: lojDurumAd },
@@ -332,6 +348,7 @@
         if (st.durum && r.durum !== st.durum) return false; if (st.sirket && r.sirket !== st.sirket) return false; return !q || satirMetin(r, ARA_ALAN).indexOf(q) >= 0;
       }).sort(function (a, b) { return (b.plan_tarihi || '') < (a.plan_tarihi || '') ? -1 : (b.plan_tarihi || '') > (a.plan_tarihi || '') ? 1 : 0; });
       var f = [st.d === 'bugun' ? 'Plan tarihi: bugün (' + td(bg) + ')' : st.d === 'tarih' ? 'Plan tarihi: ' + td(st.tarih) : 'Plan tarihi: tümü', 'Durum: ' + (st.durum || 'tümü'), 'Şirket: ' + (st.sirket || 'MY + DAY')]; if (st.ara) f.push('Arama: ' + st.ara);
+      if (st.grup === 'siparis') { alan.appendChild(G.veriTablo({ ad: 'Lojistik · siparişe göre', filtre: f.join(' · '), kolonlar: kolSip, satirlar: siparisGrupla(s), sayfa: 10, bos: 'Bu süzgeçte kayıt yok.' })); return; }
       alan.appendChild(G.veriTablo({ ad: 'Lojistik', filtre: f.join(' · '), kolonlar: kol, satirlar: s, sayfa: 10, bos: st.d === 'bugun' ? 'Bugün için planlanmış sevkiyat yok; Filtre > Plan tarihi > Tümü seçin.' : 'Bu süzgeçte kayıt yok.' }));
     }
     ciz(); return kap;

@@ -230,6 +230,12 @@
         }
         govde.appendChild(izg);
       }
+       
+      if (gorur('eldiven') || gorur('makineler')) {
+        var spKap = h('section', { sinif: 'ana-spanc', 'aria-label': 'Spanç' }, [h('h3', { metin: 'Spanç' }), h('p', { sinif: 'ana-spanc-bos', metin: 'Günlük aksiyon raporu' })]);
+        spKap.appendChild(gr.kaynakEtiket(null));
+        govde.appendChild(spKap);
+      }
       Object.keys(oz.hata).forEach(function (k) { govde.appendChild(h('div', { sinif: 'bant ' + (oz.hata[k].kod === 'ayar_bekleniyor' || oz.hata[k].kod === 'giris_gerekli' ? 'gri' : 'kirmizi'), role: 'status' }, [h('strong', { metin: (BOLUM_AD[k] || 'Bir bölüm') + ' verisi alınamadı' }), ' — ' + MM.t('Biraz sonra yeniden deneyin.')])); try { console.warn('ozet', k, oz.hata[k].message); } catch (e) { } });
     }).catch(function () {
       if (iptal) return; govde.textContent = '';

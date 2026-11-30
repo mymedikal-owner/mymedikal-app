@@ -62,7 +62,7 @@
     var yuk = null, hata = null, canli = true;
     var bantDmo = null, maliyet = null, yavasTablo = null, yavasIstendi = false;
     var SAHA = !!(window.MMVeri && window.MMVeri.sahaKip && window.MMVeri.sahaKip());   
-    var durum = { sekme: 'dmo', ilgiliYalniz: true, grup: 'hepsi', q: '', fiyat: {} };
+    var durum = { sekme: 'dmo', ilgiliYalniz: true, grup: [], tarih: { ay: '', bas: '', bit: '' }, q: '', fiyat: {} };
     var secili = {};   
 
     kok.appendChild(G.sayfaBasi({ baslik: 'İhaleler', alt: 'Açık ihaleler ve bizimle ilgili kalemler', kirinti: [['İhaleler']] }));
@@ -263,13 +263,14 @@
         var liste = tum.filter(function (x) {
           if ((x.bolum || 'dis') !== durum.sekme) return false;
           if (durum.ilgiliYalniz && !(x.ilgili_kalem > 0)) return false;
-          if (durum.grup !== 'hepsi' && !(x.kalemler || []).some(function (k) { return k.grup === durum.grup; })) return false;
+          if (durum.grup.length && !(x.kalemler || []).some(function (k) { return durum.grup.indexOf(k.grup) >= 0; })) return false;
+          if (!G.tarihUyar(x.son_tarih, durum.tarih)) return false;   
           if (n) { var ham = [x.kurum, x.ikn, x.id].concat((x.kalemler || []).map(function (k) { return k.tanim; })).join(' '); if ((MM.aramaNorm ? MM.aramaNorm(ham) : ham.toLowerCase()).indexOf(n) < 0) return false; }
           return true;
         });
         ozetYaz(liste);
         liste.sort(function (a, b) { var ga = kalanGun(a.son_tarih), gb = kalanGun(b.son_tarih); if (ga == null) ga = 99999; if (gb == null) gb = 99999; return ga - gb; });
-        if (!liste.length) { liste2.appendChild(G.bos({ baslik: 'İhale yok', metin: durum.ilgiliYalniz || durum.grup !== 'hepsi' || n ? 'Bu filtreyle eşleşen ihale yok.' : 'Şu an açık ihale görünmüyor.' })); return; }
+        if (!liste.length) { liste2.appendChild(G.bos({ baslik: 'İhale yok', metin: durum.ilgiliYalniz || durum.grup.length || durum.tarih.ay || durum.tarih.bas || durum.tarih.bit || n ? 'Bu filtreyle eşleşen ihale yok.' : 'Şu an açık ihale görünmüyor.' })); return; }
         var kritikSayisi = liste.filter(function (x) { var g = kalanGun(x.son_tarih); return g != null && g >= 0 && g <= 7; }).length;
         liste2.appendChild(G.ilkN(liste, kart, { n: Math.min(10, Math.max(5, kritikSayisi)), sinif: 'ih-liste' }));
       }
@@ -277,7 +278,8 @@
       var aracKutu = G.aracCubugu({
         arama: { deger: durum.q || '', yerTutucu: 'Kurum, İKN veya kalem ara', degisti: function (q) { clearTimeout(zm); zm = setTimeout(function () { durum.q = q; listeCiz(); }, 120); } },
         cipler: [{ id: 'ilgili', ad: 'Yalnız ilgili', secili: durum.ilgiliYalniz, degisti: function (s) { durum.ilgiliYalniz = s; listeCiz(); } }],
-        filtre: { baslik: 'Filtre', temizle: function () { durum.grup = 'hepsi'; listeCiz(); }, gruplar: [{ ad: 'Ürün grubu', secenekler: GRUPLAR, secili: durum.grup, varsayilan: 'hepsi', sec: function (id) { durum.grup = id; listeCiz(); } }] }
+        tarih: { baslik: 'Son tarih', deger: durum.tarih, degisti: function () { listeCiz(); } },
+        filtre: { baslik: 'Filtre', temizle: function () { durum.grup = []; listeCiz(); }, gruplar: [{ ad: 'Ürün grubu', coklu: true, secenekler: GRUPLAR, secili: durum.grup, varsayilan: 'hepsi', sec: function (arr) { durum.grup = arr; listeCiz(); } }] }
       });
       if (aracKutu && aracKutu.classList) aracKutu.classList.add('ih-arac');
       ust.appendChild(aracKutu);

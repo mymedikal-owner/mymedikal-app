@@ -64,7 +64,9 @@
     var alim = '';    
     var dosyaNoH = null;    
     var dosyaH = null;    
-    var urun = '', musF = '', hasF = '';    
+    var urun = '', musF = '', hasF = '', ihF = '';    
+    function ihaleNo(o) { return dosyaNoH ? (dosyaNoH[o.yk] || dosyaNoH[o.no] || '') : ''; }    
+    function urunMetin(o) { var k = o.kalemler || []; return k.length ? (k[0].tanim || k[0].malzeme || '—') + (k.length > 1 ? ' +' + (k.length - 1) : '') : '—'; }
     function urunGrubu(o) {    
       if (o._urun) return o._urun;
       var t = (o.kalemler || []).map(function (k) { return k.tanim || ''; }).join(' ').toLocaleLowerCase('tr');
@@ -95,6 +97,7 @@
       if (yoksay === 'grup') return true;    
       if (musF && o.musteri !== musF) return false;
       if (hasF && o.teslim_alan !== hasF) return false;
+      if (ihF && ihaleNo(o) !== ihF) return false;    
       if (!q) {    
         if (secili === 'acik' && o.durum !== 'acik') return false;
         if (secili === 'gecikmis' && !o.gecikme_gun) return false;
@@ -225,12 +228,13 @@
         { ad: 'Gecikme', secenekler: [['', 'Tümü']].concat(YAS.map(function (y) { return [y[0], y[1]]; })), secili: yas, sec: function (d) { yas = d || ''; if (yas) secili = 'gecikmis'; ciz(); } },
         { ad: 'Kayıt', secenekler: [['', 'Tümü'], ['irs', 'Teslimat kaydı olanlar'], ['fat', 'Fatura kaydı olanlar']], secili: kanit, sec: function (d) { kanit = d || ''; ciz(); } },
         { ad: 'Müşteri', secenekler: [['', 'Tümü']].concat(ilkDegerler(tum, function (x) { return x.musteri; }, musF)), secili: musF, sec: function (d) { musF = d || ''; ciz(); } },
-        { ad: 'Hastane / teslim yeri', secenekler: [['', 'Tümü']].concat(ilkDegerler(tum, function (x) { return x.teslim_alan; }, hasF)), secili: hasF, sec: function (d) { hasF = d || ''; ciz(); } }];
+        { ad: 'Hastane / teslim yeri', secenekler: [['', 'Tümü']].concat(ilkDegerler(tum, function (x) { return x.teslim_alan; }, hasF)), secili: hasF, sec: function (d) { hasF = d || ''; ciz(); } },
+        dosyaNoH ? { ad: 'İhale no (sipariş dosya no)', secenekler: [['', 'Tümü']].concat(ilkDegerler(tum, ihaleNo, ihF)), secili: ihF, sec: function (d) { ihF = d || ''; ciz(); } } : null];
       gruplar = gruplar.filter(Boolean);
       var kapAra = G.aracCubugu({
         arama: { deger: q, yerTutucu: 'Sipariş no, YK, müşteri, hastane, malzeme ara…', degisti: function (t) { q = t.trim().toLocaleLowerCase('tr'); var kk = document.querySelector('.arac-arama'), p = kk ? kk.selectionStart : 0; ciz(); var yn = document.querySelector('.arac-arama'); if (yn) { yn.focus(); try { yn.setSelectionRange(p, p); } catch (e) { } } } },
         cipler: [{ id: 'acik', ad: 'Açık', secili: secili === 'acik', degisti: function (on) { secili = on ? 'acik' : 'tumu'; yas = ''; ciz(); } }, { id: 'gecikmis', ad: 'Geciken', secili: secili === 'gecikmis', degisti: function (on) { secili = on ? 'gecikmis' : 'tumu'; yas = ''; ciz(); } }],
-        filtre: { baslik: 'Filtre', gruplar: gruplar, temizle: function () { secili = 'acik'; sirket = ''; tur = ''; alim = ''; urun = ''; yas = ''; kanit = ''; musF = ''; hasF = ''; q = ''; gor = 'liste'; ciz(); } } });
+        filtre: { baslik: 'Filtre', gruplar: gruplar, temizle: function () { secili = 'acik'; sirket = ''; tur = ''; alim = ''; urun = ''; yas = ''; kanit = ''; musF = ''; hasF = ''; ihF = ''; q = ''; gor = 'liste'; ciz(); } } });
       var gir = kapAra.querySelector('.arac-arama');
       if (gir) { gir.addEventListener('change', function () { sonYaz(gir.value); }); gir.addEventListener('keydown', function (e) { if (e.key === 'Enter') sonYaz(gir.value); }); }
       return kapAra;
@@ -264,6 +268,9 @@
       var kol = [
         { ad: 'Sipariş', k: 'no', ciz: function (o) { var a = h('a', { href: '#siparis/siparis/' + encodeURIComponent(o.no), sinif: 'sp-no', metin: o.no, onclick: function (e) { e.stopPropagation(); } }), dt = dtMetin(o); var ust = h('div', { sinif: 'sp-kart-ust' }, [o.musteri ? h('span', { sinif: 'sp-kart-mus', metin: o.musteri }) : null, a]); return h('div', { sinif: 'sp-kart' }, [ust, dt ? h('div', { sinif: 'sp-dt', metin: dt }) : null]); }, csv: function (o) { return o.no; } },
         { ad: 'YK no / Özel', k: 'turetiket', ciz: turEtiket, csv: turEtiket, deger: turEtiket },
+        { ad: 'Ürün', k: 'urunmetin', csv: urunMetin, deger: urunMetin, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: urunMetin(o) }); } },
+        { ad: 'İhale no (sipariş dosya no)', k: 'ihaleno', csv: function (o) { return ihaleNo(o); }, deger: function (o) { return ihaleNo(o); }, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: ihaleNo(o) || 'Bağlı veri yok' }); } },
+        { ad: 'İhale tarihi (bağlı veri yok)', k: 'ihaletarih', csv: function () { return ''; }, deger: function () { return ''; }, ciz: function () { return h('span', { sinif: 'sp-hucre-satir', metin: '—' }); } },
         { ad: 'Durum', k: 'durum', deger: function (o) { return o.gecikme_gun ? 'a' + (1000 - o.gecikme_gun) : (o.durum === 'acik' ? 'b' : o.durum === 'tamam' ? 'c' : 'd'); }, ciz: rozet },
         { ad: 'Gecikme (gün)', k: 'gecikme', sag: true, deger: function (o) { return o.gecikme_gun || 0; }, ciz: function (o) { return o.gecikme_gun ? String(o.gecikme_gun) : '—'; } },
         { ad: 'Şirket', k: 'sirket', ciz: function (o) { return o.sirket || '—'; } },
@@ -313,6 +320,7 @@
       var gunFark = function (a, b) { if (!a || !b) return null; var d = Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); return d >= 0 ? d : null; };
       var irIlk = ilkTarih(irT), faIlk = ilkTarih(faT), d1 = gunFark(o.tarih, irIlk), d2 = gunFark(irIlk, faIlk);
       var irMetin = o.irsaliye.length ? o.irsaliye.length + ' teslimat kaydı · Teslimat no: ' + belgeler(o.irsaliye, irT) : 'Teslimat no: teslimat kaydı yok';
+      irMetin += ' · E-irsaliye no: Bağlı veri yok';    
       var irAlt = o.irsaliye.length ? (d1 != null ? 'İlk teslimat siparişten ' + d1 + ' gün sonra' : null) : (o.durum === 'bilinmiyor' ? 'Teslimat durumu bilinmiyor.' : 'Teslimat belgesi yok.');
       var fatDizi = (Array.isArray(o.fatura_durumlari) && o.fatura_durumlari.length) ? o.fatura_durumlari : null;    
       var faMetin = fatDizi ? fatDizi.length + ' fatura kaydı' : (o.fatura_no.length ? o.fatura_no.length + ' fatura kaydı · Fatura no: ' + belgeler(o.fatura_no, faT) : 'Fatura no: —');

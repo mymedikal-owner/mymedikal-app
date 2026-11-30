@@ -464,11 +464,33 @@
       return n >= 1e6 ? (n / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyon' : sayi(n);
     }
     function sadeSayi(deger, ad, kritik) { return h('div', { sinif: 'dm-sd-sayi' + (kritik ? ' kritik' : '') }, [h('strong', { metin: deger }), h('span', { metin: ad })]); }
+    
+
+    function ekSureDurum(x) {
+      if (x.ek_sure_onay_bekliyor === true) return 'Ek süre onay bekliyor';
+      if (x.ek_sure_basvurusu_gerekli === true) return 'Ek süre başvurusu gerekli' + (x.ek_sure_basvuru_son_gun ? ' · son gün ' + tarihTR(x.ek_sure_basvuru_son_gun) : '');
+      if (x.ek_sure_durumu_bilinmiyor === true) return 'Ek süre durumu bağlı veri yok';
+      return 'Ek süre yok';
+    }
+    function sadeIhaleBilgi(g) {
+      var d = yuk && yuk.v ? yuk.v['dmo-ihaleler'] : null, hs = d && Array.isArray(d.hastaneler) ? d.hastaneler : null;
+      var es = hs ? hs.filter(function (x) { return x.firma === g.firma && hastaneAd(x.hastane) === g.ad && x.son_teslimi_gecti === true; }) : [];
+      if (!es.length) return h('p', { sinif: 'dm-sd-not', metin: 'İhale bilgisi: bağlı veri yok' });
+      return h('div', { sinif: 'dm-sd-ihale' }, es.map(function (x) {
+        var ih = null; try { ih = ihaleBul(x.firma, x.ikn); } catch (e) { ih = null; }
+        return h('div', { sinif: 'dm-sd-ih' }, [
+          h('strong', { sinif: 'dm-sd-ihad', metin: ih && ih.ad ? ih.ad : 'İhale adı bağlı veri yok' }),
+          h('span', { sinif: 'dm-sd-not' }, ['IKN ', h('strong', { metin: x.ikn || 'bağlı veri yok' }), ' · Son teslim ', h('strong', { metin: tarihTR(x.en_erken_son_teslim) })]),
+          h('span', { sinif: 'dm-sd-not' }, ['Cezalı süre ', h('strong', { metin: kalanMetin(x.en_yakin_cezali_sure_kalan_gun) }), ' · ', ekSureDurum(x)]),
+          h('span', { sinif: 'dm-sd-not' }, ['Lojistik ', h('strong', { metin: x.lojistik_firmalari && x.lojistik_firmalari.length ? x.lojistik_firmalari.join(', ') : 'bağlı veri yok' })]),
+          x.uyari_metni ? h('span', { sinif: 'dm-sd-not dm-sd-uyari', metin: x.uyari_metni }) : null]);
+      }));
+    }
     function sadeGecikenSatiri(g) {
-      var ayr = g.satirlar.map(function (r) {
+      var ayr = [sadeIhaleBilgi(g)].concat(g.satirlar.map(function (r) {
         return h('div', { sinif: 'dm-sd-kalem' }, [h('span', { sinif: 'dm-sd-urun', metin: r.urun || r.urun_kodu || 'ürün bilgisi yok' }), h('strong', { sinif: 'dm-sd-kadet', metin: say(r.kalan_adet) + ' adet' }),
           h('span', { sinif: 'dm-sd-not', metin: 'Sipariş ' + (r.siparis_no != null && r.siparis_no !== '' ? r.siparis_no : 'görünüm bekleniyor') + ' · son teslim ' + tarihTR(r.son_teslim) })]);
-      });
+      }));
       return h('details', { sinif: 'dm-sd-hs' }, [
         h('summary', { sinif: 'dm-sd-ozet' }, [h('span', { sinif: 'dm-sd-ad', metin: g.ad }), firmaRozet(g.firma), h('span', { sinif: 'dm-sd-adet' }, [h('strong', { metin: say(g.adet) }), h('small', { metin: g.gun + ' gün geçti' })]), h('span', { sinif: 'dm-sd-ok', 'aria-hidden': 'true', metin: '›' })]),
         h('div', { sinif: 'dm-sd-ayr' }, ayr)]);
@@ -871,7 +893,9 @@
           h('span', { sinif: (x.riskli_siparis || 0) > 0 ? 'kritik' : '' }, ['Riskli sipariş ', h('strong', { metin: say(x.riskli_siparis) })]),
           x.en_yakin_cezali_sure_kalan_gun != null ? h('span', { metin: 'Cezalı süre: ' + kalanMetin(x.en_yakin_cezali_sure_kalan_gun) }) : null]),
         hsOlgu(x),
-        x.lojistik_firmalari ? h('div', { sinif: 'dm-sp-alt' }, [h('span', {}, ['Lojistik ', h('strong', { metin: x.lojistik_firmalari.join(', ') })])]) : null]);
+         
+        h('div', { sinif: 'dm-sp-alt dm-hs-loj' }, [h('span', {}, ['Lojistik ', h('strong', { metin: x.lojistik_firmalari && x.lojistik_firmalari.length ? x.lojistik_firmalari.join(', ') : 'bağlı veri yok' })]),
+          x.uyari_metni ? h('span', { sinif: 'dm-sd-uyari', metin: x.uyari_metni }) : null])]);
     }
     function hastanelerEkrani() {
       var tum = yuk.v['dmo-ihaleler'].hastaneler || [];
@@ -1075,7 +1099,8 @@
         h('span', {}, ['Teslim oranı (sipariş, DMO tamamlandı) ', h('strong', { metin: yuzde(oranEl) })]),
         s.siparis_tamamlandi ? h('span', { sinif: 'dm-temlik', metin: 'Sipariş tamamlandı (%100)' }) : null,
          
-        s.lojistik_firma ? h('span', {}, ['Lojistik ', h('strong', { metin: s.lojistik_firma + (s.lojistik_no ? ' · ' + s.lojistik_no : '') }), s.lojistik_kaynak === 'kargo_portal' ? h('span', { sinif: 'soluk kucuk', metin: ' (kargo portalı)' }) : null]) : h('span', { sinif: 'soluk', metin: 'Lojistik firması henüz eşleşmedi' }),
+        s.lojistik_firma ? h('span', {}, ['Lojistik ', h('strong', { metin: s.lojistik_firma + (s.lojistik_no ? ' · ' + s.lojistik_no : '') }), s.lojistik_kaynak === 'kargo_portal' ? h('span', { sinif: 'soluk kucuk', metin: ' (kargo portalı)' }) : null]) : h('span', { sinif: 'soluk', metin: s.teslim_durum === 'tamamlandi' ? 'Teslim edildi · lojistik kaydı bağlı veri yok' : 'Lojistik firması henüz eşleşmedi' }),
+        (s.lojistik_firma && s.siparis_durum === 'acik' && s.teslim_durum === 'yok' && !s.uyari_metni) ? h('span', { sinif: 'dm-sd-uyari', metin: 'Lojistiğe verildi · DMO\'da teslim girişi yok' }) : null,
         fiyatGor() ? h('span', {}, ['Birim fiyat ', h('strong', { metin: tl(fSip(s).birim_fiyat_kdv_haric_tl) }), ' · tutar (KDV hariç) ', h('strong', { metin: tl(fSip(s).tutar_kdv_haric_tl) })]) : null]));
       if (s.uyari_metni) satir.push(h('p', { sinif: 'dm-sp-not uyari', metin: s.uyari_metni + (s.irsaliye_tarihi ? ' (irsaliye ' + tarihTR(s.irsaliye_tarihi) + ')' : '') }));
       if (etiketVar(s, 'ek_sure_iste')) satir.push(h('p', { sinif: 'dm-sp-not', metin: 'Son teslime ≤7 gün, irsaliye çıkmadı: son teslim ' + tarihTR(s.ek_sure_basvuru_son_gun) + ' (' + kalanMetin(s.ek_sure_basvuru_kalan_gun) + ').' }));

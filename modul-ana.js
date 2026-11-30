@@ -170,6 +170,23 @@
     return { kap: kap, asof: asofler.length ? asofler.sort()[0] : null, n: gor.length };
   }
 
+   
+  var BOL = ['siparis', 'dmo', 'nakliye', 'makineler', 'eldiven', 'kalite', 'muhasebe', 'finans'];
+  function milyon(n) { return n >= 1e6 ? (n / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyon' : sayi(n); }
+  function sadeSayi(deger, ad, kritik, href) {
+    var ic = [h('b', { metin: deger }), h('span', { metin: ad })], sn = 'ana-sayi' + (kritik ? ' k' : '');
+    if (href) return h('a', { href: href, sinif: sn }, ic);
+    return h('button', { type: 'button', sinif: sn, onclick: function () { var z = document.getElementById('zil'); if (z) z.click(); } }, ic);
+  }
+   
+  function dmoGecikme(ek) {
+    var v = ek && ek.dmo && ek.dmo.veri, gs = v && Array.isArray(v.geciken_siparisler) ? v.geciken_siparisler : null;
+    if (!gs) return null;
+    var has = {}, adet = 0, gun = 0;
+    gs.forEach(function (r) { has[(r.firma || '') + '|' + String(r.hastane || '').trim().toLocaleLowerCase('tr')] = 1; adet += Number(r.kalan_adet) || 0; gun = Math.max(gun, Number(r.gecikme_gun) || 0); });
+    var go = v.geciken_ozet && Number(v.geciken_ozet.toplam_kalan_adet);
+    return { hastane: Object.keys(has).length, adet: go > 0 ? go : adet, gun: gun };
+  }
   var SIRA = { kritik: 0, uyari: 1 };
   function dikkatSeridi(oz, ust, baslik) {
     ust = ust || 3;
@@ -192,7 +209,7 @@
     kok.appendChild(h('div', { sinif: 'sayfa-basi' }, [h('nav', { sinif: 'kirinti', 'aria-label': 'Konum' }, [h('span', { 'aria-current': 'page', metin: 'Ana sayfa' })])]));
     kok.appendChild(kar);
      
-    var talkDur = null, talkKart = null;
+    var talkDur = null, talkKart = null, ayrKap = h('div', { sinif: 'ana-ayr-ic' });   
     if (MM.talkSayac && MM.acik && MM.acik('mesaj')) {
       var talkSayi = h('span', { sinif: 'ana-talk-sayi', 'aria-hidden': 'true' });
       var talkYazi = h('strong');
@@ -202,40 +219,73 @@
         n = Number(n) || 0; talkKart.hidden = n <= 0;
         var ceviri = MM.t || function (x) { return x; }; talkYazi.textContent = ceviri('Mumu Talk') + ' · ' + n + ' ' + ceviri('yeni mesaj'); talkSayi.textContent = n > 99 ? '99+' : String(n);
       };
-      kok.appendChild(talkKart); talkCiz(MM.talkSayac.al()); talkDur = MM.talkSayac.dinle(talkCiz);
+      ayrKap.appendChild(talkKart); talkCiz(MM.talkSayac.al()); talkDur = MM.talkSayac.dinle(talkCiz);
     }
     var govde = h('div', null, [gr.iskelet('kart', 4)]);
     kok.appendChild(govde);
     Promise.all([MM.ozet.yukle(), ekVeri()]).then(function (sonuc) {
       var oz = sonuc[0], ek = sonuc[1];
       if (iptal) return; govde.textContent = '';
-      if (oz.fab && gorur('makineler') && ornekMi(oz.fab.v)) govde.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — fabrika rakamları gerçek değil' }));
+      if (oz.fab && gorur('makineler') && ornekMi(oz.fab.v)) govde.appendChild(h('p', { sinif: 'ana-ornek', role: 'alert' }, [h('span', { sinif: 'ana-etiket', metin: 'ÖRNEK VERİ — fabrika rakamları gerçek değil' })]));
       var bl = MM.ozet.bildirimler(oz).filter(function (b) { return b.sev !== 'bilgi' && hrefGorur(b.href); });
       var km = komutaMerkezi(oz, ek, { kritik: bl.filter(function (b) { return b.sev === 'kritik'; }).length, uyari: bl.filter(function (b) { return b.sev === 'uyari'; }).length });
-      var veriYer = h('div', { sinif: 'veri-yer' }); govde.appendChild(veriYer);
-      MM.veriTarihi(veriYer, km.asof || (oz.fab && oz.fab.v.asof) || (oz.sip && oz.sip.v.asof) || null);
-      if (km.n) govde.appendChild(km.kap);
-      govde.appendChild(dikkatSeridi(oz, 3, km.n >= 3 ? 'Önce bunlar' : 'Bugün dikkat'));
-      var izg = h('div', { sinif: 'kpi-izgara' }), say = 0;
-      ['hatlar', 'dokuma', 'alarm', 'eldiven', 'siparis', 'kalite', 'isg'].forEach(function (ad) { if (/^(hatlar|dokuma|alarm)$/.test(ad) && !gorur('makineler')) return; if (ad === 'alarm' && oz.fab && (oz.fab.v.alarmlar || []).length === 0) return; var k = MM.anaKpi.yap(ad, oz); if (k) { izg.appendChild(k); say++; } });
-      if (!say && km.n) {   }
-      else if (!say) govde.appendChild(gr.bos({ baslik: 'Gösterilecek özet yok', metin: 'Gösterilecek bölüm verisi şu an yok.', tur: 'bekle', eylem: { ad: 'Yeniden dene', fn: function () { MM.git('#ana'); } } }));
-      else {
-         
-        if (km.n >= 3) {
-          var ayrAcik = false, ayrDg = h('button', { type: 'button', sinif: 'cip ana-ayr-dugme', 'aria-expanded': 'false' }, [MM.t ? MM.t('Ayrıntılı özet') + ' (' + say + ')' : 'Ayrıntılı özet (' + say + ')']);
-          izg.setAttribute('hidden', ''); izg.classList.add('ana-ayr-izgara');
-          ayrDg.addEventListener('click', function () { ayrAcik = !ayrAcik; if (ayrAcik) izg.removeAttribute('hidden'); else izg.setAttribute('hidden', ''); ayrDg.setAttribute('aria-expanded', String(ayrAcik)); ayrDg.textContent = ayrAcik ? (MM.t ? MM.t('Kapat') : 'Kapat') : (MM.t ? MM.t('Ayrıntılı özet') + ' (' + say + ')' : 'Ayrıntılı özet (' + say + ')'); });
-          govde.appendChild(ayrDg);
-        }
-        govde.appendChild(izg);
-      }
+      var acilSay = bl.filter(function (b) { return b.sev === 'kritik'; }).length;
+      var kk = {}; BOL.forEach(function (id) { if (gorur(id)) kk[id] = komKutu(id, oz, ek); });
+      var dg = gorur('dmo') ? dmoGecikme(ek) : null;
        
-      if (gorur('eldiven') || gorur('makineler')) {
-        var spKap = h('section', { sinif: 'ana-spanc', 'aria-label': 'Spanç' }, [h('h3', { metin: 'Spanç' }), h('p', { sinif: 'ana-spanc-bos', metin: 'Günlük aksiyon raporu' })]);
-        spKap.appendChild(gr.kaynakEtiket(null));
-        govde.appendChild(spKap);
-      }
+      var sayilar = [];
+      if (km.n >= 3 || acilSay) sayilar.push(sadeSayi(String(acilSay), 'bölümde acil iş var', acilSay > 0, null));
+      if (dg) sayilar.push(sadeSayi(String(dg.hastane), 'hastanede DMO siparişi gecikti', dg.hastane > 0, '#dmo'));
+      if (oz.fab && gorur('makineler')) { var hl = oz.fab.v.hatlar || []; sayilar.push(sadeSayi(hl.filter(function (x) { return x.durum === 'calisiyor'; }).length + ' / ' + hl.length, 'kompres hattı çalışıyor', false, '#makineler')); }
+      if (kk.nakliye) sayilar.push(sadeSayi(kk.nakliye.sayi, 'sevkiyat çıkış bekliyor', false, '#nakliye'));
+      if (sayilar.length) govde.appendChild(h('div', { sinif: 'ana-sayilar' }, sayilar));
+       
+      var satirlar = [];
+      if (dg && dg.hastane > 0) satirlar.push(h('a', { href: '#dmo', sinif: 'ana-satir' }, [h('div', null, [h('b', { metin: 'DMO: ' + dg.hastane + ' hastanede sipariş gecikti' }), h('small', { metin: milyon(dg.adet) + ' adet · en uzun ' + dg.gun + ' gün' })]), h('span', { sinif: 'ana-ok', 'aria-hidden': 'true', metin: '›' })]));
+      bl.map(function (b, i) { b.__i = i; return b; }).filter(function (b) { return !/^#dmo/.test(b.href || ''); }).sort(function (a, b) { return (SIRA[a.sev] - SIRA[b.sev]) || (a.__i - b.__i); }).forEach(function (b) {
+        if (satirlar.length < 3) satirlar.push(h('a', { href: b.href, sinif: 'ana-satir' + (b.sev === 'uyari' ? ' u' : '') }, [h('div', null, [h('b', { metin: b.baslik }), h('small', { metin: b.metin })]), h('span', { sinif: 'ana-ok', 'aria-hidden': 'true', metin: '›' })]));
+      });
+      govde.appendChild(h('h3', { sinif: 'ana-baslik', metin: 'Önce bunlar' }));
+      var eksikVeri = Object.keys(oz.hata || {}); if (gorur('dmo') && !dg) eksikVeri.push('DMO');
+      var eksikNot = eksikVeri.length ? h('p', { sinif: 'ana-bos', role: 'status', metin: 'Şu an alınamayan veri: ' + eksikVeri.join(', ') }) : null;   
+      if (satirlar.length) { govde.appendChild(h('div', { sinif: 'ana-liste' }, satirlar)); if (eksikNot) govde.appendChild(eksikNot); }
+      else govde.appendChild(eksikNot || h('p', { sinif: 'ana-bos', metin: 'Şu an dikkat gerektiren bir madde yok.' }));
+       
+      var bolKutular = [];
+      BOL.forEach(function (id) {
+        if (!gorur(id)) return;
+        var k = kk[id], deger, kritik = false;
+        if (id === 'finans') deger = 'Aç';
+        else if (!k) return;
+        else if (id === 'siparis') { var gec = (oz.sip.o || {}).gecikmis; deger = k.sayi + (gec ? ' · ' + gec + ' geciken' : ' sipariş'); kritik = !!gec; }
+        else if (id === 'dmo') { deger = k.sayi + ' açık'; kritik = !!(dg && dg.hastane > 0); }
+        else if (id === 'nakliye') { deger = k.sayi + ' bekliyor'; kritik = k.ton === 'kritik'; }
+        else if (id === 'makineler') { deger = k.sayi + ' hat'; kritik = k.ton === 'kritik'; }
+        else if (id === 'eldiven') { deger = k.sayi + ' yolda'; kritik = k.ton === 'kritik'; }
+        else if (id === 'kalite') deger = k.sayi + ' süresi geçen';
+        else deger = k.sayi + ' bekliyor';
+        bolKutular.push(h('a', { href: '#' + id, sinif: kritik ? 'k' : '' }, [h('span', { metin: KOM_AD[id] }), h('b', { metin: deger })]));
+      });
+      if (bolKutular.length) { govde.appendChild(h('h3', { sinif: 'ana-baslik', metin: 'Bölümler' })); govde.appendChild(h('div', { sinif: 'ana-bol' }, bolKutular)); }
+       
+      var ayrDet = h('details', { sinif: 'ana-ayr' }, [h('summary', { sinif: 'ana-ayr-ozet' }, [h('span', { metin: 'Ayrıntı' }), h('span', { sinif: 'ana-ok', 'aria-hidden': 'true', metin: '›' })]), ayrKap]), ayrKuruldu = false;
+      ayrDet.addEventListener('toggle', function () {
+        if (!ayrDet.open || ayrKuruldu) return; ayrKuruldu = true;
+        var veriYer = h('div', { sinif: 'veri-yer' }); ayrKap.appendChild(veriYer);
+        MM.veriTarihi(veriYer, km.asof || (oz.fab && oz.fab.v.asof) || (oz.sip && oz.sip.v.asof) || null);
+        if (km.n) ayrKap.appendChild(km.kap);
+        ayrKap.appendChild(dikkatSeridi(oz, 3, 'Bugün dikkat'));
+        var izg = h('div', { sinif: 'kpi-izgara' }), say = 0;
+        ['hatlar', 'dokuma', 'alarm', 'eldiven', 'siparis', 'kalite', 'isg'].forEach(function (ad) { if (/^(hatlar|dokuma|alarm)$/.test(ad) && !gorur('makineler')) return; if (ad === 'alarm' && oz.fab && (oz.fab.v.alarmlar || []).length === 0) return; var k = MM.anaKpi.yap(ad, oz); if (k) { izg.appendChild(k); say++; } });
+        if (say) ayrKap.appendChild(izg);
+         
+        if (gorur('eldiven') || gorur('makineler')) {
+          var spKap = h('section', { sinif: 'ana-spanc', 'aria-label': 'Spanç' }, [h('h3', { metin: 'Spanç' }), h('p', { sinif: 'ana-spanc-bos', metin: 'Günlük aksiyon raporu' })]);
+          spKap.appendChild(gr.kaynakEtiket(null));
+          ayrKap.appendChild(spKap);
+        }
+      });
+      govde.appendChild(ayrDet);
       Object.keys(oz.hata).forEach(function (k) { govde.appendChild(h('div', { sinif: 'bant ' + (oz.hata[k].kod === 'ayar_bekleniyor' || oz.hata[k].kod === 'giris_gerekli' ? 'gri' : 'kirmizi'), role: 'status' }, [h('strong', { metin: (BOLUM_AD[k] || 'Bir bölüm') + ' verisi alınamadı' }), ' — ' + MM.t('Biraz sonra yeniden deneyin.')])); try { console.warn('ozet', k, oz.hata[k].message); } catch (e) { } });
     }).catch(function () {
       if (iptal) return; govde.textContent = '';

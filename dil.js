@@ -1149,6 +1149,19 @@
     Object.keys(G4).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = G4[k]; });
   })();
    
+  (function () {
+    var ANA = {
+      'bölümde acil iş var': 'sections with urgent work', 'hastanede DMO siparişi gecikti': 'hospitals with late DMO orders',
+      'kompres hattı çalışıyor': 'compress lines running', 'sevkiyat çıkış bekliyor': 'shipments waiting to leave',
+      'Bölümler': 'Sections', 'Ayrıntı': 'Details', 'Aç': 'Open'
+    };
+    Object.keys(ANA).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = ANA[k]; });
+    REGEX.push([/^DMO: (\d+) hastanede sipariş gecikti$/, 'DMO: $1 hospitals with late orders'],
+      [/^(.+) adet · en uzun (\d+) gün$/, function (m, a, g) { return a.replace(' milyon', ' million').replace(/^(\d+),(\d+)/, '$1.$2') + ' units · longest ' + g + ' days'; }],
+      [/^(\d+) · (\d+) geciken$/, '$1 · $2 late'], [/^(\d+) sipariş$/, '$1 orders'], [/^(\S+) açık$/, '$1 open'], [/^(\d+) bekliyor$/, '$1 pending'],
+      [/^(\d+\/\d+) hat$/, '$1 lines'], [/^(\d+) yolda$/, '$1 in transit'], [/^(\d+) süresi geçen$/, '$1 expired']);
+  })();
+   
   REGEX.push([/^(▲ )?(\d+) serbest süre doldu$/, '$1$2 container(s) past free time'],
     [/^ · (.+) itibarıyla siparişin bir bölümü portal listesinin dışında$/, ' · as of $1, part of the order is outside the portal list'], [/^ · siparişin bir bölümü portal listesinin dışında$/, ' · part of the order is outside the portal list'],
     [/^⚠ veri eksik$/, '⚠ data missing'],

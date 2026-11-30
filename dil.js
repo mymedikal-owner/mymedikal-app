@@ -840,6 +840,7 @@
 
   if (!Object.prototype.hasOwnProperty.call(TAM, 'Satınalma talebi verisi yok')) TAM['Satınalma talebi verisi yok'] = 'No requisition data';
   PARCA.push.apply(PARCA, [
+    ['Varlık: ', 'Asset: '],
     ['bağlantı gelince gönderilecek', 'it will be sent when you are online'], ['Belge kaydedildi,', 'Document saved,'], ['Satınalma talebi', 'Purchase requisition'],
     ['gecikmişEn eski:', 'late. Oldest:'], ["Genel Müdür'e bildir", 'Notify the General Manager'], ['GMY üretim ve satış', 'Deputy GM, production and sales'],
     [' ayında önceki aya ya da geçen yıla göre eşiği aşan kalem (ayrıntı aşağıdaki "Önemli sapmalar" kartında).', ' items above the threshold vs. the previous month or last year (details in the "Key variances" card below).'],

@@ -351,7 +351,7 @@
   function davetSifirla() {
     davetNesil++;
     davetCagri.forEach(function (r) { clearTimeout(r.zaman); });
-    davetCagri = new Map(); davetKisiler = null; davetYukleniyor = false;
+    davetCagri = new Map(); davetKisiler = null; davetYukleniyor = false; davetSecili = new Set(); davetTopluSurer = false;
     var b = $('davet-bolum'); if (!b) return;
     b.hidden = true; b.removeAttribute('data-cagri-son');
     $('davet-liste').textContent = ''; $('davet-durum').hidden = true; $('davet-hata').hidden = true;
@@ -371,6 +371,11 @@
       var b = document.createElement('span'); b.className = 'kisi-bas'; b.textContent = bas(k.ad);
       if (k.cevrimici) { var nk = document.createElement('span'); nk.className = 'cevrimici-nokta'; nk.setAttribute('title', 'Çevrimiçi'); b.appendChild(nk); }
       var a = document.createElement('span'); a.className = 'kisi-ad'; a.textContent = k.ad || 'Kişi';
+      var kt = document.createElement('input'); kt.type = 'checkbox'; kt.className = 'davet-sec'; kt.setAttribute('data-oid', k.oid);   
+      kt.checked = davetSecili.has(k.oid); kt.disabled = d === 'caliyor' || d === 'bekliyor' || d === 'katildi';
+      kt.setAttribute('aria-label', (k.ad || 'Kişi') + ' kişisini seç');
+      kt.addEventListener('change', function () { if (kt.checked) { if (davetSecili.size < DAVET_MAKS) davetSecili.add(k.oid); else kt.checked = false; } else davetSecili.delete(k.oid); davetSeciliGuncelle(); });
+      li.appendChild(kt);
       li.appendChild(b); li.appendChild(a);
       if (r) { var st = document.createElement('span'); st.className = 'davet-durum-metin'; st.textContent = davetDurumMetni(d); li.appendChild(st); }
       var dg = document.createElement('button'); dg.type = 'button'; dg.className = 'davet-dugme';
@@ -381,6 +386,52 @@
       li.appendChild(dg); ul.appendChild(li);
     });
     if (!n) { var l0 = document.createElement('li'); l0.className = 'kucuk'; l0.textContent = davetKisiler.length ? 'Eşleşen kişi yok.' : 'Çağrılacak kişi yok.'; ul.appendChild(l0); }
+    davetSeciliGuncelle();
+  }
+  
+
+
+  var davetSecili = new Set(), davetTopluSurer = false;
+  function davetSeciliBar() {
+    var bar = $('davet-secili-bar'); if (bar) return bar;
+    var ul = $('davet-liste'); if (!ul || !ul.parentNode) return null;
+    bar = document.createElement('div'); bar.id = 'davet-secili-bar'; bar.className = 'davet-secili-bar';
+    var dg = document.createElement('button'); dg.id = 'davet-secili-dugme'; dg.type = 'button'; dg.className = 'davet-dugme'; dg.textContent = 'Seçilenleri davet et';
+    var say = document.createElement('span'); say.id = 'davet-secili-sayi'; say.className = 'kucuk'; say.setAttribute('role', 'status');
+    dg.addEventListener('click', function () { davetSecilileriGonder(); });
+    bar.appendChild(dg); bar.appendChild(say); ul.parentNode.insertBefore(bar, ul.nextSibling);
+    return bar;
+  }
+  function davetSeciliGuncelle() {
+    var bar = davetSeciliBar(); if (!bar) return;
+    var n = davetSecili.size;
+    $('davet-secili-sayi').textContent = n ? String(n) : '';
+    $('davet-secili-dugme').disabled = !n || davetTopluSurer;
+    bar.setAttribute('data-secili', String(n));
+  }
+  async function davetSecilileriGonder() {
+    if (davetTopluSurer || !davetSecili.size) return;
+    var oidler = Array.from(davetSecili), nesil = davetNesil, odaK = odaKod;
+    davetTopluSurer = true; davetSeciliGuncelle();
+    var kisiOf = function (oid) { return (davetKisiler || []).filter(function (k) { return k.oid === oid; })[0]; };
+    try {
+      if (odaK) {   
+        if (!taklit) await window.MeetApi.toplantiDavet(odaK, oidler);
+        if (nesil !== davetNesil) return;
+        oidler.forEach(function (o) { davetKaydet(o, 'davet'); davetSecili.delete(o); });
+        davetSon('davet'); tost2(oidler.length + ' kişiye davet gönderildi');
+      } else {      
+        for (var i = 0; i < oidler.length; i++) {
+          if (nesil !== davetNesil) return;
+          var kk = kisiOf(oidler[i]); if (kk) await kisiCagir(kk);
+          var sr = davetCagri.get(oidler[i]);   
+          if (sr && (sr.durum === 'caliyor' || sr.durum === 'davet' || sr.durum === 'katildi')) davetSecili.delete(oidler[i]);
+        }
+      }
+    } catch (e) {
+      if (nesil === davetNesil) { davetSon('hata'); tost(hataMetni(e)); }
+    }
+    if (nesil === davetNesil) { davetTopluSurer = false; if (!$('davet-bolum').hidden) davetCiz(); else davetSeciliGuncelle(); }
   }
   async function davetYukle() {
     if (davetYukleniyor) return;

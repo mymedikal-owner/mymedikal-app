@@ -166,6 +166,8 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
 .davet-bolum[hidden], .davet-durum[hidden], .davet-hata[hidden], .davet-liste li[hidden] { display:none; }
 .davet-liste .kisi-bas { position:relative; }
 .cevrimici-nokta { position:absolute; right:-2px; bottom:-2px; width:10px; height:10px; border-radius:50%; background:#1e8e3e; border:2px solid var(--s-yuzey); box-sizing:content-box; }
+.davet-sec { min-width:44px; min-height:44px; margin:0; flex:none; cursor:pointer; accent-color:var(--s-vurgu, #4a8cff); }    
+.davet-secili-bar { display:flex; gap:8px; align-items:center; margin:8px 0; }
 .yan .davet-dugme, .davet-dugme { min-height:32px; padding:4px 12px; border-radius:16px; font-size:13px; flex:none; background:var(--s-yuzey2); color:var(--s-metin); border:1px solid transparent; }
 .davet-dugme:disabled { opacity:.6; cursor:default; }
 .davet-liste li { min-width:0; }

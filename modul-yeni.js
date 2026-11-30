@@ -200,7 +200,7 @@
         ekPanel.textContent = '';
         ekPanel.hidden = !ekler.length;
         if (!ekler.length) return;
-        ekPanel.appendChild(h('p', { sinif: 'as-ek-uyari', metin: Tt('Yalnız ürün, ambalaj, etiket ve belge ekleyin. Hasta, hasta yakını, sağlık personeli yüzü, hasta bilekliği ya da dosyası, kimlik ve reçete eklemeyin. Ekler yalnız sizin klasörünüzde 30 gün saklanır, sonra silinir. Asistan ek içeriğini görmez.') }));
+        ekPanel.appendChild(h('p', { sinif: 'as-ek-uyari', metin: Tt('Yalnız ürün, ambalaj, etiket ve belge ekleyin. Hasta, hasta yakını, sağlık personeli yüzü, hasta bilekliği ya da dosyası, kimlik ve reçete eklemeyin. Ekler yalnız sizin klasörünüzde 30 gün saklanır, sonra silinir. Asistan eki okur ve cevabında kullanır.') }));
         ekler.forEach(function (e, i) {
           var kaldir = h('button', { type: 'button', sinif: 'as-ek-sil', metin: Tt('Kaldır') });
           kaldir.addEventListener('click', function () { ekler.splice(i, 1); ekCiz(); });

@@ -600,7 +600,7 @@
     ['Soranın yetkisiyle · bilgi amaçlıdır, onay ya da talimat değildir', 'With the asker\'s authority · for information only, not an approval or instruction'],
     ['Asistana soruldu', 'Asked the assistant'], ['düzenlendi', 'edited'],
     ['Sil', 'Delete'], ['Ek silindi', 'Attachment removed'], ['Silinemedi, tekrar dene', 'Could not delete, try again'], ['Kaldır', 'Remove'],
-    ['Yalnız ürün, ambalaj, etiket ve belge ekleyin. Hasta, hasta yakını, sağlık personeli yüzü, hasta bilekliği ya da dosyası, kimlik ve reçete eklemeyin. Ekler yalnız sizin klasörünüzde 30 gün saklanır, sonra silinir. Asistan ek içeriğini görmez.', 'Only add products, packaging, labels and documents. Do not add patients, relatives, staff faces, patient wristbands or files, IDs or prescriptions. Attachments are kept only in your own folder for 30 days, then deleted. The assistant does not see attachment contents.']
+    ['Yalnız ürün, ambalaj, etiket ve belge ekleyin. Hasta, hasta yakını, sağlık personeli yüzü, hasta bilekliği ya da dosyası, kimlik ve reçete eklemeyin. Ekler yalnız sizin klasörünüzde 30 gün saklanır, sonra silinir. Asistan eki okur ve cevabında kullanır.', 'Only add products, packaging, labels and documents. Do not add patients, relatives, staff faces, patient wristbands or files, IDs or prescriptions. Attachments are kept only in your own folder for 30 days, then deleted. The assistant reads attachments and uses them in its answers.']
   ].forEach(function (p) { if (!Object.prototype.hasOwnProperty.call(TAM, p[0])) TAM[p[0]] = p[1]; });
   REGEX.unshift([/^koli girilen (\d+) satır$/, '$1 lines with boxes entered'], [/^Günlük liste (.+) güncellendi\.$/, 'Daily list updated $1.']);
    

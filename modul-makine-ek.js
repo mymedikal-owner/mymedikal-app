@@ -46,7 +46,9 @@
     if (!l.length) return null;
     var sm = {}; (dv.salonlar || []).forEach(function (s) { if (s && s.salon != null) sm[String(s.salon)] = s; });
     return { ad: '', zaman: dv.asof || dv.veri_zamani || '', liste: l, yeni: true, salonM2: sm,
-      vardiya: mSayi(oz.m2_vardiya) ? oz.m2_vardiya : null, bugun: mSayi(oz.m2_bugun) ? oz.m2_bugun : null, tanimsizTezgah: mSayi(oz.m2_tanimsiz_tezgah) ? oz.m2_tanimsiz_tezgah : 0 };
+      vardiya: mSayi(oz.m2_vardiya) ? oz.m2_vardiya : null, bugun: mSayi(oz.m2_bugun) ? oz.m2_bugun : null, tanimsizTezgah: mSayi(oz.m2_tanimsiz_tezgah) ? oz.m2_tanimsiz_tezgah : 0,
+      bugunKaynak: (typeof oz.m2_bugun_kaynak === 'string' && /(\d+\/\d+)\s*tezg/i.test(oz.m2_bugun_kaynak)) ? oz.m2_bugun_kaynak.match(/(\d+\/\d+)\s*tezg/i)[1] : '',
+      enYok: mSayi(oz.m2_en_yok) ? oz.m2_en_yok : null, olcumYok: mSayi(oz.m2_olcum_yok) ? oz.m2_olcum_yok : null };
   }
   function dokumaGecerli(d) {    
     var yn = dokumaYeni(DV); if (yn) return yn;
@@ -181,7 +183,7 @@
     var ozet = v.yeni
       ? h('div', { sinif: 'me-dk-ozet me-dk-ikili' }, [
         h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Bu vardiya m²') }), h('b', { metin: m2Metin(v.vardiya) })]),
-        h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Bugün m²') }), h('b', { metin: m2Metin(v.bugun) })])])
+        h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Bugün m²') }), h('b', { metin: m2Metin(v.bugun) })].concat(v.bugunKaynak && mSayi(v.bugun) ? [h('span', { sinif: 'me-soluk', metin: v.bugunKaynak + ' ' + tr('tezgâh') })] : []))])
       : h('div', { sinif: 'me-dk-ozet' }, [h('div', { sinif: 'me-dk-kutu me-dk-toplam' }, [h('span', { sinif: 'me-soluk', metin: tr('Toplam') }), h('b', { metin: sifirHepsi ? '—' : m2Yaz(toplam) + ' m²' })])]);
     var salonlar = h('div', { sinif: 'me-dk-salonlar', style: 'grid-template-columns:repeat(' + Math.max(sal.length, 1) + ',minmax(0,1fr))' }, sal.map(function (s) {
       var sy = v.yeni ? (v.salonM2[s.salon] || {}).m2_vardiya : null;
@@ -190,7 +192,11 @@
     var govde = h('div', null, [ozet, salonlar]);
     if (v.yeni) tanim = v.tanimsizTezgah;
     if (sifirHepsi && !v.yeni) govde.appendChild(h('p', { sinif: 'me-soluk me-uyari', metin: udSay >= v.liste.length - tanim ? tr('Planlı üretim dışı') + ' · ' + say(udSay) : tr('Tüm tezgâhlar 0 bildiriyor; ölçüm gelmedi sayıldı, toplam yazılmadı') }));
-    if (tanim) govde.appendChild(h('p', { sinif: 'me-soluk', metin: v.yeni ? tr('{n} tezgâh m²\'ye girmedi (ölçüm ya da en bilgisi yok)').replace('{n}', say(tanim)) : tr('{n} tezgahta m² bilgisi tanımsız (toplama katılmadı)').replace('{n}', say(tanim)) }));
+    var ayriNot = v.yeni && (v.enYok != null || v.olcumYok != null);
+    if (ayriNot) {
+      if (v.olcumYok > 0) govde.appendChild(h('p', { sinif: 'me-soluk', metin: tr('Ölçüm gelmeyen {n} tezgâh m²\'ye girmedi').replace('{n}', say(v.olcumYok)) }));
+      if (v.enYok > 0) govde.appendChild(h('p', { sinif: 'me-soluk', metin: tr('En bilgisi olmayan {n} tezgâh m²\'ye girmedi').replace('{n}', say(v.enYok)) }));
+    } else if (tanim) govde.appendChild(h('p', { sinif: 'me-soluk', metin: v.yeni ? tr('{n} tezgâh m²\'ye girmedi (ölçüm ya da en bilgisi yok)').replace('{n}', say(tanim)) : tr('{n} tezgahta m² bilgisi tanımsız (toplama katılmadı)').replace('{n}', say(tanim)) }));
     var ac = h('details', { sinif: 'acilir-bolum me-dk-ac' }, [h('summary', { metin: tr('Tezgah bazında') })]);
     if (durum.acik) ac.setAttribute('open', '');
     ac.addEventListener('toggle', function () { durum.acik = ac.open; });

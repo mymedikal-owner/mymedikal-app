@@ -414,3 +414,10 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 @media (max-width: 700px) { .dm-hs .dm-sp-alt.dm-hs-loj { display: flex; } }
 .dm-sd-ayrinti > .dm-ayr-det-ozet { min-height: 44px; }
 @media (max-width: 700px) { .dm-sd-sayilar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dm-sd-sayi strong { font-size: 24px; } }
+ 
+@media (min-width: 900px) {
+  #icerik[data-modul="dmo"] .dm-oge-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  #icerik[data-modul="dmo"] .dm-oge-izgara > .dm-oge { flex-wrap: nowrap; align-items: baseline; }
+  #icerik[data-modul="dmo"] .dm-oge-izgara > .dm-oge .dm-oge-ad { flex: 1 1 auto; min-width: 0; }
+  #icerik[data-modul="dmo"] .dm-oge-izgara > .dm-oge .dm-oge-deger { flex: 0 1 auto; max-width: 55%; }
+}

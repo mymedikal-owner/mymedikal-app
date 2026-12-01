@@ -152,6 +152,11 @@
     return h('div', null, [h('div', { sinif: 'me-tablo-kaydir' }, [t])]);
   }
 
+  function alarmDisi(x) { return !x || x.alarm === 'bizim-taraf' || /\bAPI\b/i.test(String(x.hat || '')); }   
+  function alarmToplam(a) {   
+    if (!a || typeof a.toplam !== 'number') return null;
+    return Math.max(0, a.toplam - (a.son || []).filter(alarmDisi).length);
+  }
   function alarmBolum(a) {
     if (!a || !a.vardiyalar) return bekleniyor('Alarm geçmişi');
     var v = h('div', { sinif: 'me-vardiya' }, a.vardiyalar.map(function (x) {
@@ -159,8 +164,9 @@
     }));
     var ALARM_AD = { 'hat-durus': 'Hat durdu', 'dusuk-uretim': 'Düşük üretim' };   
     var alarmAd = function (k) { return ALARM_AD[k] || (k ? String(k).replace(/-/g, ' ').replace(/^./, function (c) { return c.toLocaleUpperCase('tr-TR'); }) : 'Alarm'); };
-    var l = G.ilkN(a.son || [], function (x) { return h('div', { sinif: 'me-alarm-satir' }, [h('span', { metin: x.bas + ' · ' + x.hat }), h('span', { metin: alarmAd(x.alarm) + ' · ' + say(x.dk) + ' dk · ' + x.vardiya })]); }, { n: 10, sinif: 'me-alarm-liste' });
-    return h('div', null, [v, l, h('p', { sinif: 'me-soluk', metin: 'Son 24 saatte ' + say(a.toplam) + ' alarm (kapananlar dahil); kişi adı yok.' })]);
+    var sonMakine = (a.son || []).filter(function (x) { return !alarmDisi(x); });   
+    var l = G.ilkN(sonMakine, function (x) { return h('div', { sinif: 'me-alarm-satir' }, [h('span', { metin: x.bas + ' · ' + x.hat }), h('span', { metin: alarmAd(x.alarm) + ' · ' + say(x.dk) + ' dk · ' + x.vardiya })]); }, { n: 10, sinif: 'me-alarm-liste' });
+    return h('div', null, [v, l, h('p', { sinif: 'me-soluk', metin: 'Son 24 saatte ' + say(alarmToplam(a)) + ' alarm (kapananlar dahil); kişi adı yok.' })]);
   }
 
   function tahminBolum(t) {
@@ -607,7 +613,7 @@
       durusKok.appendChild(kart('Duruş nedenleri', 'Vardiya bazlı Pareto', paretoBolum(d.pareto)));
       durusKok.appendChild(kart('Vardiya zaman şeridi', null, seritBolum(d.serit)));
       durusKok.appendChild(kart('Alarm geçmişi', 'Son 24 saat · vardiya', alarmBolum(d.alarm_24s)));
-      MM.makineEkDurum = { alarm: d.alarm_24s && typeof d.alarm_24s.toplam === 'number' ? d.alarm_24s.toplam : null };   
+      MM.makineEkDurum = { alarm: alarmToplam(d.alarm_24s) };   
       window.dispatchEvent(new Event('mm-makine-ek'));
     }
     function sayacAdim() {

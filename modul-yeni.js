@@ -485,6 +485,12 @@
       var kok = h('div', { sinif: 'hz' }), hz = v.ozet_hazine || {}, kr = v.krediler, cek = v.cekler || {}, tm = v.teminat, bb = v.banka_bakiye, dp = v.doviz_pozisyon;
       var NA = 'Nakit akış tablosu';
        
+      var hvDk = v.hazine_veri_saati ? MM.yasDk(v.hazine_veri_saati) : null;
+      if (v.hazine_veri_saati && (hvDk == null || hvDk > 45)) {
+        var hvSaat = ''; try { hvSaat = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date(v.hazine_veri_saati)); } catch (e) { hvSaat = '—'; }
+        kok.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: (MM.t || String)('Veri saati: {t} (gecikmeli)').replace('{t}', hvSaat) })]));
+      }
+       
       var uy = [], ka = kr.toplam && kr.toplam.vadesi_gecmis_acik;
       if (hz.kredi_vadesi_gecmis_acik_tl > 0) uy.push('Vadesi geçmiş, ödeme teyidi bekleyen kredi taksiti: ' + mn(hz.kredi_vadesi_gecmis_acik_tl) + (ka && ka.adet ? ' · ' + ka.adet + ' kredi' : ''));
       if (hz.cek_vadesi_gecen_cikis_tl > 0) uy.push('Vadesi geçen verilen çek, ödeme teyidi bekleniyor: ' + mn(hz.cek_vadesi_gecen_cikis_tl));

@@ -1063,6 +1063,39 @@
   };
   Object.keys(TAM_8036).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8036[k]; });
    
+  var TAM_GES = {
+    'GES': 'Solar plant', 'Güneş enerji santrali': 'Solar power plant', 'GES görünümleri': 'Solar plant views',
+    'Yönetici özeti': 'Executive view', 'Operasyon': 'Operations', 'Fatura': 'Invoice', 'Tahmin': 'Forecast', 'Fizibilite': 'Feasibility',
+    'Yönetici özeti alınamadı': 'Executive view could not be loaded', 'Operasyon alınamadı': 'Operations could not be loaded', 'Fatura karşılaştırma alınamadı': 'Invoice comparison could not be loaded',
+    'Tahmin alınamadı': 'Forecast could not be loaded', 'Fizibilite alınamadı': 'Feasibility could not be loaded', 'GES alınamadı': 'Solar plant data could not be loaded',
+    'görünüm bekleniyor': 'view pending', 'görünüm hazır değil': 'view not ready', 'Gerçekleşen görünüm hazır değil: ': 'Actual view not ready: ', 'tahmin': 'estimate', 'kaynak bağlı değil': 'source not connected', 'karar bekleniyor': 'decision pending',
+    'Bu yılın üretimi': 'Production this year', 'Özgül verim': 'Specific yield', 'Gerçekleşen / beklenen': 'Actual / expected', 'Önlenen CO₂': 'CO₂ avoided', 'Limit kullanımı': 'Limit usage', 'Bu ayın tasarrufu': 'Savings this month',
+    'Aylık üretim ve beklenti': 'Monthly production and expectation', 'kWh · çubuk gerçekleşen, çizgi beklenen': 'kWh · bars actual, line expected', 'Gerçekleşen': 'Actual', 'Beklenen': 'Expected',
+    'Bedelli üretim limiti': 'Paid generation limit', 'önceki yıl tüketiminin iki katı': 'twice the previous year consumption', 'Üretim limiti': 'Generation limit', 'Kullanılan': 'Used', 'Kalan': 'Remaining',
+    'teyit bekleniyor': 'awaiting confirmation',
+    'Emisyon faktörü': 'Emission factor', 'Kapasite faktörü': 'Capacity factor', 'Gerçekleşen net fayda': 'Realised net benefit', 'Dayanak rakamlar': 'Supporting figures',
+    'Aylık üretim ve beklenti ': 'Monthly production and expectation',
+    'Aylık gerçekleşen ve beklenen üretim': 'Monthly actual and expected production', 'Aylık göstergeler': 'Monthly indicators', 'Ay': 'Month',
+    'Gerçekleşen (kWh)': 'Actual (kWh)', 'Beklenen (kWh)': 'Expected (kWh)', 'Gerçekleşen / beklenen (%)': 'Actual / expected (%)', 'Özgül verim (kWh/kWp)': 'Specific yield (kWh/kWp)',
+    'Kapasite faktörü (%)': 'Capacity factor (%)', 'Kesinti kaybı (kWh)': 'Outage loss (kWh)',
+    'Santral bazında': 'By plant', 'GES-1 · GES-2 · GES-3': 'GES-1 · GES-2 · GES-3', 'Üretim farkı': 'Production difference',
+    'Üretim (kWh)': 'Production (kWh)', 'Karşılaştırma (kWh)': 'Comparison (kWh)', 'Fark (kWh)': 'Difference (kWh)', 'Fark (%)': 'Difference (%)', 'Dönem farkı': 'Period difference',
+    'Faturalanmayan enerji': 'Unbilled energy', 'Faturalanmayan tutar': 'Unbilled amount', 'ay ay': 'month by month', 'Aylık fatura tutarı': 'Monthly invoice amount', 'TL': 'TRY',
+    'Aylık net kalan ve tasarruf': 'Monthly net remaining and savings', 'GES olmasaydı ödenecek tutar ile gerçek fark': 'Difference between the amount payable without the plant and the actual',
+    'Fatura (TL)': 'Invoice (TRY)', 'Mahsup (kWh)': 'Offset (kWh)', 'Birim fiyat (TL/kWh)': 'Unit price (TRY/kWh)', 'Net kalan (TL)': 'Net remaining (TRY)', 'GES olmasaydı (TL)': 'Without the plant (TRY)', 'Tasarruf (TL)': 'Savings (TRY)',
+    'GES olmasaydı hesabı: kaynak bağlı değil': 'Without-the-plant calculation: source not connected',
+    'Dağıtım bedeli': 'Distribution fee', 'Ödenecek net (KDV dahil)': 'Net payable (incl. VAT)',
+    'Önümüzdeki 12 ay': 'Next 12 months', 'Gerçekleşen / beklenen oranı': 'Actual / expected ratio', 'ön tahmin': 'preliminary forecast', 'Oranın dayandığı ay': 'Months behind the ratio', 'ay': 'months',
+    'Aylık üretim tahmini ve bandı': 'Monthly production forecast and band', 'kWh · %80 güven aralığı': 'kWh · 80% confidence range', 'Güven aralığı': 'Confidence range', 'Beklenti': 'Expectation',
+    'Aylık üretim tahmini': 'Monthly production forecast', 'Aylık tahmin tablosu': 'Monthly forecast table', 'Tahmin (kWh)': 'Forecast (kWh)', 'Alt sınır (kWh)': 'Lower bound (kWh)', 'Üst sınır (kWh)': 'Upper bound (kWh)', 'Beklenti (kWh)': 'Expectation (kWh)',
+    'Planlanan yatırım': 'Planned investment', 'Basit geri ödeme': 'Simple payback', 'Fizibilite raporları': 'Feasibility reports', 'Rapor': 'Report', 'Güç (kWp)': 'Capacity (kWp)', 'Yatırım (TL)': 'Investment (TRY)', 'TL / kWp': 'TRY / kWp',
+    'Elektrik zammı': 'Electricity price increase', 'Sistem kullanım bedeli': 'System usage fee', 'Planlanan yıllık üretim': 'Planned annual production', 'Gerçekleşen yıllık üretim (tahmin)': 'Realised annual production (estimate)',
+    'Gerçekleşen birim fayda': 'Realised unit benefit', 'Yıllık fayda (tahmin)': 'Annual benefit (estimate)', 'Gerçek finansman': 'Actual financing', 'Plan ve gerçekleşen': 'Plan and actual', 'tahmin': 'estimate',
+    'Yeniden dene': 'Try again', 'Kullanım oranı': 'Usage ratio', 'KDV hariç': 'excl. VAT', 'yaklaşık': 'approx.',
+    'Planlanan yıllık üretim (planların toplamı)': 'Planned annual production (sum of plans)'
+  };
+  Object.keys(TAM_GES).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_GES[k]; });
+   
   var TAM_2711 = {
     'Önce en az bir fotoğraf ya da dosya ekleyin.': 'First add at least one photo or file.',
     'İrsaliye numarasını yazın.': 'Enter the delivery note number.',

@@ -83,7 +83,7 @@
         var tip = o.isaret[i], ar = tip === 'yok' ? t('veri yok', 'no data') : t('eksik veri', 'incomplete data');
         k.appendChild(svg('text', { x: X(i), y: ok(o.cubuk && o.cubuk[i]) ? Y(o.cubuk[i]) - 4 : ust + yy - 4, 'text-anchor': 'middle', class: 'g-yazi', role: 'img', 'aria-label': e + ': ' + ar }, tip === 'yok' ? '∅' : 'ⓘ'));
       }
-      (o.ipucu || []).forEach(function (ip) { var v = ip.d[i]; if (ok(v)) satirlar.push(ip.ad + ': ' + sayi(v) + ' kWh'); });
+      (o.ipucu || []).forEach(function (ip) { var v = ip.d[i]; if (ok(v)) satirlar.push(ip.ad + ': ' + (o.mwh ? sayi(v / 1000, 1) + ' MWh' : sayi(v) + ' kWh')); });
       hit.appendChild(svg('title', null, satirlar.join(' · ')));
       k.appendChild(hit);
     });
@@ -139,9 +139,18 @@
       var gyVar = gy && gy.some(ok);
       return h('div', null, [
         lejant([[t('Gerçekleşen', 'Actual'), ''], [t('Beklenen', 'Expected'), 'cizgi']].concat(gyVar ? [[t('Geçen yıl', 'Last year'), 'kesik']] : [])),
-        kombi({ ad: t('Aylık üretim ve beklenti', 'Monthly production and expectation'), etiketler: g.map(function (x) { return ayEt(x.ay); }), cubuk: g.map(function (x) { return x.uretim_kwh; }), cizgi: g.map(function (x) { return x.beklenen_kwh; }),
+        kombi({ ad: t('Aylık üretim ve beklenti', 'Monthly production and expectation'), mwh: true, eksenFn: function (v) { return G.say(v / 1000, 0); }, etiketler: g.map(function (x) { return ayEt(x.ay); }), cubuk: g.map(function (x) { return x.uretim_kwh; }), cizgi: g.map(function (x) { return x.beklenen_kwh; }),
           cizgi2: gyVar ? gy : null, kismi: g.map(function (x) { return x.kismi_ay === true; }),
           ipucu: [{ ad: t('Gerçekleşen', 'Actual'), d: g.map(function (x) { return x.uretim_kwh; }) }, { ad: t('Beklenen', 'Expected'), d: g.map(function (x) { return x.beklenen_kwh; }) }].concat(gyVar ? [{ ad: t('Geçen yıl', 'Last year'), d: gy }] : []) })]);
+    }
+     
+    function araziAlt(sl) {
+      var AY_TAM_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+        AY_TAM_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var d = sl.filter(function (s) { return s.donem; })[0];
+      if (!d) return 'GES-1 · GES-2 · GES-3';
+      var ix = parseInt(String(d.donem).slice(5, 7), 10) - 1; if (!(ix >= 0 && ix < 12)) return 'GES-1 · GES-2 · GES-3';
+      return (en() ? AY_TAM_EN : AY_TAM_TR)[ix] + ' · ' + t('dolu günler', 'filled days') + (sl.some(function (s) { return s.kismi === true; }) ? ' (' + t('kısmi', 'partial') + ')' : '');
     }
      
     function gunSon(gn) { var g = dizi(gn && gn.gunler).filter(function (x) { return x && x.tarih && ok(x.uretim_kwh); }); return g.length ? g[g.length - 1] : null; }
@@ -230,7 +239,7 @@
           satir(t('Anlık güç', 'Power now'), ok(an.guc_kw) ? sayi(an.guc_kw, 0) + ' kW' : '—', !ok(an.guc_kw)),
           satir(t('Bugün üretilen', 'Produced today'), ok(an.bugun_kwh) ? sayi(an.bugun_kwh, 0) + ' kWh' : '—', !ok(an.bugun_kwh)), veriSaatiNot(an)]) })));
       } else kok2.appendChild(bagla(t('Şu an', 'Right now'), 'anlik'));
-      kok2.appendChild(blok(G.kart({ baslik: t('Son 12 ay', 'Last 12 months'), alt: t('kWh · çubuk gerçekleşen, çizgi beklenen', 'kWh · bars actual, line expected'), govde: aylikGrafik(aylik.slice(-12), v.gecen_yil) })));
+      kok2.appendChild(blok(G.kart({ baslik: t('Son 12 ay', 'Last 12 months'), alt: t('MWh · çubuk gerçekleşen, çizgi beklenen', 'MWh · bars actual, line expected'), govde: aylikGrafik(aylik.slice(-12), v.gecen_yil) })));
       return kok2;
     }
 
@@ -239,7 +248,7 @@
       var v = yuk.operasyon;
       if (!v) return bagla(t('Aylık üretim', 'Monthly production'), 'operasyon');
       var kok2 = h('div'), a = dizi(v.aylik), gecen = (yuk.ozet || {}).gecen_yil;
-      kok2.appendChild(blok(G.kart({ baslik: t('Aylık üretim', 'Monthly production'), alt: t('kWh · çubuk gerçekleşen, çizgi beklenen', 'kWh · bars actual, line expected'), govde: aylikGrafik(a, gecen),
+      kok2.appendChild(blok(G.kart({ baslik: t('Aylık üretim', 'Monthly production'), alt: t('MWh · çubuk gerçekleşen, çizgi beklenen', 'MWh · bars actual, line expected'), govde: aylikGrafik(a, gecen),
         tablo: { kolonlar: [t('Ay', 'Month'), t('Gerçekleşen (kWh)', 'Actual (kWh)'), t('Beklenen (kWh)', 'Expected (kWh)')], satirlar: a.map(function (x) { return [ayEt(x.ay), sayi(x.uretim_kwh), sayi(x.beklenen_kwh)]; }) } })));
       var verim = a.map(function (x) { return { e: ayEt(x.ay), d: x.ozgul_verim_kwh_kwp, ipucu: [ayEt(x.ay) + ': ' + (ok(x.ozgul_verim_kwh_kwp) ? sayi(x.ozgul_verim_kwh_kwp, 1) + ' kWh/kWp' : '—'), ''] }; });
       kok2.appendChild(blok(G.kart({ baslik: t('Özgül verim', 'Specific yield'), alt: 'kWh/kWp', govde: verim.some(function (x) { return ok(x.d); })
@@ -250,10 +259,9 @@
         sutun(t('Özgül verim (kWh/kWp)', 'Specific yield (kWh/kWp)'), 'ozgul_verim_kwh_kwp', function (r) { return sayi(r.ozgul_verim_kwh_kwp, 1); }),
         sutun(t('Kapasite faktörü (%)', 'Capacity factor (%)'), 'kapasite_faktoru_yuzde', function (r) { return sayi(r.kapasite_faktoru_yuzde, 1); })], satirlar: a }) })));
       var sl = dizi(v.santraller).filter(function (s) { return ok(s.uretim_kwh); }), mx = Math.max.apply(null, sl.map(function (s) { return s.uretim_kwh; }).concat([1]));
-      kok2.appendChild(sl.length ? blok(G.kart({ baslik: t('Araziler', 'Sites'), alt: 'GES-1 · GES-2 · GES-3', govde: h('div', null, sl.map(function (s) {
-        return h('div', { sinif: 'ges-cubuk-satir' }, [h('span', { metin: s.ad }), h('div', { sinif: 'ges-iz' }, [h('div', { style: 'width:' + Math.max(2, s.uretim_kwh / mx * 100).toFixed(1) + '%' })]), h('strong', { metin: sayi(s.uretim_kwh) + ' kWh' })]);
+      kok2.appendChild(sl.length ? blok(G.kart({ baslik: t('Araziler', 'Sites'), alt: araziAlt(sl), govde: h('div', null, sl.map(function (s) {
+        return h('div', { sinif: 'ges-cubuk-satir' }, [h('span', { metin: s.ad }), h('div', { sinif: 'ges-iz' }, [h('div', { style: 'width:' + Math.max(2, s.uretim_kwh / mx * 100).toFixed(1) + '%' })]), h('strong', { metin: sayi(s.uretim_kwh) + ' kWh' + (ok(s.dolu_gun) ? ' · ' + s.dolu_gun + t(' gün', ' d') : '') })]);
       })) })) : bagla(t('Araziler', 'Sites'), 'operasyon'));
-      var gn = yuk.gunluk;
       var gn = yuk.gunluk;
       if (!gn) { kok2.appendChild(bagla(t('Son 30 gün', 'Last 30 days'), 'gunluk')); return kok2; }
       var egri = gn.egri && dizi(gn.egri.noktalar).length ? egriGrafik(gn.egri.noktalar) : null;

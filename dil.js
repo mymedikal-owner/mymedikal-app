@@ -1096,6 +1096,12 @@
   };
   Object.keys(TAM_GES).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_GES[k]; });
    
+  var TAM_GES2 = {
+    'Özet': 'Summary', 'Üretim': 'Production', 'Kayıplar': 'Losses', 'Arıza ve Duruş': 'Faults and downtime', 'Kazanç ve Fatura': 'Gain and invoice',
+    'Veri bağlantısı kuruluyor': 'Data connection is being set up', 'doğrulanıyor': 'being verified', 'bağlanıyor': 'connecting'
+  };
+  Object.keys(TAM_GES2).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_GES2[k]; });
+   
   var TAM_2711 = {
     'Önce en az bir fotoğraf ya da dosya ekleyin.': 'First add at least one photo or file.',
     'İrsaliye numarasını yazın.': 'Enter the delivery note number.',

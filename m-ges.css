@@ -12,7 +12,7 @@
 .ges-kombi .ges-cubuk.kismi { fill: var(--sk3); }
 .ges-kombi .ges-beklenen { fill: none; stroke: var(--s2); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .ges-kombi .ges-tahmin { fill: none; stroke: var(--tahmin); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.ges-kombi .ges-pvgis { fill: none; stroke: var(--tahmin); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.ges-kombi .ges-gecen { fill: none; stroke: var(--tahmin); stroke-width: 1.4; stroke-dasharray: 5 4; }
 .ges-kombi .ges-bant { fill: var(--tahmin-zemin); stroke: var(--tahmin); stroke-width: 1; stroke-opacity: .5; }
 .ges-kombi .ges-nokta { fill: var(--s2); stroke: var(--yuzey); stroke-width: 2; }
 .ges-ilerleme { height: 10px; border-radius: var(--r-t); background: var(--yuzey3); overflow: hidden; margin: var(--b2) 0; }
@@ -25,6 +25,22 @@
 .ges-satir > strong { text-align: right; font-variant-numeric: tabular-nums; }
 .ges-satir > strong.yok { color: var(--soluk); font-weight: 500; }
 .ges-not { color: var(--soluk); font-size: var(--t-s); margin: var(--b2) 0 0; }
+.ges-bagla { color: var(--soluk); font-size: var(--t-m); margin: 0; }
+.ges-serit { display: flex; align-items: center; gap: var(--b3); padding: var(--b3) var(--b4); border-radius: var(--r-m); background: var(--yuzey2, var(--yuzey3)); border-left: 6px solid var(--soluk2); margin-bottom: var(--b3); font-size: var(--t-l); line-height: 1.3; overflow-wrap: anywhere; }
+.ges-serit > i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--soluk2); }
+.ges-serit.d-iyi { border-left-color: var(--iyi); } .ges-serit.d-iyi > i { background: var(--iyi); }
+.ges-serit.d-uyari { border-left-color: var(--uyari); } .ges-serit.d-uyari > i { background: var(--uyari); }
+.ges-serit.d-kritik { border-left-color: var(--kritik); } .ges-serit.d-kritik > i { background: var(--kritik); }
+.ges-cubuk-satir, .ges-sel { display: grid; grid-template-columns: minmax(64px, 28%) minmax(0, 1fr) auto; align-items: center; gap: var(--b3); padding: var(--b2) 0; font-size: var(--t-m); }
+.ges-cubuk-satir > span, .ges-sel-ad { color: var(--yazi2); min-width: 0; overflow-wrap: anywhere; }
+.ges-cubuk-satir > strong, .ges-sel > strong { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--t-s); }
+.ges-sel > strong.yok { color: var(--soluk); font-weight: 500; }
+.ges-iz { height: 14px; border-radius: var(--r-t); background: var(--yuzey3); overflow: hidden; min-width: 0; }
+.ges-iz > div { height: 100%; border-radius: var(--r-t); background: var(--s1); }
+.ges-iz > div.beklenen { background: var(--s2); }
+.ges-iz > div.kayip { background: var(--kritik); }
+.ges-iz > div.gercek { background: var(--iyi); }
+.ges-iz > div.yok { background: none; }
 @media (max-width: 599px) {
   #icerik[data-modul="ges"] .kpi-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--b2); }
   #icerik[data-modul="ges"] .kpi-izgara .kpi-ikon { display: none; }
@@ -33,4 +49,7 @@
   #icerik[data-modul="ges"] .kpi-izgara .kpi-sayi { font-size: 26px; }
   #icerik[data-modul="ges"] .sekme-sira { gap: 4px; }
   .ges-satir { font-size: var(--t-s); }
+  .ges-serit { font-size: var(--t-m); padding: var(--b3); }
+  .ges-cubuk-satir, .ges-sel { grid-template-columns: minmax(0, 1fr) auto; font-size: var(--t-s); }
+  .ges-cubuk-satir > .ges-iz, .ges-sel > .ges-iz { grid-column: 1 / -1; order: 3; }
 }

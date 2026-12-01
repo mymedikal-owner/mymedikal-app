@@ -78,6 +78,8 @@
       if (i % adim === 0 || i === n - 1) k.appendChild(svg('text', { x: X(i), y: H - 7, 'text-anchor': 'middle', class: 'g-yazi' }, e));
       var hit = svg('rect', { x: sol + gen * i, y: ust, width: gen, height: yy + alt, fill: 'transparent', class: 'g-hit', tabindex: '0' });
       var satirlar = [e];
+      if (o.ipucuEk && o.ipucuEk[i]) satirlar.push(o.ipucuEk[i]);
+      if (o.isaret && o.isaret[i]) k.appendChild(svg('text', { x: X(i), y: ok(o.cubuk && o.cubuk[i]) ? Y(o.cubuk[i]) - 4 : ust + yy - 4, 'text-anchor': 'middle', class: 'g-yazi' }, 'ⓘ'));
       (o.ipucu || []).forEach(function (ip) { var v = ip.d[i]; if (ok(v)) satirlar.push(ip.ad + ': ' + sayi(v) + ' kWh'); });
       hit.appendChild(svg('title', null, satirlar.join(' · ')));
       k.appendChild(hit);
@@ -115,8 +117,8 @@
     function blok(n) { return h('div', { sinif: 'ges-blok' }, [n]); }
     function bosKart(baslik, metin) { return blok(G.bos({ baslik: baslik, metin: metin })); }
      
-    function bagla(baslik) {
-      if (yuk && yuk.__hata) return bosKart(t('Görünüm şu an açılamadı', 'This view could not be opened right now'), t('Lütfen sayfayı yenileyin', 'Please refresh the page'));
+    function bagla(baslik, ad) {   
+      if (yuk && ad && yuk.__hatalar && yuk.__hatalar[ad]) return bosKart(t('Görünüm şu an açılamadı', 'This view could not be opened right now'), t('Lütfen sayfayı yenileyin', 'Please refresh the page'));
       return blok(G.kart({ baslik: baslik, govde: h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') }) }));
     }
     function durumSinif(oran) { return oran == null ? 'yok' : (oran >= 95 ? 'iyi' : (oran >= 85 ? 'uyari' : 'kritik')); }
@@ -139,6 +141,42 @@
           ipucu: [{ ad: t('Gerçekleşen', 'Actual'), d: g.map(function (x) { return x.uretim_kwh; }) }, { ad: t('Beklenen', 'Expected'), d: g.map(function (x) { return x.beklenen_kwh; }) }].concat(gyVar ? [{ ad: t('Geçen yıl', 'Last year'), d: gy }] : []) })]);
     }
      
+    function gunSon(gn) { var g = dizi(gn && gn.gunler).filter(function (x) { return x && x.tarih && ok(x.uretim_kwh); }); return g.length ? g[g.length - 1] : null; }
+    function gunlukGrafik(gn) {
+      var kayit = {}, son = gunSon(gn);
+      dizi(gn.gunler).forEach(function (x) { if (x && x.tarih) kayit[String(x.tarih).slice(0, 10)] = x; });
+      if (!son) return h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') });
+      var b = new Date(String(son.tarih).slice(0, 10) + 'T12:00:00Z'), gun = [], i, d, k;
+      for (i = 29; i >= 0; i--) {
+        d = new Date(b.getTime() - i * 864e5); k = d.toISOString().slice(0, 10);
+        gun.push({ tarih: k, x: kayit[k] || null });
+      }
+      var kayitli = gun.some(function (g) { return g.x && ok(g.x.uretim_kwh); }), eksikVar = gun.some(function (g) { return g.x && g.x.eksik === true; });
+      var ad = t('Günlük üretim', 'Daily production');
+      return h('div', null, [
+        lejant([[t('Gerçekleşen', 'Actual'), ''], [t('Beklenen', 'Expected'), 'cizgi']].concat(eksikVar ? [['ⓘ ' + t('eksik veri', 'incomplete data'), 'bant']] : [])),
+        kayitli ? kombi({ ad: ad, eksenFn: G.kisa,
+          etiketler: gun.map(function (g) { return g.tarih.slice(8, 10) + '.' + g.tarih.slice(5, 7); }),
+          cubuk: gun.map(function (g) { return g.x && ok(g.x.uretim_kwh) ? g.x.uretim_kwh : null; }),
+          cizgi: gun.map(function (g) { return g.x && ok(g.x.beklenen_kwh) ? g.x.beklenen_kwh : null; }),
+          kismi: gun.map(function (g) { return !!(g.x && g.x.eksik === true); }),
+          isaret: gun.map(function (g) { return !!(g.x && g.x.eksik === true); }),
+          ipucuEk: gun.map(function (g) { return g.x && g.x.eksik === true ? t('eksik veri', 'incomplete data') : null; }),
+          ipucu: [{ ad: t('Gerçekleşen', 'Actual'), d: gun.map(function (g) { return g.x ? g.x.uretim_kwh : null; }) }, { ad: t('Beklenen', 'Expected'), d: gun.map(function (g) { return g.x ? g.x.beklenen_kwh : null; }) }] })
+          : h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') })]);
+    }
+     
+    function dunSatir(gn) {
+      var son = gunSon(gn); if (!son) return null;
+      var dn = new Date(Date.now() - 864e5), dunStr = dn.getFullYear() + '-' + ('0' + (dn.getMonth() + 1)).slice(-2) + '-' + ('0' + dn.getDate()).slice(-2);
+      var etiket = String(son.tarih).slice(0, 10) === dunStr ? t('Dün', 'Yesterday') : t('Son kayıtlı gün', 'Latest recorded day') + ' ' + tarihEt(son.tarih);
+      var oran = ok(son.beklenen_kwh) && son.beklenen_kwh ? son.uretim_kwh / son.beklenen_kwh * 100 : null;
+      var deger = sayi(son.uretim_kwh, 0) + ' kWh' + (ok(oran) ? ' (' + t('beklenenin %' + sayi(oran, 0), 'of expected ' + sayi(oran, 0) + '%') + ')' : '');
+      var s = satir(etiket, deger, false);
+      if (son.eksik === true) s.lastChild.appendChild(h('span', { sinif: 'ges-not', metin: ' ⓘ ' + t('eksik veri', 'incomplete data') }));
+      return blok(s);
+    }
+     
     function kalanLimit() {
       var a = (yuk.ozet || {}).limit || null, b = (yuk.fatura || {}).limit || null, v = [];
       [a, b].forEach(function (l) { if (l) v.push(l); });
@@ -151,7 +189,7 @@
      
     function ozet() {
       var v = yuk.ozet;
-      if (!v) return bosKart(t('Görünüm şu an açılamadı', 'This view could not be opened right now'), t('Lütfen sayfayı yenileyin', 'Please refresh the page'));
+      if (!v) return bagla(t('Özet', 'Summary'), 'ozet');   
       var kok2 = h('div'), aylik = dizi(v.aylik), oran = v.gerceklesen_beklenen_yuzde, ar = yuk.ariza;
       if (v.ornek === true) kok2.appendChild(h('p', { sinif: 'ges-not', metin: 'ÖRNEK VERİ' }));
       var durum = { yesil: 'iyi', sari: 'uyari', kirmizi: 'kritik' }[v.durum] || durumSinif(oran);
@@ -175,12 +213,15 @@
         { baslik: t('Bu ay kazanç', 'Gain this month'), deger: ok(tl) ? sayi(tl, 0) : '—', birim: ok(tl) ? 'TL' : '', ikon: 'para', alt: ok(tl) ? null : t('bağlanıyor', 'connecting') },
         { baslik: t('Kullanılabilirlik', 'Availability'), deger: ok(kul) ? sayi(kul, 1) : '—', birim: ok(kul) ? '%' : '', ikon: 'tik', durum: ok(kul) ? durumSinif(kul) : null, alt: ok(kul) ? null : t('bağlanıyor', 'connecting') }
       ], { en: 4 }));
+      var dun = dunSatir(yuk.gunluk);
+      if (dun) kok2.appendChild(dun);
+      else kok2.appendChild(bagla(t('Dün', 'Yesterday'), 'gunluk'));
       var an = yuk.anlik;
       if (an && (ok(an.guc_kw) || ok(an.bugun_kwh))) {
         kok2.appendChild(blok(G.kart({ baslik: t('Şu an', 'Right now'), govde: h('div', null, [
           satir(t('Anlık güç', 'Power now'), ok(an.guc_kw) ? sayi(an.guc_kw, 0) + ' kW' : '—', !ok(an.guc_kw)),
           satir(t('Bugün üretilen', 'Produced today'), ok(an.bugun_kwh) ? sayi(an.bugun_kwh, 0) + ' kWh' : '—', !ok(an.bugun_kwh)), veriSaatiNot(an)]) })));
-      } else kok2.appendChild(bagla(t('Şu an', 'Right now')));
+      } else kok2.appendChild(bagla(t('Şu an', 'Right now'), 'anlik'));
       kok2.appendChild(blok(G.kart({ baslik: t('Son 12 ay', 'Last 12 months'), alt: t('kWh · çubuk gerçekleşen, çizgi beklenen', 'kWh · bars actual, line expected'), govde: aylikGrafik(aylik.slice(-12), v.gecen_yil) })));
       return kok2;
     }
@@ -188,7 +229,7 @@
      
     function uretim() {
       var v = yuk.operasyon;
-      if (!v) return bagla(t('Aylık üretim', 'Monthly production'));
+      if (!v) return bagla(t('Aylık üretim', 'Monthly production'), 'operasyon');
       var kok2 = h('div'), a = dizi(v.aylik), gecen = (yuk.ozet || {}).gecen_yil;
       kok2.appendChild(blok(G.kart({ baslik: t('Aylık üretim', 'Monthly production'), alt: t('kWh · çubuk gerçekleşen, çizgi beklenen', 'kWh · bars actual, line expected'), govde: aylikGrafik(a, gecen),
         tablo: { kolonlar: [t('Ay', 'Month'), t('Gerçekleşen (kWh)', 'Actual (kWh)'), t('Beklenen (kWh)', 'Expected (kWh)')], satirlar: a.map(function (x) { return [ayEt(x.ay), sayi(x.uretim_kwh), sayi(x.beklenen_kwh)]; }) } })));
@@ -203,24 +244,20 @@
       var sl = dizi(v.santraller).filter(function (s) { return ok(s.uretim_kwh); }), mx = Math.max.apply(null, sl.map(function (s) { return s.uretim_kwh; }).concat([1]));
       kok2.appendChild(sl.length ? blok(G.kart({ baslik: t('Araziler', 'Sites'), alt: 'GES-1 · GES-2 · GES-3', govde: h('div', null, sl.map(function (s) {
         return h('div', { sinif: 'ges-cubuk-satir' }, [h('span', { metin: s.ad }), h('div', { sinif: 'ges-iz' }, [h('div', { style: 'width:' + Math.max(2, s.uretim_kwh / mx * 100).toFixed(1) + '%' })]), h('strong', { metin: sayi(s.uretim_kwh) + ' kWh' })]);
-      })) })) : bagla(t('Araziler', 'Sites')));
+      })) })) : bagla(t('Araziler', 'Sites'), 'operasyon'));
       var gn = yuk.gunluk;
-      if (!gn) { kok2.appendChild(bagla(t('Günlük üretim', 'Daily production'))); return kok2; }
-      var gun = dizi(gn.gunler).slice(-30), egri = gn.egri && dizi(gn.egri.noktalar).length ? egriGrafik(gn.egri.noktalar) : null;
-      kok2.appendChild(blok(G.kart({ baslik: t('Son günler', 'Recent days'), alt: 'kWh', govde: gun.length
-        ? h('div', null, [lejant([[t('Gerçekleşen', 'Actual'), ''], [t('Beklenen', 'Expected'), 'cizgi']]),
-          kombi({ ad: t('Günlük üretim', 'Daily production'), eksenFn: G.kisa, etiketler: gun.map(function (x) { return String(x.tarih || '').slice(8, 10) + '.' + String(x.tarih || '').slice(5, 7); }),
-            cubuk: gun.map(function (x) { return x.uretim_kwh; }), cizgi: gun.map(function (x) { return x.beklenen_kwh; }),
-            ipucu: [{ ad: t('Gerçekleşen', 'Actual'), d: gun.map(function (x) { return x.uretim_kwh; }) }, { ad: t('Beklenen', 'Expected'), d: gun.map(function (x) { return x.beklenen_kwh; }) }] })])
-        : h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') }) })));
-      kok2.appendChild(egri ? blok(G.kart({ baslik: t('Gün eğrisi', 'Day curve'), alt: 'kW · ' + tarihEt(gn.egri.tarih), govde: egri })) : bagla(t('Gün eğrisi', 'Day curve')));
+      var gn = yuk.gunluk;
+      if (!gn) { kok2.appendChild(bagla(t('Son 30 gün', 'Last 30 days'), 'gunluk')); return kok2; }
+      var egri = gn.egri && dizi(gn.egri.noktalar).length ? egriGrafik(gn.egri.noktalar) : null;
+      kok2.appendChild(blok(G.kart({ baslik: t('Son 30 gün', 'Last 30 days'), alt: 'kWh', govde: gunlukGrafik(gn) })));
+      if (egri) kok2.appendChild(blok(G.kart({ baslik: t('Gün eğrisi', 'Day curve'), alt: 'kW · ' + tarihEt(gn.egri.tarih), govde: egri })));
       return kok2;
     }
 
      
     function kayiplar() {
       var v = yuk.kayip;
-      if (!v || !ok(v.beklenen_kwh) || !v.beklenen_kwh) return bagla(t('Beklenenden gerçeğe', 'Expected to actual'));
+      if (!v || !ok(v.beklenen_kwh) || !v.beklenen_kwh) return bagla(t('Beklenenden gerçeğe', 'Expected to actual'), 'kayip');
       var kok2 = h('div'), bk = v.beklenen_kwh, cum = bk, satirlar = [];
       function cubukSatir(ad, sol, gen, deger, sinif) {
         return h('div', { sinif: 'ges-sel' }, [h('span', { sinif: 'ges-sel-ad', metin: ad }), h('div', { sinif: 'ges-iz' }, [h('div', { sinif: sinif || '', style: 'margin-left:' + Math.max(0, sol * 100).toFixed(2) + '%;width:' + Math.max(0.8, gen * 100).toFixed(2) + '%' })]), h('strong', { sinif: sinif === 'yok' ? 'yok' : '', metin: deger })]);
@@ -242,7 +279,7 @@
      
     function ariza() {
       var v = yuk.ariza;
-      if (!v) return h('div', null, [bagla(t('Açık arızalar', 'Open faults')), bagla(t('Aylık kullanılabilirlik', 'Monthly availability')), bagla(t('Eviriciler', 'Inverters'))]);
+      if (!v) return h('div', null, [bagla(t('Açık arızalar', 'Open faults'), 'ariza'), bagla(t('Aylık kullanılabilirlik', 'Monthly availability'), 'ariza'), bagla(t('Eviriciler', 'Inverters'))]);
       var kok2 = h('div'), acik = dizi(v.acik).filter(function (x) { return x && !x.bitis; }), tum = dizi(v.acik);
       var son30 = tum.filter(function (x) { var b = Date.parse(x.baslangic); return !isNaN(b) && Date.now() - b <= 30 * 864e5; });
       var kayip30 = son30.reduce(function (s, x) { return s + (ok(x.kayip_kwh) ? x.kayip_kwh : 0); }, 0);
@@ -266,7 +303,7 @@
      
     function kazanc() {
       var f = yuk.fatura, o = yuk.ozet || {}, fz = yuk.fizibilite || {};
-      if (!f) return bagla(t('Kazanç ve fatura', 'Gain and bill'));
+      if (!f) return bagla(t('Kazanç ve fatura', 'Earnings and invoice'), 'fatura');
       var kok2 = h('div'), a = dizi(f.aylar), net = ok(f.gerceklesen_net_fayda_tl) ? f.gerceklesen_net_fayda_tl : o.gerceklesen_net_fayda_tl;
       var tl = ok(o.bu_ay_tasarruf_tl) ? o.bu_ay_tasarruf_tl : (function () { var s = sonDolu(a, 'tasarruf_tl'); return s ? s.tasarruf_tl : null; })();
       var lim = kalanLimit();
@@ -317,16 +354,16 @@
       if (!yuk) { govde.appendChild(G.iskelet('kart', 4)); return; }
       var o = yuk.ozet, saat = o && o.veri_saati, dk = saat ? MM.yasDk(saat) : null;
       if (saat) ust.appendChild(G.tazelik(saat, dk == null || dk > ESKI_DK ? 'eski' : 'taze'));
-      var sek = [['ozet', t('Özet', 'Summary')], ['uretim', t('Üretim', 'Production')], ['kayip', t('Kayıplar', 'Losses')], ['ariza', t('Arıza ve Duruş', 'Faults and downtime')], ['kazanc', t('Kazanç ve Fatura', 'Gain and invoice')]];
+      var sek = [['ozet', t('Özet', 'Summary')], ['uretim', t('Üretim', 'Production')], ['kayip', t('Kayıplar', 'Losses')], ['ariza', t('Arıza ve Duruş', 'Faults and downtime')], ['kazanc', t('Kazanç ve Fatura', 'Earnings and invoice')]];
       ust.appendChild(G.segment(sek, sekme, function (id) { sekme = id; ciz(); }, { ad: 'GES görünümleri' }));
       var f = { ozet: ozet, uretim: uretim, kayip: kayiplar, ariza: ariza, kazanc: kazanc }[sekme];
       try { govde.appendChild(f()); } catch (e) { govde.appendChild(bosKart(t('Görünüm şu an açılamadı', 'This view could not be opened right now'), t('Lütfen sayfayı yenileyin', 'Please refresh the page'))); }
     }
     function yenile() {
       hata = null; yuk = null; ciz();
-      var sonuc = {}, ilkHata = null;
+      var sonuc = { __hatalar: {} }, ilkHata = null;
       Promise.all(DOSYALAR.map(function (d) {
-        return window.MMVeri.oku('ges', d).then(function (r) { sonuc[d] = r.veri; }, function (e) { sonuc[d] = null; if (!(e && e.kod === 'bulunamadi')) { if (d === 'ozet') ilkHata = e; else sonuc.__hata = true; } });
+        return window.MMVeri.oku('ges', d).then(function (r) { sonuc[d] = r.veri; }, function (e) { sonuc[d] = null; if (!(e && e.kod === 'bulunamadi')) { sonuc.__hatalar[d] = e || true; if (d === 'ozet') ilkHata = e; } });
       })).then(function () { if (sonuc.ozet == null && ilkHata) { hata = ilkHata; yuk = null; } else { yuk = sonuc; hata = null; } })
         .catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); });
     }

@@ -129,6 +129,12 @@
     function veriSaatiNot(v) {
       return v && v.veri_saati ? h('p', { sinif: 'ges-not', metin: t('Veri saati', 'Data time') + ' ' + tarihEt(v.veri_saati) }) : null;
     }
+     
+    function anlikEskiIsaret(v) {
+      var dk = v && v.veri_saati ? MM.yasDk(v.veri_saati) : null;
+      if (dk != null && dk <= 60) return null;
+      return h('p', { sinif: 'ges-eski', role: 'status', metin: '⚠ ' + t('Güncel değil', 'Not current') + (dk != null ? ' · ' + t('veri ', 'data is ') + (dk >= 120 ? Math.round(dk / 60) + t(' sa önce', ' h old') : Math.round(dk) + t(' dk önce', ' min old')) : ' · ' + t('veri saati yok', 'no data time')) });
+    }
     function aylikGrafik(a, gecen) {
       var g = a.filter(function (x) { return ok(x.uretim_kwh) || ok(x.beklenen_kwh); });
       if (!g.length) return h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') });
@@ -144,13 +150,22 @@
           ipucu: [{ ad: t('Gerçekleşen', 'Actual'), d: g.map(function (x) { return x.uretim_kwh; }) }, { ad: t('Beklenen', 'Expected'), d: g.map(function (x) { return x.beklenen_kwh; }) }].concat(gyVar ? [{ ad: t('Geçen yıl', 'Last year'), d: gy }] : []) })]);
     }
      
-    function araziAlt(sl) {
+    function araziAyAd(s) {   
       var AY_TAM_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
         AY_TAM_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      var d = sl.filter(function (s) { return s.donem; })[0];
-      if (!d) return 'GES-1 · GES-2 · GES-3';
-      var ix = parseInt(String(d.donem).slice(5, 7), 10) - 1; if (!(ix >= 0 && ix < 12)) return 'GES-1 · GES-2 · GES-3';
-      return (en() ? AY_TAM_EN : AY_TAM_TR)[ix] + ' · ' + t('dolu günler', 'filled days') + (sl.some(function (s) { return s.kismi === true; }) ? ' (' + t('kısmi', 'partial') + ')' : '');
+      var ix = s && s.donem ? parseInt(String(s.donem).slice(5, 7), 10) - 1 : -1;
+      return ix >= 0 && ix < 12 ? (en() ? AY_TAM_EN : AY_TAM_TR)[ix] : null;
+    }
+    function araziAylarFarkli(sl) {
+      var ay = sl.map(araziAyAd).filter(function (a) { return a; });
+      return ay.some(function (a) { return a !== ay[0]; });
+    }
+    function araziAlt(sl) {
+      var d = sl.map(araziAyAd).filter(function (a) { return a; });
+      var kismi = sl.some(function (s) { return s.kismi === true; }) ? ' (' + t('kısmi', 'partial') + ')' : '';
+      if (!d.length) return 'GES-1 · GES-2 · GES-3';
+      var ay = araziAylarFarkli(sl) ? t('aylar farklı', 'months differ') : d[0];
+      return ay + ' · ' + t('dolu günler', 'filled days') + kismi + ' · ' + t('gün başı ortalama kWh', 'average kWh per day');
     }
      
     function gunSon(gn) { var g = dizi(gn && gn.gunler).filter(function (x) { return x && x.tarih && ok(x.uretim_kwh); }); return g.length ? g[g.length - 1] : null; }
@@ -237,7 +252,7 @@
       if (an && (ok(an.guc_kw) || ok(an.bugun_kwh))) {
         kok2.appendChild(blok(G.kart({ baslik: t('Şu an', 'Right now'), govde: h('div', null, [
           satir(t('Anlık güç', 'Power now'), ok(an.guc_kw) ? sayi(an.guc_kw, 0) + ' kW' : '—', !ok(an.guc_kw)),
-          satir(t('Bugün üretilen', 'Produced today'), ok(an.bugun_kwh) ? sayi(an.bugun_kwh, 0) + ' kWh' : '—', !ok(an.bugun_kwh)), veriSaatiNot(an)]) })));
+          satir(t('Bugün üretilen', 'Produced today'), ok(an.bugun_kwh) ? sayi(an.bugun_kwh, 0) + ' kWh' : '—', !ok(an.bugun_kwh)), veriSaatiNot(an), anlikEskiIsaret(an)]) })));
       } else kok2.appendChild(bagla(t('Şu an', 'Right now'), 'anlik'));
       kok2.appendChild(blok(G.kart({ baslik: t('Son 12 ay', 'Last 12 months'), alt: t('MWh · çubuk gerçekleşen, çizgi beklenen', 'MWh · bars actual, line expected'), govde: aylikGrafik(aylik.slice(-12), v.gecen_yil) })));
       return kok2;
@@ -258,9 +273,14 @@
         sutun(t('Gerçekleşen / beklenen (%)', 'Actual / expected (%)'), 'gerceklesen_beklenen_yuzde', function (r) { return sayi(r.gerceklesen_beklenen_yuzde, 1); }),
         sutun(t('Özgül verim (kWh/kWp)', 'Specific yield (kWh/kWp)'), 'ozgul_verim_kwh_kwp', function (r) { return sayi(r.ozgul_verim_kwh_kwp, 1); }),
         sutun(t('Kapasite faktörü (%)', 'Capacity factor (%)'), 'kapasite_faktoru_yuzde', function (r) { return sayi(r.kapasite_faktoru_yuzde, 1); })], satirlar: a }) })));
-      var sl = dizi(v.santraller).filter(function (s) { return ok(s.uretim_kwh); }), mx = Math.max.apply(null, sl.map(function (s) { return s.uretim_kwh; }).concat([1]));
+      var sl = dizi(v.santraller).filter(function (s) { return ok(s.uretim_kwh); }),
+        gunBasi = function (s) { return ok(s.dolu_gun) && s.dolu_gun > 0 ? s.uretim_kwh / s.dolu_gun : null; },   
+        mx = Math.max.apply(null, sl.map(gunBasi).filter(ok).concat([1])), aylarFarkli = araziAylarFarkli(sl);
       kok2.appendChild(sl.length ? blok(G.kart({ baslik: t('Araziler', 'Sites'), alt: araziAlt(sl), govde: h('div', null, sl.map(function (s) {
-        return h('div', { sinif: 'ges-cubuk-satir' }, [h('span', { metin: s.ad }), h('div', { sinif: 'ges-iz' }, [h('div', { style: 'width:' + Math.max(2, s.uretim_kwh / mx * 100).toFixed(1) + '%' })]), h('strong', { metin: sayi(s.uretim_kwh) + ' kWh' + (ok(s.dolu_gun) ? ' · ' + s.dolu_gun + t(' gün', ' d') : '') })]);
+        var gb = gunBasi(s), ay = aylarFarkli ? araziAyAd(s) : null;
+        return h('div', { sinif: 'ges-cubuk-satir', title: t('Dönem toplamı ', 'Period total ') + sayi(s.uretim_kwh) + ' kWh' }, [h('span', { metin: s.ad + (ay ? ' · ' + ay : '') }),
+          h('div', { sinif: 'ges-iz' }, [h('div', { style: 'width:' + (gb == null ? 0 : Math.max(2, gb / mx * 100)).toFixed(1) + '%' })]),
+          h('strong', { metin: (gb == null ? '—' : sayi(gb, 0)) + ' kWh' + t('/gün', '/day') + (ok(s.dolu_gun) ? ' · ' + s.dolu_gun + t(' gün', ' d') : '') })]);
       })) })) : bagla(t('Araziler', 'Sites'), 'operasyon'));
       var gn = yuk.gunluk;
       if (!gn) { kok2.appendChild(bagla(t('Son 30 gün', 'Last 30 days'), 'gunluk')); return kok2; }

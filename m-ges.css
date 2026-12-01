@@ -25,6 +25,7 @@
 .ges-satir > strong { text-align: right; font-variant-numeric: tabular-nums; }
 .ges-satir > strong.yok { color: var(--soluk); font-weight: 500; }
 .ges-not { color: var(--soluk); font-size: var(--t-s); margin: var(--b2) 0 0; }
+.ges-eski { color: var(--sari-yazi); font-weight: 600; font-size: var(--t-m); margin: var(--b2) 0 0; padding: var(--b2) var(--b3); border-left: 4px solid var(--uyari); border-radius: var(--r-s); background: var(--sari-zemin); }
 .ges-bagla { color: var(--soluk); font-size: var(--t-m); margin: 0; }
 .ges-serit { display: flex; align-items: center; gap: var(--b3); padding: var(--b3) var(--b4); border-radius: var(--r-m); background: var(--yuzey2, var(--yuzey3)); border-left: 6px solid var(--soluk2); margin-bottom: var(--b3); font-size: var(--t-l); line-height: 1.3; overflow-wrap: anywhere; }
 .ges-serit > i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--soluk2); }

@@ -126,6 +126,8 @@
     }
     function durumSinif(oran) { return oran == null ? 'yok' : (oran >= 95 ? 'iyi' : (oran >= 85 ? 'uyari' : 'kritik')); }
     function sonDolu(a, alan) { for (var i = a.length - 1; i >= 0; i--) if (a[i] && ok(a[i][alan])) return a[i]; return null; }
+     
+    function kazancSon(a) { var s = sonDolu(dizi(a), 'gelir_tl'); return s ? { tl: s.gelir_tl, ay: ayEt(s.ay) } : null; }
     function veriSaatiNot(v) {
       return v && v.veri_saati ? h('p', { sinif: 'ges-not', metin: t('Veri saati', 'Data time') + ' ' + tarihEt(v.veri_saati) }) : null;
     }
@@ -235,14 +237,15 @@
       var son = sonDolu(aylik, 'uretim_kwh'), sonOran = son && ok(son.beklenen_kwh) && son.beklenen_kwh ? son.uretim_kwh / son.beklenen_kwh * 100 : null;
       var yilU = ok(v.yil_uretim_mwh) ? v.yil_uretim_mwh : v.uretim_mwh, yilB = ok(v.yil_beklenen_mwh) ? v.yil_beklenen_mwh : v.beklenen_mwh;
       var yilOran = ok(yilU) && ok(yilB) && yilB ? yilU / yilB * 100 : null;
-      var tl = ok(v.bu_ay_tasarruf_tl) ? v.bu_ay_tasarruf_tl : (function () { var f = sonDolu(dizi((yuk.fatura || {}).aylar), 'tasarruf_tl'); return f ? f.tasarruf_tl : null; })();
+      var ks = kazancSon((yuk.fatura || {}).aylar);
+      var tl = ks ? ks.tl : (ok(v.bu_ay_tasarruf_tl) ? v.bu_ay_tasarruf_tl : (function () { var f = sonDolu(dizi((yuk.fatura || {}).aylar), 'tasarruf_tl'); return f ? f.tasarruf_tl : null; })());
       var kul = ok(v.kullanilabilirlik_yuzde) ? v.kullanilabilirlik_yuzde : (ar && dizi(ar.aylik_kullanilabilirlik).length ? dizi(ar.aylik_kullanilabilirlik).slice(-1)[0].yuzde : null);
       kok2.appendChild(G.ozetSerit([
         { baslik: son ? t('Son ay üretimi', 'Last month production') : t('Ay üretimi', 'Month production'), deger: son ? sayi(son.uretim_kwh / 1000, 1) : '—', birim: son ? 'MWh' : '', ikon: 'cubuk', durum: son ? durumSinif(sonOran) : null,
           alt: son ? ayEt(son.ay) + (ok(sonOran) ? ' · ' + t('beklenenin %' + sayi(sonOran, 0), 'of expected ' + sayi(sonOran, 0) + '%') : '') : null },
         { baslik: t('Bu yılın üretimi', 'Production this year'), deger: sayi(yilU, 1), birim: ok(yilU) ? 'MWh' : '', ikon: 'saat', durum: ok(yilOran) ? durumSinif(yilOran) : null,
           alt: ok(yilOran) ? t('beklenenin %' + sayi(yilOran, 1), 'of expected ' + sayi(yilOran, 1) + '%') : null },
-        { baslik: t('Bu ay kazanç', 'Gain this month'), deger: ok(tl) ? sayi(tl, 0) : '—', birim: ok(tl) ? 'TL' : '', ikon: 'para', alt: ok(tl) ? null : t('bağlanıyor', 'connecting') },
+        { baslik: t('Son ay GES geliri', 'Latest month plant income'), deger: ok(tl) ? sayi(tl, 0) : '—', birim: ok(tl) ? 'TL' : '', ikon: 'para', alt: ok(tl) ? (ks ? ks.ay : null) : t('bağlanıyor', 'connecting') },
         { baslik: t('Kullanılabilirlik', 'Availability'), deger: ok(kul) ? sayi(kul, 1) : '—', birim: ok(kul) ? '%' : '', ikon: 'tik', durum: ok(kul) ? durumSinif(kul) : null, alt: ok(kul) ? null : t('bağlanıyor', 'connecting') }
       ], { en: 4 }));
       var dun = dunSatir(yuk.gunluk);
@@ -340,22 +343,31 @@
       var f = yuk.fatura, o = yuk.ozet || {}, fz = yuk.fizibilite || {};
       if (!f) return bagla(t('Kazanç ve fatura', 'Earnings and invoice'), 'fatura');
       var kok2 = h('div'), a = dizi(f.aylar), net = ok(f.gerceklesen_net_fayda_tl) ? f.gerceklesen_net_fayda_tl : o.gerceklesen_net_fayda_tl;
-      var tl = ok(o.bu_ay_tasarruf_tl) ? o.bu_ay_tasarruf_tl : (function () { var s = sonDolu(a, 'tasarruf_tl'); return s ? s.tasarruf_tl : null; })();
+      var ks = kazancSon(a);
+      var tl = ks ? ks.tl : (ok(o.bu_ay_tasarruf_tl) ? o.bu_ay_tasarruf_tl : (function () { var s = sonDolu(a, 'tasarruf_tl'); return s ? s.tasarruf_tl : null; })());
       var lim = kalanLimit();
+      var netAlt = kapsamEt(f.gerceklesen_net_fayda_kapsam);
       kok2.appendChild(G.ozetSerit([
-        { baslik: t('Bu ay kazanç', 'Gain this month'), deger: ok(tl) ? sayi(tl, 0) : '—', birim: ok(tl) ? 'TL' : '', ikon: 'para', alt: ok(tl) ? null : t('bağlanıyor', 'connecting') },
-        { baslik: t('Gerçekleşen net fayda', 'Realised net benefit'), deger: mn(net, 2), birim: ok(net) ? t('mn TL', 'm TRY') : '', ikon: 'tik', alt: kapsamEt(f.gerceklesen_net_fayda_kapsam) },
+        { baslik: t('Son ay GES geliri', 'Latest month plant income'), deger: ok(tl) ? sayi(tl, 0) : '—', birim: ok(tl) ? 'TL' : '', ikon: 'para', alt: ok(tl) ? (ks ? ks.ay : null) : t('bağlanıyor', 'connecting') },
+        { baslik: t('Gerçekleşen net fayda', 'Realised net benefit'), deger: mn(net, 2), birim: ok(net) ? t('mn TL', 'm TRY') : '', ikon: 'tik', alt: netAlt },
         { baslik: t('Kalan mahsup limiti', 'Remaining offset limit'), deger: lim.durum === 'tamam' ? sayi(lim.kalan, 0) : '—', birim: lim.durum === 'tamam' ? 'kWh' : '', ikon: 'belge', alt: lim.durum === 'tamam' ? null : t('doğrulanıyor', 'being verified') },
-        { baslik: t('Önlenen CO₂', 'CO₂ avoided'), deger: sayi(o.co2_ton, 0), birim: ok(o.co2_ton) ? 'ton' : '', ikon: 'harita' }
-      ], { en: 4 }));
+        { baslik: t('Önlenen CO₂', 'CO₂ avoided'), deger: sayi(o.co2_ton, 0), birim: ok(o.co2_ton) ? 'ton' : '', ikon: 'harita' },
+        { baslik: t('Toplam ciro', 'Total revenue'), deger: mn(f.uretim_degeri_toplam_tl, 2), birim: ok(f.uretim_degeri_toplam_tl) ? t('mn TL', 'm TRY') : '', ikon: 'para', alt: ok(f.uretim_degeri_toplam_tl) ? [t('Tahmin', 'Estimate'), kapsamEt(f.uretim_degeri_kapsam)].filter(Boolean).join(' · ') : null },
+        { baslik: t('Faturalanmayan', 'Not yet invoiced'), deger: mn(f.faturalanmayan_tl, 2), birim: ok(f.faturalanmayan_tl) ? t('mn TL', 'm TRY') : '', ikon: 'belge', alt: ok(f.faturalanmayan_tl) ? [t('Tahmin', 'Estimate'), kapsamEt(f.faturalanmayan_kapsam)].filter(Boolean).join(' · ') : null }
+      ], { en: 3 }));
+      kok2.appendChild(h('p', { sinif: 'ges-not', metin: t('Tablodaki fatura fabrikanın toplam elektrik tüketimini kapsar. Toplam ciro ve üretim değeri tahmindir.', 'The bill in the table covers the whole plant electricity consumption. Total revenue and production value are estimates.') }));
       kok2.appendChild(blok(G.kart({ baslik: t('Aylık mahsup ve fatura', 'Monthly offset and invoice'), govde: a.length ? G.tablo({ sayfa: 12, kolonlar: [
         sutun(t('Ay', 'Month'), 'ay', function (r) { return ayEt(r.ay); }, false),
         sutun(t('Üretim (kWh)', 'Production (kWh)'), 'ges_uretim_kwh', function (r) { return sayi(r.ges_uretim_kwh); }),
         sutun(t('Fabrika çekişi (kWh)', 'Plant draw (kWh)'), 'fabrika_cekis_kwh', function (r) { return sayi(r.fabrika_cekis_kwh); }),
         sutun(t('Mahsup (kWh)', 'Offset (kWh)'), 'mahsup_kwh', function (r) { return sayi(r.mahsup_kwh); }),
-        sutun(t('Kalan fatura (TL)', 'Remaining invoice (TRY)'), 'net_kalan_tl', function (r) { return sayi(r.net_kalan_tl); }),
-        sutun(t('GES olmasaydı (TL)', 'Without the plant (TRY)'), 'ges_olmasaydi_tl', function (r) { return sayi(r.ges_olmasaydi_tl); }),
-        sutun(t('Net fayda (TL)', 'Net benefit (TRY)'), 'tasarruf_tl', function (r) { return sayi(r.tasarruf_tl); })], satirlar: a })
+        sutun(t('Veriş (kWh)', 'Export (kWh)'), 'veris_kwh', function (r) { return sayi(r.veris_kwh); }),
+        sutun(t('Birim fiyat (TL/kWh)', 'Unit price (TRY/kWh)'), 'birim_fiyat_tl_kwh', function (r) { return sayi(r.birim_fiyat_tl_kwh, 3); }),
+        sutun(t('Üretim değeri (tahmin, TL)', 'Production value (estimate, TRY)'), 'uretim_degeri_tl', function (r) { return sayi(r.uretim_degeri_tl); }),
+        sutun(t('Gelir (TL)', 'Income (TRY)'), 'gelir_tl', function (r) { return sayi(r.gelir_tl); }),
+        sutun(t('Elektrik faturası (TL)', 'Electricity bill (TRY)'), 'fatura_tutar_tl', function (r) { return sayi(r.fatura_tutar_tl); }),
+        sutun(t('Fatura sonrası (TL)', 'After bill (TRY)'), 'net_kalan_tl', function (r) { return ok(r.net_kalan_tl) ? sayi(Math.abs(r.net_kalan_tl)) + ' ' + (r.net_kalan_tl >= 0 ? t('fazla', 'surplus') : t('ödenecek', 'payable')) : '—'; }),
+        sutun(t('GES olmasaydı (TL)', 'Without the plant (TRY)'), 'ges_olmasaydi_tl', function (r) { return sayi(r.ges_olmasaydi_tl); })], satirlar: a })
         : h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') }) })));
        
       var lg = h('div');

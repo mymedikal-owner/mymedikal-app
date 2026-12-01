@@ -246,8 +246,9 @@
         { baslik: t('Bu yılın üretimi', 'Production this year'), deger: sayi(yilU, 1), birim: ok(yilU) ? 'MWh' : '', ikon: 'saat', durum: ok(yilOran) ? durumSinif(yilOran) : null,
           alt: ok(yilOran) ? t('beklenenin %' + sayi(yilOran, 1), 'of expected ' + sayi(yilOran, 1) + '%') : null },
         { baslik: t('Son ay GES geliri', 'Latest month plant income'), deger: ok(tl) ? sayi(tl, 0) : '—', birim: ok(tl) ? 'TL' : '', ikon: 'para', alt: ok(tl) ? (ks ? ks.ay : null) : t('bağlanıyor', 'connecting') },
+        (function () { var fy = yuk.fatura || {}, c = fy.uretim_degeri_toplam_tl; return { baslik: t('Bu yılın cirosu', 'Revenue this year'), deger: mn(c, 2), birim: ok(c) ? t('mn TL', 'm TRY') : '', ikon: 'para', alt: ok(c) ? [t('Tahmin', 'Estimate'), kapsamEt(fy.uretim_degeri_kapsam)].filter(Boolean).join(' · ') : t('bağlanıyor', 'connecting') }; })(),
         { baslik: t('Kullanılabilirlik', 'Availability'), deger: ok(kul) ? sayi(kul, 1) : '—', birim: ok(kul) ? '%' : '', ikon: 'tik', durum: ok(kul) ? durumSinif(kul) : null, alt: ok(kul) ? null : t('bağlanıyor', 'connecting') }
-      ], { en: 4 }));
+      ], { en: 5 }));
       var dun = dunSatir(yuk.gunluk);
       if (dun) kok2.appendChild(dun);
       else kok2.appendChild(bagla(t('Dün', 'Yesterday'), 'gunluk'));
@@ -354,7 +355,7 @@
         { baslik: t('Önlenen CO₂', 'CO₂ avoided'), deger: sayi(o.co2_ton, 0), birim: ok(o.co2_ton) ? 'ton' : '', ikon: 'harita' },
         { baslik: t('Toplam ciro', 'Total revenue'), deger: mn(f.uretim_degeri_toplam_tl, 2), birim: ok(f.uretim_degeri_toplam_tl) ? t('mn TL', 'm TRY') : '', ikon: 'para', alt: ok(f.uretim_degeri_toplam_tl) ? [t('Tahmin', 'Estimate'), kapsamEt(f.uretim_degeri_kapsam)].filter(Boolean).join(' · ') : null },
         { baslik: t('Faturalanmayan', 'Not yet invoiced'), deger: mn(f.faturalanmayan_tl, 2), birim: ok(f.faturalanmayan_tl) ? t('mn TL', 'm TRY') : '', ikon: 'belge', alt: ok(f.faturalanmayan_tl) ? [t('Tahmin', 'Estimate'), kapsamEt(f.faturalanmayan_kapsam)].filter(Boolean).join(' · ') : null }
-      ], { en: 3 }));
+      ], { en: 6 }));
       kok2.appendChild(h('p', { sinif: 'ges-not', metin: t('Tablodaki fatura fabrikanın toplam elektrik tüketimini kapsar. Toplam ciro ve üretim değeri tahmindir.', 'The bill in the table covers the whole plant electricity consumption. Total revenue and production value are estimates.') }));
       kok2.appendChild(blok(G.kart({ baslik: t('Aylık mahsup ve fatura', 'Monthly offset and invoice'), govde: a.length ? G.tablo({ sayfa: 12, kolonlar: [
         sutun(t('Ay', 'Month'), 'ay', function (r) { return ayEt(r.ay); }, false),

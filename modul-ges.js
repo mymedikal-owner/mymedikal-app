@@ -63,7 +63,7 @@
     var adim = n > 12 ? Math.ceil(n / 8) : (n > 7 ? 2 : 1);
     var cg = Math.max(4, Math.min(gen * 0.62, 44));
     (o.cubuk || []).forEach(function (v, i) {
-      if (!ok(v)) { k.appendChild(svg('line', { x1: X(i) - cg / 2, x2: X(i) + cg / 2, y1: ust + yy - 1, y2: ust + yy - 1, class: 'g-bos' })); return; }
+      if (!ok(v)) { if (o.bosCizgi === false) return; k.appendChild(svg('line', { x1: X(i) - cg / 2, x2: X(i) + cg / 2, y1: ust + yy - 1, y2: ust + yy - 1, class: 'g-bos' })); return; }
       k.appendChild(svg('rect', { x: X(i) - cg / 2, y: Y(v), width: cg, height: Math.max(ust + yy - Y(v), 1), rx: Math.min(4, cg / 2), class: 'ges-cubuk' + (o.kismi && o.kismi[i] ? ' kismi' : '') }));
     });
     function cizgi(d, sinif, nokta) {
@@ -79,7 +79,10 @@
       var hit = svg('rect', { x: sol + gen * i, y: ust, width: gen, height: yy + alt, fill: 'transparent', class: 'g-hit', tabindex: '0' });
       var satirlar = [e];
       if (o.ipucuEk && o.ipucuEk[i]) satirlar.push(o.ipucuEk[i]);
-      if (o.isaret && o.isaret[i]) k.appendChild(svg('text', { x: X(i), y: ok(o.cubuk && o.cubuk[i]) ? Y(o.cubuk[i]) - 4 : ust + yy - 4, 'text-anchor': 'middle', class: 'g-yazi' }, 'ⓘ'));
+      if (o.isaret && o.isaret[i]) {   
+        var tip = o.isaret[i], ar = tip === 'yok' ? t('veri yok', 'no data') : t('eksik veri', 'incomplete data');
+        k.appendChild(svg('text', { x: X(i), y: ok(o.cubuk && o.cubuk[i]) ? Y(o.cubuk[i]) - 4 : ust + yy - 4, 'text-anchor': 'middle', class: 'g-yazi', role: 'img', 'aria-label': e + ': ' + ar }, tip === 'yok' ? '∅' : 'ⓘ'));
+      }
       (o.ipucu || []).forEach(function (ip) { var v = ip.d[i]; if (ok(v)) satirlar.push(ip.ad + ': ' + sayi(v) + ' kWh'); });
       hit.appendChild(svg('title', null, satirlar.join(' · ')));
       k.appendChild(hit);
@@ -152,16 +155,21 @@
         gun.push({ tarih: k, x: kayit[k] || null });
       }
       var kayitli = gun.some(function (g) { return g.x && ok(g.x.uretim_kwh); }), eksikVar = gun.some(function (g) { return g.x && g.x.eksik === true; });
+      var ilk = -1, sonI = -1;
+      gun.forEach(function (g, j) { if (g.x && ok(g.x.uretim_kwh)) { if (ilk < 0) ilk = j; sonI = j; } });
+      var yokVar = gun.some(function (g, j) { return !g.x && j >= ilk && j <= sonI; });
       var ad = t('Günlük üretim', 'Daily production');
       return h('div', null, [
-        lejant([[t('Gerçekleşen', 'Actual'), ''], [t('Beklenen', 'Expected'), 'cizgi']].concat(eksikVar ? [['ⓘ ' + t('eksik veri', 'incomplete data'), 'bant']] : [])),
+        lejant([[t('Gerçekleşen', 'Actual'), ''], [t('Beklenen', 'Expected'), 'cizgi']].concat(eksikVar ? [['ⓘ ' + t('eksik veri', 'incomplete data'), 'bant']] : []).concat(yokVar ? [['∅ ' + t('veri yok', 'no data'), 'bant']] : [])),
+        veriSaatiNot(gn),
         kayitli ? kombi({ ad: ad, eksenFn: G.kisa,
           etiketler: gun.map(function (g) { return g.tarih.slice(8, 10) + '.' + g.tarih.slice(5, 7); }),
           cubuk: gun.map(function (g) { return g.x && ok(g.x.uretim_kwh) ? g.x.uretim_kwh : null; }),
           cizgi: gun.map(function (g) { return g.x && ok(g.x.beklenen_kwh) ? g.x.beklenen_kwh : null; }),
           kismi: gun.map(function (g) { return !!(g.x && g.x.eksik === true); }),
-          isaret: gun.map(function (g) { return !!(g.x && g.x.eksik === true); }),
-          ipucuEk: gun.map(function (g) { return g.x && g.x.eksik === true ? t('eksik veri', 'incomplete data') : null; }),
+          bosCizgi: false,
+          isaret: gun.map(function (g, i) { return g.x && g.x.eksik === true ? 'eksik' : (!g.x && i >= ilk && i <= sonI ? 'yok' : null); }),
+          ipucuEk: gun.map(function (g, i) { return g.x && g.x.eksik === true ? t('eksik veri', 'incomplete data') : (!g.x && i >= ilk && i <= sonI ? t('veri yok', 'no data') : null); }),
           ipucu: [{ ad: t('Gerçekleşen', 'Actual'), d: gun.map(function (g) { return g.x ? g.x.uretim_kwh : null; }) }, { ad: t('Beklenen', 'Expected'), d: gun.map(function (g) { return g.x ? g.x.beklenen_kwh : null; }) }] })
           : h('p', { sinif: 'ges-bagla', metin: t('Veri bağlantısı kuruluyor', 'Data connection is being set up') })]);
     }
@@ -173,8 +181,8 @@
       var oran = ok(son.beklenen_kwh) && son.beklenen_kwh ? son.uretim_kwh / son.beklenen_kwh * 100 : null;
       var deger = sayi(son.uretim_kwh, 0) + ' kWh' + (ok(oran) ? ' (' + t('beklenenin %' + sayi(oran, 0), 'of expected ' + sayi(oran, 0) + '%') + ')' : '');
       var s = satir(etiket, deger, false);
-      if (son.eksik === true) s.lastChild.appendChild(h('span', { sinif: 'ges-not', metin: ' ⓘ ' + t('eksik veri', 'incomplete data') }));
-      return blok(s);
+      if (son.eksik === true) s.lastChild.appendChild(h('span', { sinif: 'ges-not', role: 'img', 'aria-label': t('eksik veri', 'incomplete data'), metin: ' ⓘ ' + t('eksik veri', 'incomplete data') }));
+      return blok(h('div', null, [s, veriSaatiNot(gn)]));
     }
      
     function kalanLimit() {
@@ -279,7 +287,7 @@
      
     function ariza() {
       var v = yuk.ariza;
-      if (!v) return h('div', null, [bagla(t('Açık arızalar', 'Open faults'), 'ariza'), bagla(t('Aylık kullanılabilirlik', 'Monthly availability'), 'ariza'), bagla(t('Eviriciler', 'Inverters'))]);
+      if (!v) return h('div', null, [bagla(t('Açık arızalar', 'Open faults'), 'ariza'), bagla(t('Aylık kullanılabilirlik', 'Monthly availability'), 'ariza')]);   
       var kok2 = h('div'), acik = dizi(v.acik).filter(function (x) { return x && !x.bitis; }), tum = dizi(v.acik);
       var son30 = tum.filter(function (x) { var b = Date.parse(x.baslangic); return !isNaN(b) && Date.now() - b <= 30 * 864e5; });
       var kayip30 = son30.reduce(function (s, x) { return s + (ok(x.kayip_kwh) ? x.kayip_kwh : 0); }, 0);
@@ -296,7 +304,6 @@
         : h('p', { sinif: 'ges-bagla', metin: t('Açık arıza kaydı yok', 'No open fault records') }) })));
       var ku = dizi(v.aylik_kullanilabilirlik).map(function (x) { return { e: ayEt(x.ay), d: x.yuzde, ipucu: [ayEt(x.ay) + ': ' + (ok(x.yuzde) ? sayi(x.yuzde, 1) + ' %' : '—'), ''] }; });
       kok2.appendChild(ku.some(function (x) { return ok(x.d); }) ? blok(G.kart({ baslik: t('Aylık kullanılabilirlik', 'Monthly availability'), alt: '%', govde: G.cubuk(ku, { ad: t('Aylık kullanılabilirlik', 'Monthly availability') }) })) : bagla(t('Aylık kullanılabilirlik', 'Monthly availability')));
-      kok2.appendChild(bagla(t('Eviriciler', 'Inverters')));
       return kok2;
     }
 

@@ -999,7 +999,7 @@
     '/ hak': '/ allowance',
     'grup · en dar grupta kalan': 'groups · remaining in tightest group',
     'kota aşılmış görünüyor — kesinleşmedi': 'quota appears exceeded — not confirmed',
-    'kesinleşmedi': 'not confirmed',
+    'kesinleşmedi': 'not confirmed', 'iptal aşımı': 'cancellation overrun', 'SMT1043 · Cerrahi eldiven': 'SMT1043 · Surgical glove', 'SMT2821 · Muayene eldiveni (pudralı lateks)': 'SMT2821 · Examination glove (powdered latex)', 'SMT2834 · Muayene eldiveni (pudrasız lateks)': 'SMT2834 · Examination glove (powder-free latex)', 'SMT3767 · Spanç': 'SMT3767 · Gauze swab', 'SMT3971 · Muayene eldiveni (nitril)': 'SMT3971 · Examination glove (nitrile)', 'İptal hakkı aşımı': 'Cancellation allowance overrun', 'ek süre / riskli / iptal aşımı': 'extra time / at risk / cancellation overrun',
     'Riskli hastane': 'At-risk hospitals',
     'Riskli': 'At-risk',
     'portal saati yok': 'no portal time',
@@ -1027,8 +1027,11 @@
     'Siparişin bir bölümü portal listesinin dışındaysa oranlar "veri eksik" yazılır; boş değer sıfır sayılmaz.': 'If part of the order is outside the portal list, rates show "data missing"; an empty value is not counted as zero.'
   };
   Object.keys(TAM_8035).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8035[k]; });
-  REGEX.unshift([/^veri eksik: (.+) itibarıyla, siparişin bir bölümü portal listesinin dışında$/, function (m, z) { return 'data missing: as of ' + cevir(z) + ', part of the order is outside the portal list'; }],
+  REGEX.unshift([/^veri eksik: (.+) itibarıyla$/, 'data missing as of $1'],
+    [/^(IKN\b.*)$/, function (m, x) { return x.split(' · ').map(function (q) { return q.replace(/^Hastane (\S+)$/, 'Hospitals $1').replace(/^İptal olan hastane (\S+)$/, 'Hospitals with cancellations $1'); }).join(' · '); }],
+    [/^veri eksik: (.+) itibarıyla, siparişin bir bölümü portal listesinin dışında$/, function (m, z) { return 'data missing: as of ' + cevir(z) + ', part of the order is outside the portal list'; }],
     [/^(.+): kullanılan (veri yok|\S+) \/ hak (veri yok|\S+) · kalan (veri yok|\S+) · kota aşılmış görünüyor — kesinleşmedi$/, function (m, ad, k, hk, kl) { return cevir(ad) + ': used ' + k + ' / allowance ' + hk + ' · remaining ' + kl + ' · quota appears exceeded — not confirmed'; }],
+    [/^(.+): kullanılan (veri yok|\S+) \/ hak (veri yok|\S+) · (veri yok|\S+) aşım$/, function (m, ad, k, hk, as) { return cevir(ad) + ': used ' + k + ' / allowance ' + hk + ' · ' + as + ' over'; }],
     [/^Portal: MY (.+) · DAY (.+)$/, function (m, a, b) { return 'Portal data: MY ' + cevir(a) + ' · DAY ' + cevir(b); }],
     [/^geçmiş teslim (.+) gün \((.+)\)$/, function (m, g, k) { return 'past delivery ' + g + ' days (' + cevir(k) + ')'; }],
     [/^geçmiş teslim (.+) gün$/, 'past delivery $1 days'],

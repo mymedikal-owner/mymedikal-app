@@ -683,7 +683,7 @@
         h('span', null, ['Gecikmiş ', h('strong', { metin: ve(r.son_teslimi_gecen_hastane) })]),
         h('span', null, ['Riskli ', h('strong', { metin: ve(r.gecmise_gore_riskli_hastane) })]),
         h('span', null, ['Ek süre ', h('strong', { metin: ve(r.ek_sure_basvurusu_gereken_hastane) })]),
-        p.asim_teyitsiz === true ? h('span', { sinif: 'dm-mk-ozet-rozet', metin: 'kesinleşmedi' }) : null]);
+        p.asim_teyitsiz === true ? h('span', { sinif: 'dm-mk-ozet-rozet', metin: 'iptal aşımı' }) : null]);
     }
     
 
@@ -696,7 +696,7 @@
     }
     function pnEtiket(m) {   
       var p = m.iptal || {}, r = m.teslimat_riski || {}, e = [];
-      if (p.asim_teyitsiz === true) e.push('Kesinleşmedi · iptal hakkı aşımı');
+      if (p.asim_teyitsiz === true) e.push('İptal hakkı aşımı');
       if (Number(r.son_teslimi_gecen_hastane) > 0) e.push('Son teslimi geçen: ' + r.son_teslimi_gecen_hastane + ' hastane');
       if (Number(r.ek_sure_basvurusu_gereken_hastane) > 0) e.push('Ek süre gerekli: ' + r.ek_sure_basvurusu_gereken_hastane + ' hastane');
       if (Number(r.gecmise_gore_riskli_hastane) > 0) e.push('Riskli: ' + r.gecmise_gore_riskli_hastane + ' hastane');
@@ -743,7 +743,7 @@
         pnKpi('Açık mektup', String(sat.length), sf + ' firması'),
         pnKpi('Toplam tutar', tutar == null ? '—' : tlKisa(tutar) + ' TL', tutarAlt),
         pnKpi('Ortalama kabul', ort == null ? 'veri yok' : '%' + sayi(ort, 1), ort == null ? 'tam veri yok' : kb.length + ' siparişin ortalaması · eşik %' + OZET_ESIK, ort != null && ort < OZET_ESIK ? 'uyari' : '', ort == null ? null : sipHalka('Ortalama kabul', ort, 64)),
-        pnKpi('Uyarılı sipariş', String(uy), uy ? 'ek süre / riskli / kesinleşmedi' : 'uyarı yok', uy ? 'uyari' : '', uy ? h('span', { sinif: 'dm-pn-kpi-ik', 'aria-hidden': 'true', metin: '⚠' }) : null)]);
+        pnKpi('Uyarılı sipariş', String(uy), uy ? 'ek süre / riskli / iptal aşımı' : 'uyarı yok', uy ? 'uyari' : '', uy ? h('span', { sinif: 'dm-pn-kpi-ik', 'aria-hidden': 'true', metin: '⚠' }) : null)]);
     }
     function acikSiparisBolumu(sf) {   
       var kap = h('div', { sinif: 'dm-mk-acik dm-pn' }), l = mkListe();
@@ -1344,20 +1344,29 @@
         return (a.uyari === b.uyari ? 0 : (a.uyari ? -1 : 1)) || String(a.x.firma).localeCompare(String(b.x.firma)) || String(a.x.dosya_no).localeCompare(String(b.x.dosya_no), 'tr', { numeric: true });
       });
     }
+    function sayK(n) { var s = sayi(n); return s == null ? '—' : s; }   
     function mektupGrupSatiri(g) {
-      var m = (g.grup_adi || turAdi(g.urun_turu)) + ': kullanılan ' + say(g.kullanilan_iptal_hastane) + ' / hak ' + say(g.iptal_hakki_hastane) + ' · kalan ' + say(g.kalan_hak) + (g.yasak_asim_teyitsiz === true ? ' · kota aşılmış görünüyor — kesinleşmedi' : '');
+      var m = (g.grup_adi || turAdi(g.urun_turu)) + ': kullanılan ' + sayK(g.kullanilan_iptal_hastane) + ' / hak ' + sayK(g.iptal_hakki_hastane) + (g.kalan_hak != null && Number(g.kalan_hak) < 0 ? ' · ' + sayK(Math.abs(Number(g.kalan_hak))) + ' aşım' : ' · kalan ' + sayK(g.kalan_hak));   
       return h('div', { sinif: 'dm-mk-grup' }, [h('div', { sinif: 'dm-mk-grup-ust' + (g.yasak_durumu != null && g.yasak_durumu !== 'yesil' ? ' ' + g.yasak_durumu : ''), metin: m })]);
+    }
+    function mkKartOzet(x) {   
+      var m = mkBul(x.firma, x.dosya_no);
+      if (!m) return h('div', { sinif: 'dm-mk-oranlar dm-mk-eksik kucuk', metin: 'veri eksik' });
+      var r = m.teslimat_riski || {};
+      return h('div', { sinif: 'dm-mk-ozet' }, [mkOranOgeleri(m),
+        h('div', { sinif: 'dm-mk-risk kucuk' }, [h('span', { metin: 'Teslimat riski' }), h('span', null, ['Gecikmiş ', h('strong', { metin: ve(r.son_teslimi_gecen_hastane) })]), h('span', null, ['Riskli ', h('strong', { metin: ve(r.gecmise_gore_riskli_hastane) })]), h('span', null, ['Ek süre ', h('strong', { metin: ve(r.ek_sure_basvurusu_gereken_hastane) })])])]);
     }
     function mektupKart(o) {
       var x = o.x, bilgi = [];
-      if (x.ikn_sayisi != null) bilgi.push('IKN ' + say(x.ikn_sayisi));
-      if (x.hastane_sayisi_pencere != null) bilgi.push('Hastane ' + say(x.hastane_sayisi_pencere));
-      if (x.iptal_hastane_sayisi != null) bilgi.push('İptal olan hastane ' + say(x.iptal_hastane_sayisi));
+      if (x.ikn_sayisi != null) bilgi.push('IKN ' + sayK(x.ikn_sayisi));
+      if (x.hastane_sayisi_pencere != null) bilgi.push('Hastane ' + sayK(x.hastane_sayisi_pencere));
+      if (x.iptal_hastane_sayisi != null) bilgi.push('İptal olan hastane ' + sayK(x.iptal_hastane_sayisi));
       var ton = x.yasak_durumu != null && x.yasak_durumu !== 'yesil' ? ' ' + x.yasak_durumu : '';
       return h('button', { type: 'button', sinif: 'dm-mk-kart' + (o.uyari ? ' uyari' : '') + ton, onclick: function () { git('#dmo/mektup/' + encodeURIComponent(x.firma) + '/' + encodeURIComponent(x.dosya_no)); } }, [
         h('div', { sinif: 'dm-mk-ust' }, [firmaRozet(x.firma), h('strong', { metin: 'Sipariş no ' + sipNo(x) }), h('span', { sinif: 'dm-mk-ton' + (o.uyari ? ' uyari' : ''), metin: o.uyari ? 'Uyarı' : 'Normal' })]),
         bilgi.length ? h('div', { sinif: 'dm-mk-bilgi kucuk', metin: bilgi.join(' · ') }) : null,
-        o.gr.length ? h('div', { sinif: 'dm-mk-gruplar' }, o.gr.map(function (g) { return mektupGrupSatiri(g); })) : h('p', { sinif: 'dm-mk-yok kucuk soluk', metin: 'İptal hakkı: görünüm bekleniyor' })]);
+        mkKartOzet(x),
+        o.gr.length ? h('div', { sinif: 'dm-mk-gruplar' }, o.gr.map(function (g) { return mektupGrupSatiri(g); })) : h('p', { sinif: 'dm-mk-yok kucuk soluk', metin: 'İptal hakkı: —' })]);
     }
     function mektupEkrani() {
       govde.appendChild(aracKur([FIRMA_GRUP]));

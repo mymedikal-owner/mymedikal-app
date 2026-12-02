@@ -316,6 +316,9 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 .dm-mk-ozet-alt > span + span::before { content: '· '; }
 .dm-mk-ozet-alt > .dm-mk-ozet-urun { flex: 1 1 0; min-width: 3em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dm-mk-ozet-alt > .dm-mk-ozet-rozet::before { content: none; }
+.dm-mk-risk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--b2); min-width: 0; line-height: 1.3; font-size: var(--t-xs); color: var(--yazi2); font-variant-numeric: tabular-nums; }    
+.dm-mk-risk > span { min-width: 0; overflow-wrap: anywhere; }
+.dm-mk-risk > span + span::before { content: '· '; }
 .dm-mk-ozet-rozet { font-size: var(--t-xs); font-weight: 700; border-radius: var(--r-t); padding: 0 8px; background: var(--yuzey2); color: var(--sari-yazi); border: 1px solid var(--sari-yazi); white-space: nowrap; }
 .dm-mk-ozet-satir.sari { border-left-color: var(--sari-yazi); }
 .dm-mk-ozet-satir.uyari { border-left-color: var(--turuncu); background: var(--turuncu-zemin); }

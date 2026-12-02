@@ -1033,6 +1033,7 @@
   };
   Object.keys(TAM_8035).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8035[k]; });
   REGEX.unshift([/^veri eksik: (.+) itibarıyla$/, function (m, z) { return 'data missing as of ' + cevir(z); }],
+    [/^Sipariş (\S+) ayrıntısını aç$/, 'Open order $1 details'],
     [/^(IKN\b.*)$/, function (m, x) { return x.split(' · ').map(function (q) { return q.replace(/^Hastane (\S+)$/, 'Hospitals $1').replace(/^İptal olan hastane (\S+)$/, 'Hospitals with cancellations $1'); }).join(' · '); }],
     [/^veri eksik: (.+) itibarıyla, siparişin bir bölümü portal listesinin dışında$/, function (m, z) { return 'data missing: as of ' + cevir(z) + ', part of the order is outside the portal list'; }],
     [/^(.+): kullanılan (veri yok|\S+) \/ hak (veri yok|\S+) · kalan (veri yok|\S+) · kota aşılmış görünüyor — kesinleşmedi$/, function (m, ad, k, hk, kl) { return cevir(ad) + ': used ' + k + ' / allowance ' + hk + ' · remaining ' + kl + ' · quota appears exceeded — not confirmed'; }],

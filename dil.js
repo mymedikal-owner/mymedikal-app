@@ -686,7 +686,7 @@
     'gerçek makine verisi değil': 'not real machine data', 'ÖRNEK VERİ — fabrika rakamları gerçek değil': 'SAMPLE DATA — factory figures are not real', 'Hat adedi (canlı tahmini)': 'Line count (live estimate)',
      
     'Bu hastanenin siparişleri': 'Orders of this hospital', 'Bu IKN toplam ciro (son 90 gün)': 'Total turnover of this tender no. (last 90 days)', 'Bu hastanede sipariş kalemi yok': 'No order items for this hospital', 'Sipariş verisi şu an yok': 'No order data at the moment',
-    'Açık sipariş takibi': 'Open order tracking', 'hastanede sipariş gecikti': 'hospitals with late orders', 'adet gecikmiş bekliyor': 'units overdue and waiting', 'en uzun gecikme': 'longest delay', 'Geciken siparişler': 'Late orders', 'Bekleyen ürünler': 'Waiting products',
+    'Açık sipariş takibi': 'Open order tracking', 'hastanede sipariş gecikti': 'hospitals with late orders', 'adet gecikmiş bekliyor': 'units overdue and waiting', 'en uzun gecikme': 'longest delay', 'Geciken siparişler': 'Late orders', 'İptal edilen siparişler': 'Cancelled orders', 'adet iptal': 'units cancelled', 'Bekleyen ürünler': 'Waiting products',
     'Geciken sipariş yok': 'No late orders', 'Geciken sipariş bilgisi: görünüm bekleniyor': 'Late order information: awaiting view', 'Açık sipariş bilgisi: görünüm bekleniyor': 'Open order information: awaiting view', 'ürün bilgisi yok': 'no product information', 'adet toplam bekliyor': 'units waiting in total', 'DMO hastaneler': 'DMO hospitals', 'DMO ihaleler': 'DMO tenders', 'DMO siparişler': 'DMO orders', 'Olumsuz muayeneler': 'Failed inspections', 'DMO ceza kesintileri': 'DMO penalty deductions',
     'Açık siparişi olanlar': 'With open orders', 'Cezalı süre kalan gün': 'Penalty period days left', 'Cezalı süre sonu': 'Penalty period end', 'İşlem son tarihi': 'Action deadline', 'Tüm etiketliler': 'All flagged', 'En yakın son teslim': 'Nearest delivery deadline',
     'Gönderilecek adet': 'Units to ship', 'Sipariş sayısı': 'Number of orders', 'Ceza ve iptal kotası': 'Penalty and cancellation quota', 'sipariş ayına göre sayı': 'count by order month', 'İl': 'Province',
@@ -724,7 +724,7 @@
     [/(\S+) sipariş kalemi$/, '$1 order items'], [/^(\d+) sipariş · (\S+) ürün$/, '$1 orders · $2 products'],
     [/(\S+) talep kalemi · son 180 gün \((.+?) sonrası\) · yalnız görüntüleme/g, '$1 requisition items · last 180 days (after $2) · view only'],
     [/Toplamda yer almayan: fiyatı kontrol edilecek (\S+) kalem, değeri girilmemiş (\S+) kalem/g, 'Not included in the total: $1 items with price to be checked, $2 items without a value'],
-    [/^Sipariş (.+) · son teslim (\S+)$/, 'Order $1 · last delivery $2'], [/^En yakın teslim (\S+) · (\S+) adedi gecikmiş$/, 'Nearest delivery $1 · $2 units overdue'], [/^En yakın teslim (\S+)$/, 'Nearest delivery $1'],
+    [/^Sipariş (.+) · son teslim (\S+) · süre doldu$/, 'Order $1 · last delivery $2 · deadline passed'], [/^Sipariş (.+) · son teslim (\S+)$/, 'Order $1 · last delivery $2'], [/^En yakın teslim (\S+) · (\S+) adedi gecikmiş$/, 'Nearest delivery $1 · $2 units overdue'], [/^En yakın teslim (\S+)$/, 'Nearest delivery $1'],
     [/^adet toplam bekliyor · (\S+) sipariş$/, 'units waiting in total · $1 orders'], [/^Ürün bazında bekleyenler \((\S+) ürün\)$/, 'Waiting by product ($1 products)'], [/^(\S+) milyon$/, '$1 million'], [/^(\d+) gün$/, '$1 days'], [/(\S+) adet$/, '$1 units'],
     [/(\S+) gün geçti/g, '$1 days overdue'], [/(\S+) gün kaldı/g, '$1 days left'], [/ · içinde (\S+) tahmin \(ölçüm değil\)/g, ' · of which $1 estimated (not measured)'], [/ · makine ölçümü/g, ' · machine measurement'],
     [/^Plan tarihi: bugün \(/, 'Planned date: today ('], [/^Plan tarihi: tümü$/, 'Planned date: all'], [/(^| · )İhale: /g, '$1Tender: '], [/^Şikâyet olayları - /, 'Complaint events - ']
@@ -1172,6 +1172,10 @@
       'kalkmış, henüz varmamış (kalkış öncesi dahil değil)': 'departed, not yet arrived (pre-departure not included)',
       'Gün sürüyor · gün bitince hedefle karşılaştırılır': 'Day in progress · compared with target when the day ends',
       'Süren gün sayılmadı': 'Ongoing day not counted',
+      'Karşılaştırma': 'Comparison', 'dünün aynı saatine göre': 'vs. same time yesterday', 'önceki güne göre': 'vs. the day before',
+      'geçen haftanın aynı gün ve saatine göre': 'vs. same day and time last week', 'önceki haftaya göre': 'vs. the previous week',
+      'geçen ayın aynı gün ve saatine göre': 'vs. same day and time last month', 'önceki aya göre': 'vs. the previous month', 'önceki döneme göre': 'vs. the previous period',
+      'Duruş kıyası gün bitince': 'Downtime comparison when the day ends', 'Kıyas için önceki dönem verisi yok': 'No earlier period data to compare',
       'Bekliyor': 'Pending', 'Açık': 'Open', 'Kapalı': 'Closed', 'Tamamlandı': 'Completed', 'İptal': 'Cancelled', 'Gecikmiş': 'Overdue', 'Durum bilinmiyor': 'Status unknown',
       'İrsaliye no yok': 'No delivery note number', 'Sipariş no yok': 'No order number',
       'Kıyas için önceki dönem verisi yok': 'No previous-period data to compare', 'Bugün sürüyor; kıyas gün bitince': 'Today is in progress; comparison once the day ends',      'Açık olay (kapanmamış)': 'Open events (not closed)', 'Son 12 ay olay (açık+kapalı)': 'Events, last 12 months (open + closed)',
@@ -1211,6 +1215,11 @@
     [/^KDV hariç( · .*)?$/, 'excl. VAT$1'], [/^Dikkat gerektirenler \((\d+)\)$/, 'Needing attention ($1)'], [/^Diğer siparişler \((\d+)\)$/, 'Other orders ($1)']);
   [['DAY firması', 'DAY company'], ['MY firması', 'MY company'], [' siparişte tutar yok', ' order(s) without amount'], ['Cezalı süre: ', 'Penalty period: ']].forEach(function (p) { PARCA.push(p); });
   [['Siparişe göre', 'By order'], ['Lojistik · siparişe göre', 'Logistics · by order'], ['E-irsaliye no: ', 'E-waybill no.: '], ['İhale no (sipariş dosya no)', 'Tender no. (order file no.)'], ['İhale tarihi (bağlı veri yok)', 'Tender date (no linked data)'], ['İhale tarihi', 'Tender date']].forEach(function (p) { PARCA.push(p); });
+   
+  [['Çeyrek', 'Quarter'], ['Yıl', 'Year'], ['Ç1', 'Q1'], ['Ç2', 'Q2'], ['Ç3', 'Q3'], ['Ç4', 'Q4'], ['Ç1–Ç2', 'Q1–Q2'], ['Ç1–Ç3', 'Q1–Q3'], ['Ç1–Ç4 (tam yıl)', 'Q1–Q4 (full year)']].forEach(function (p) { if (!Object.prototype.hasOwnProperty.call(TAM, p[0])) TAM[p[0]] = p[1]; });
+  REGEX.push([/^(\d{4}) Ç(\d)(?:–Ç(\d))?( \(tam yıl\))?$/, function (m, y, a, b, t) { return y + ' Q' + a + (b ? '–Q' + b : '') + (t ? ' (full year)' : ''); }],
+    [/^(\d{4}) Ç(\d)(?:–Ç(\d))?, (.+) sonuna kadar$/, function (m, y, a, b, ay) { return y + ' Q' + a + (b ? '–Q' + b : '') + ', through ' + ay; }],
+    [/^(.+) zarar$/, '$1 loss']);
   PARCA.sort(function (a, b) { return b[0].length - a[0].length; });
   var onbellek = {};
   function yuzdeEN(s) { return s.replace(/%(\d+)(?:[,.](\d+))?(?!\d)/g, function (_, a, b) { return a + (b ? '.' + b : '') + '%'; }); }   

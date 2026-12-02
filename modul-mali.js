@@ -69,7 +69,48 @@
     });
     return l;
   }
-  function oncekiRakam(d) { var p = d.p; if (d.yil) return p.onceki_ayni_donem && p.onceki_ayni_donem.rakamlar; return p.onceki && p.onceki.rakamlar; }
+  
+
+  var CEY = [['c1', 'Ç1', 1, 3], ['c2', 'Ç2', 4, 6], ['c3', 'Ç3', 7, 9], ['c4', 'Ç4', 10, 12], ['k2', 'Ç1–Ç2', 1, 6], ['k3', 'Ç1–Ç3', 1, 9], ['k4', 'Ç1–Ç4 (tam yıl)', 1, 12]];
+  var TOP = ['brut_satis', 'iade_indirim', 'net_satis', 'smm', 'brut_kar', 'arge', 'pazarlama', 'genel_yonetim', 'faaliyet_gideri', 'esas_faaliyet_kari', 'amortisman', 'amortisman_afa_kaydi', 'favok', 'diger_gelir', 'diger_gider', 'faiz_geliri_642', 'kambiyo_kari_646', 'kambiyo_zarari_656', 'finansman_gideri', 'olagandisi_gelir', 'olagandisi_gider', 'vergi_oncesi_kar', 'net_kar'];
+  function ayAnahtar(y, m) { return y + '-' + (m < 10 ? '0' : '') + m; }
+  function aylarTopla(aylar) {
+    var t = {}, v = 0, vv = false;
+    TOP.forEach(function (k) { t[k] = 0; });
+    aylar.forEach(function (a) { TOP.forEach(function (k) { t[k] += a[k] || 0; }); if (a.vergi != null) { v += a.vergi; vv = true; } });
+    t.vergi = vv ? v : null; t.net_kar = t.vergi_oncesi_kar - (t.vergi || 0);
+    var o = function (x) { return t.net_satis ? x / t.net_satis * 100 : null; };
+    t.brut_marj = o(t.brut_kar); t.esas_faaliyet_marj = o(t.esas_faaliyet_kari); t.favok_marj = o(t.favok); t.net_marj = o(t.net_kar);
+    return t;
+  }
+  function ceyrekDonem(s, yil, kod) {
+    var def = CEY.filter(function (x) { return x[0] === kod; })[0]; if (!def || !s) return null;
+    var son = s.son_tam_ay || '9999-12', idx = {}, aylar = [], m;
+    (s.aylik_seri || []).forEach(function (a) { idx[a.ay] = a; });
+    for (m = def[2]; m <= def[3]; m++) { var a = idx[ayAnahtar(yil, m)]; if (a && a.ay <= son) aylar.push(a); }
+    if (!aylar.length) return null;
+    var bas = aylar[0].ay, bit = aylar[aylar.length - 1].ay, oa = [];
+    aylar.forEach(function (a) { var o = idx[ayAnahtar(yil - 1, +a.ay.slice(5))]; if (o) oa.push(o); });
+    var onceki = oa.length === aylar.length ? { baslangic: oa[0].ay, bitis: oa[oa.length - 1].ay, rakamlar: aylarTopla(oa) } : null;
+    return { id: 'c' + yil + '_' + kod, yil: yil, kod: kod, ad: def[1], baslangic: bas, bitis: bit, ay_sayisi: aylar.length, tam: bit === ayAnahtar(yil, def[3]),
+      rakamlar: aylarTopla(aylar), onceki: onceki, maliyet_eksik_aylar: aylar.filter(function (a) { return a.durum === 'maliyet_eksik'; }).map(function (a) { return a.ay; }),
+      bilanco: (s.bilanco_aylik || []).filter(function (b) { return b && b.ay === bit; })[0] || null };
+  }
+  function ceyrekSecenekler(s, yil) { return CEY.filter(function (x) { return ceyrekDonem(s, yil, x[0]); }).map(function (x) { return [x[0], x[1]]; }); }
+  function ceyrekYillar(s) {
+    var son = s.son_tam_ay || '9999-12', say = {}, l;
+    (s.aylik_seri || []).forEach(function (a) { if (a.ay <= son) say[a.ay.slice(0, 4)] = (say[a.ay.slice(0, 4)] || 0) + 1; });
+    l = Object.keys(say).sort(); return l.length > 1 ? l.filter(function (y) { return say[y] >= 3; }) : l;
+  }
+  function ceyrekBaslik(c) {
+    var ad = c.yil + ' ' + c.ad;
+    if (c.kod === 'k4' && c.tam) return ad;
+    return c.tam ? ad : ad.replace(' (tam yıl)', '') + ', ' + ayAd(c.bitis, true) + ' sonuna kadar';
+  }
+  MM.s41.ceyrek = { donem: ceyrekDonem, secenekler: ceyrekSecenekler, yillar: ceyrekYillar, baslik: ceyrekBaslik };
+  function mm(v) { return v == null ? null : Math.abs(v); }
+  function zararli(n) { return n == null || !isFinite(n) ? '—' : (n < 0 ? para(Math.abs(n)) + ' zarar' : para(n)); }
+  function oncekiRakam(d) { if (d.ceyrek) return d.onc; var p = d.p; if (d.yil) return p.onceki_ayni_donem && p.onceki_ayni_donem.rakamlar; return p.onceki && p.onceki.rakamlar; }
 
   
 
@@ -254,7 +295,7 @@
 
     function kart(ad, deger, alt, simdi, onceki, etiket) {
       return h('div', { sinif: 'ml-kpi' }, [h('div', { sinif: 'ml-kpi-ad', metin: ad }), h('div', { sinif: 'ml-kpi-deger', metin: deger }), alt ? h('div', { sinif: 'ml-kpi-alt', metin: alt }) : null,
-        h('div', { sinif: 'ml-kpi-delta' }, [G.delta(simdi, onceki, { iyi: 'yukari', etiket: etiket })])]);
+        h('div', { sinif: 'ml-kpi-delta' }, [onceki == null || simdi == null ? h('span', { sinif: 'soluk', metin: '—' }) : G.delta(simdi, onceki, { iyi: 'yukari', etiket: etiket })])]);
     }
     function degisimHucre(simdi, onceki, iyi) {
       if (simdi == null || onceki == null || !onceki) return h('span', { sinif: 'soluk', metin: '—' });
@@ -283,14 +324,14 @@
     function grafikler(s, d) {
       var seri = aylikVeri(s, d), kok2 = h('div', { sinif: 's41-ikili' });
       if (!seri.length) return null;
-      var pencereDisi = function (a) { return !d.yil && (a.ay < d.p.baslangic); }, eksikAy = function (a) { return a.durum !== 'kapali'; };
+      var pencereDisi = function (a) { return (!d.yil || d.ceyrek) && (a.ay < d.p.baslangic); }, eksikAy = function (a) { return a.durum !== 'kapali'; };
       var etk = seri.map(function (a, i) { return ayKisa(a.ay, i === 0 || a.ay.slice(5) === '01'); });
       var satis = bar(seri.map(function (a, i) { return { e: etk[i], d: a.net_satis, soluk: pencereDisi(a), ipucu: [ayAd(a.ay, true), 'Net satış: ' + para(a.net_satis)] }; }), { ad: 'Aylık net satış' });
       var favok = bar(seri.map(function (a, i) { return { e: etk[i], d: a.favok, renk: eksikAy(a) ? 'var(--turuncu)' : 'var(--s2)', soluk: pencereDisi(a), ipucu: [ayAd(a.ay, true), 'FAVÖK: ' + para(a.favok), eksikAy(a) ? 'Maliyeti tamamlanmadı' : ''] }; }), { ad: 'Aylık FAVÖK' });
       var marj = G.cizgi([
         { ad: 'Brüt marj', renk: 'var(--s1)', d: seri.map(function (a) { return eksikAy(a) ? null : a.brut_marj; }) },
         { ad: 'FAVÖK marjı', renk: 'var(--s2)', d: seri.map(function (a) { return eksikAy(a) ? null : a.favok_marj; }) }], etk, { sifirdan: false, ad: 'Marj eğilimi', ondalik: 1, birim: '%' });
-      var seciliLej = !d.yil && seri.some(pencereDisi) ? [['Seçili dönem', 'var(--s1)'], ['Önceki aylar', 'var(--s1)', 'soluk-lej']] : null;
+      var seciliLej = (!d.yil || d.ceyrek) && seri.some(pencereDisi) ? [['Seçili dönem', 'var(--s1)'], ['Önceki aylar', 'var(--s1)', 'soluk-lej']] : null;
       var satisAlt = ayAd(seri[0].ay, true) + ' – ' + ayAd(seri[seri.length - 1].ay, true);
       kok2.appendChild(katla(st, 'satis', G.kart({ baslik: 'Aylık net satış', alt: satisAlt, govde: h('div', null, [satis, seciliLej ? G.lejant(seciliLej) : null]) }), 'Aylık net satış', satisAlt));
       var eksikVar = seri.some(eksikAy);
@@ -335,11 +376,26 @@
       if (dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: MM.t('Veri saati: {t} (gecikmeli)').replace('{t}', saatMali(v.asof)) })]));
       if (sirketler.length > 1) ust.appendChild(G.cipler(sirketler.map(function (k) { return [k, k]; }), st.sirket, function (k) { st.sirket = k; st.donem = null; ciz(); }, 'Şirket'));
       if (!dl.length) { govde.appendChild(G.bos({ baslik: st.sirket + ' için dönem yok', metin: 'Bu şirketin mali tablosu henüz hazır değil.' })); return; }
-      if (!st.donem || !dl.some(function (x) { return x.id === st.donem; })) st.donem = dl[0].id;
-      var d = dl.filter(function (x) { return x.id === st.donem; })[0], p = d.p, r = p.rakamlar, onc = oncekiRakam(d);
-      ust.appendChild(G.cipler(dl.map(function (x) { return [x.id, x.ad]; }), st.donem, function (k) { st.donem = k; ciz(); }, 'Dönem'));
-      var baslik = d.yil ? (p.tam_yil ? p.baslangic.slice(0, 4) + ' yılı' : ayAd(p.baslangic, true).replace(/\s\d{4}$/, '') + ' – ' + ayAd(p.bitis, true) + ' (' + d.p.baslangic.slice(0, 4) + ')') : ayAd(p.bitis, true) + ' sonuna kadar son ' + d.n + ' ay';
-      ust.appendChild(h('div', { sinif: 'ml-baslik' }, [h('h3', { metin: d.yil ? (p.tam_yil ? p.baslangic.slice(0, 4) + ' yılı' : p.baslangic.slice(0, 4) + ' yılı, ' + ayAd(p.bitis, true) + ' sonuna kadar') : baslik }),
+      var cm = /^c(\d{4})_(c[1-4]|k[2-4])$/.exec(st.donem || ''), dq = cm ? ceyrekDonem(s, +cm[1], cm[2]) : null;
+      if (!dq && (!st.donem || !dl.some(function (x) { return x.id === st.donem; }))) st.donem = dl[0].id;
+      var d, cyYillar = ceyrekYillar(s);
+      if (dq) d = { id: dq.id, ad: dq.ad, yil: true, ceyrek: true, n: dq.ay_sayisi, onc: dq.onceki ? dq.onceki.rakamlar : null,
+        p: { baslangic: dq.baslangic, bitis: dq.bitis, rakamlar: dq.rakamlar, maliyet_eksik_aylar: dq.maliyet_eksik_aylar, bilanco: dq.bilanco, oranlar: null, tam_yil: false } };
+      else d = dl.filter(function (x) { return x.id === st.donem; })[0];
+      var p = d.p, r = p.rakamlar, onc = oncekiRakam(d);
+      if (!st.cyil || cyYillar.indexOf(String(st.cyil)) < 0) st.cyil = dq ? String(dq.yil) : (cyYillar[cyYillar.length - 1] || null);
+      ust.appendChild(G.cipler(dl.map(function (x) { return [x.id, x.ad]; }), dq ? null : st.donem, function (k) { st.donem = k; ciz(); }, 'Dönem'));
+      if (st.cyil) {
+        var cyYil = String(st.cyil), cySec = ceyrekSecenekler(s, +cyYil);
+        ust.appendChild(G.cipler(cyYillar.map(function (y) { return [y, y]; }), cyYil, function (y) {
+          st.cyil = y; var oncekiKod = dq ? dq.kod : null;
+          if (dq) st.donem = ceyrekSecenekler(s, +y).some(function (x) { return x[0] === oncekiKod; }) ? 'c' + y + '_' + oncekiKod : (ceyrekSecenekler(s, +y)[0] ? 'c' + y + '_' + ceyrekSecenekler(s, +y)[0][0] : dl[0].id);
+          ciz();
+        }, 'Yıl'));
+        ust.appendChild(G.cipler(cySec, dq && String(dq.yil) === cyYil ? dq.kod : null, function (k) { st.donem = 'c' + cyYil + '_' + k; ciz(); }, 'Çeyrek'));
+      }
+      var baslik = d.ceyrek ? ceyrekBaslik(dq) : d.yil ? (p.tam_yil ? p.baslangic.slice(0, 4) + ' yılı' : ayAd(p.baslangic, true).replace(/\s\d{4}$/, '') + ' – ' + ayAd(p.bitis, true) + ' (' + d.p.baslangic.slice(0, 4) + ')') : ayAd(p.bitis, true) + ' sonuna kadar son ' + d.n + ' ay';
+      ust.appendChild(h('div', { sinif: 'ml-baslik' }, [h('h3', { metin: d.ceyrek ? baslik : d.yil ? (p.tam_yil ? p.baslangic.slice(0, 4) + ' yılı' : p.baslangic.slice(0, 4) + ' yılı, ' + ayAd(p.bitis, true) + ' sonuna kadar') : baslik }),
         h('span', { sinif: 'soluk kucuk', metin: ayAd(p.baslangic, true) + ' – ' + ayAd(p.bitis, true) + (onc ? ' · ' + (d.yil ? 'geçen yılın aynı dönemiyle' : 'önceki ' + d.n + ' ayla') + ' karşılaştırıldı' : '') })]));
       var eksik = (p.maliyet_eksik_aylar || []);
       if (eksik.length) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Maliyeti tamamlanmamış ay: ' }), eksik.map(function (a) { return ayAd(a, true); }).join(', ') + '. Bu aylarda brüt kâr ve marjlar gerçekte olandan yüksek görünür.']));
@@ -347,9 +403,9 @@
       var et = d.yil ? 'geçen yılın aynı dönemine göre' : 'önceki döneme göre';
       govde.appendChild(h('div', { sinif: 'ml-kpi-izgara' }, [
         kart('Net satış', para(r.net_satis), null, r.net_satis, onc && onc.net_satis, et),
-        kart('Brüt kâr', para(r.brut_kar), 'Marj ' + pct(r.brut_marj), r.brut_kar, onc && onc.brut_kar, et),
-        kart('FAVÖK', para(r.favok), 'Marj ' + pct(r.favok_marj), r.favok, onc && onc.favok, et),
-        kart('Dönem kârı (vergi öncesi)', para(r.vergi_oncesi_kar), 'Marj ' + pct(r.net_marj), r.vergi_oncesi_kar, onc && onc.vergi_oncesi_kar, et)]));
+        kart('Brüt kâr', zararli(r.brut_kar), 'Marj ' + pct(mm(r.brut_marj)),r.brut_kar, onc && onc.brut_kar, et),
+        kart('FAVÖK', zararli(r.favok), 'Marj ' + pct(mm(r.favok_marj)),r.favok, onc && onc.favok, et),
+        kart('Dönem kârı (vergi öncesi)', zararli(r.vergi_oncesi_kar), 'Marj ' + pct(mm(r.net_marj)),r.vergi_oncesi_kar, onc && onc.vergi_oncesi_kar, et)]));
       govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Gelir tablosu', alt: ayAd(p.baslangic, true) + ' – ' + ayAd(p.bitis, true), govde: gelirTablosu(d, onc) })]));
       var gr = grafikler(s, d); if (gr) govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [gr]));
       if (st.sirket === 'MY' && an) {   

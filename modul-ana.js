@@ -180,7 +180,8 @@
   }
    
   function dmoGecikme(ek) {
-    var v = ek && ek.dmo && ek.dmo.veri, gs = v && Array.isArray(v.geciken_siparisler) ? v.geciken_siparisler : null;
+    var v = ek && ek.dmo && ek.dmo.veri; if (v && MM.dmoGecikmisSuz) v = MM.dmoGecikmisSuz(v);   
+    var gs = v && Array.isArray(v.geciken_siparisler) ? v.geciken_siparisler : null;
     if (!gs) return null;
     var has = {}, adet = 0, gun = 0;
     gs.forEach(function (r) { has[(r.firma || '') + '|' + String(r.hastane || '').trim().toLocaleLowerCase('tr')] = 1; adet += Number(r.kalan_adet) || 0; gun = Math.max(gun, Number(r.gecikme_gun) || 0); });

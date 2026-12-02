@@ -70,6 +70,16 @@
     var gcEt = gunAy(gc.bas) + ' – ' + gunAy(gc.bit);
     var FV = t('FAVÖK', 'EBITDA'), cqEt = cq.yil + ' ' + t('Ç', 'Q') + cq.ceyrek_no;
     var gcSaat = gc.ciro_zamani ? t('Veri saati: ', 'Data time: ') + saatMetni(gc.ciro_zamani) : '';
+     
+    var bc = gc.bos_ciro, ayniDonem = (yil - 1) + ' ' + t('aynı dönem ', 'same period ');
+    function ciroKutular() {
+      var k = [kutu(t('Güncel ciro', 'Current revenue') + ' ' + gcEt, tl(gc.net), ayniDonem + tl(gc.gecen_yil_net) + ' · ' + yon(gc.degisim_yuzde) + (gcSaat ? ' · ' + gcSaat : ''), '')];
+      if (bc) {
+        k.push(kutu(t('Boş ciro', 'Empty-invoice revenue'), tl(bc.bu_yil.bos), ayniDonem + tl(bc.gecen_yil.bos), 'turuncu'));
+        k.push(kutu(t('Boş ciro hariç ciro', 'Revenue excl. empty-invoice'), tl(bc.bu_yil.haric), ayniDonem + tl(bc.gecen_yil.haric) + ' · ' + yon(bc.haric_degisim_yuzde), 'mavi'));
+      }
+      return k;
+    }
     var slaytlar = [];
     function sl(baslik, alt, govde, ozel) { slaytlar.push({ baslik: baslik, alt: alt, govde: govde, ozel: ozel }); }
 
@@ -87,8 +97,7 @@
       kutu(FV, tl(fv.toplam), t('FAVÖK marjı ', 'EBITDA margin ') + pct(mj.favok_2026), 'turuncu'),
       kutu(t('Brüt marj', 'Gross margin'), pct(mj.brut_2026), (yil - 1) + ' ' + t('aynı dönem ', 'same period ') + pct(mj.brut_2025), 'mavi'),
       kutu(t('Varlık büyüklüğü', 'Total assets'), tl(bl.toplam), tarih(d.donem.bilanco_tarihi), 'mavi'),
-      kutu(t('Güncel ciro', 'Current revenue') + ' ' + gcEt, tl(gc.net), (yil - 1) + ' ' + t('aynı dönem ', 'same period ') + tl(gc.gecen_yil_net) + ' · ' + yon(gc.degisim_yuzde) + (gcSaat ? ' · ' + gcSaat : ''), '')
-    ];
+    ].concat(ciroKutular());
     var degisimYon = as.toplam.degisim_yuzde < 0 ? t('altında', 'below') : t('üzerinde', 'above');
     sl(t('Özet', 'Overview'), dnm, [izgara(ozetK),
       madde(1, t(dnm + ' net satış ' + tl(as.toplam.net_2026) + '; ' + (yil - 1) + ' aynı dönemin ' + pct(Math.abs(as.toplam.degisim_yuzde)) + ' ' + degisimYon + ' (' + tl(as.toplam.net_2025) + ').',
@@ -110,7 +119,7 @@
      
     var mxG = Math.max.apply(null, gc.aylar.map(function (a) { return a.net || 0; }));
     sl(t('Güncel ciro', 'Current revenue'), gcEt + ' ' + yil + t(', ' + (yil - 1) + ' aynı dönemle', ', vs same period of ' + (yil - 1)), [
-      izgara([kutu(t('Güncel ciro', 'Current revenue') + ' ' + gcEt, tl(gc.net), gcSaat, 'mavi'), kutu((yil - 1) + ' ' + t('aynı dönem', 'same period'), tl(gc.gecen_yil_net), ''), kutu(t('Değişim', 'Change'), yon(gc.degisim_yuzde), '')]),
+      izgara(ciroKutular()),
       bol(t('Aylık net satış, ', 'Monthly net sales, ') + ay(ayNo(gc.aylar[0].ay), true) + '–' + ay(ayNo(gc.aylar[gc.aylar.length - 1].ay), true) + ' (₺ ' + t('mn', 'm') + ')'),
       h('div', {}, gc.aylar.map(function (a) {
         var son = /^\d{4}-\d{2}-(\d{2})$/.exec(a.bit || ''), kismi = son && son[1] !== '30' && son[1] !== '31' && son[1] !== '28' && son[1] !== '29';

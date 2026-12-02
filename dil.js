@@ -946,6 +946,13 @@
     'Hastane / müşteri': 'Hospital / customer', 'Teslimat / irsaliye': 'Delivery / waybill', 'Tedarikçi': 'Supplier', 'Konteyner': 'Container', 'Makine': 'Machine'
   };
   Object.keys(TAM_8029).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8029[k]; });
+   
+  var TAM_BANKA = {
+    'Banka sunumu': 'Bank presentation', 'Banka sunumu slaytları': 'Bank presentation slides', 'Önceki slayt': 'Previous slide', 'Sonraki slayt': 'Next slide',
+    'Sunum yükleniyor': 'Loading presentation', 'Sunum verisi hazırlanıyor': 'Presentation data is being prepared',
+    'Sunum şu an açılamadı; lütfen sayfayı yenileyin': 'The presentation could not be opened right now; please refresh the page'
+  };
+  Object.keys(TAM_BANKA).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_BANKA[k]; });
   REGEX.unshift([/^— (.+)$/, function (m, r) { return '— ' + cevir(r); }],
     [/^(Hastane \/ müşteri|Sipariş|Teslimat \/ irsaliye|Konteyner|Ürün|Tedarikçi|Belge|İhale|Makine) \((\d+)\)$/, function (m, a, n) { return cevir(a) + ' (' + n + ')'; }]);
    

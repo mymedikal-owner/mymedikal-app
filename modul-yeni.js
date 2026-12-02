@@ -408,7 +408,7 @@
        
       return ' · Kredi listesiyle fark ' + mn(u.fark_tl);
     }
-    var HZ_SEKME =[['ozet', 'Özet'], ['krediler', 'Krediler'], ['takvim', 'Ödeme takvimi'], ['cekler', 'Çekler'], ['dmo', 'DMO alacakları'], ['teminat', 'Teminat'], ['banka', 'Bankalar'], ['limit', 'Limitler'], ['doviz', 'Döviz'], ['kartlar', 'Kredi kartları'], ['kira', 'Kira artışı'], ['sozlesme', 'Sözleşmeler']];
+    var HZ_SEKME =[['ozet', 'Özet'], ['krediler', 'Krediler'], ['takvim', 'Ödeme takvimi'], ['cekler', 'Çekler'], ['dmo', 'DMO alacakları'], ['teminat', 'Teminat'], ['banka', 'Bankalar'], ['limit', 'Limitler'], ['doviz', 'Döviz'], ['kartlar', 'Kredi kartları'], ['kira', 'Kira artışı'], ['sozlesme', 'Sözleşmeler'], ['sunum', 'Banka sunumu']];
     var hzSek = new URLSearchParams(location.search).get('fsekme') || 'ozet', hzCek = 'verilen', hzTur = '', hzCekK = false, hzAy = null, hzDetay = null;
     function f1(n) { return n == null ? '—' : n.toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
     function pbS(pb) { return pb === 'USD' ? '$' : (pb === 'EUR' ? '€' : (!pb || pb === 'TL' ? '₺' : pb)); }    
@@ -520,7 +520,7 @@
       kok.appendChild(gr.ozetSerit(kpiler, { en: 4 }));
       var sek = h('div', { sinif: 'hz-sekme' }), kut = h('div', { sinif: 'ust-bosluk', 'aria-live': 'polite' });
       function sekCiz() { sek.textContent = ''; sek.appendChild(gr.sekmeler(HZ_SEKME, hzSek, function (id) { hzSek = id; sekCiz(); tabCiz(); }, { ad: 'Hazine görünümleri', goster: matchMedia('(max-width: 599px)').matches ? 3 : 4 })); }
-      function tabCiz() { kut.textContent = ''; var f = { ozet: ozetTab, krediler: krediTab, takvim: takvimTab, cekler: cekTab, dmo: dmoTab, teminat: teminatTab, banka: bankaTab, limit: limitTab, doviz: dovizTab, kartlar: kartTab, kira: kiraTab, sozlesme: sozlesmeTab }[hzSek] || ozetTab; kut.appendChild(f()); }
+      function tabCiz() { kut.textContent = ''; var f = { ozet: ozetTab, krediler: krediTab, takvim: takvimTab, cekler: cekTab, dmo: dmoTab, teminat: teminatTab, banka: bankaTab, limit: limitTab, doviz: dovizTab, kartlar: kartTab, kira: kiraTab, sozlesme: sozlesmeTab, sunum: function () { var k = h('div'); if (MM.bankaSunum) MM.bankaSunum.ciz(k); return k; } }[hzSek] || ozetTab; kut.appendChild(f()); }
       kok.appendChild(sek); kok.appendChild(kut); sekCiz(); tabCiz();
       function ozetTab() { var k = h('div'); eski.ozet(k, true); return k; }
        

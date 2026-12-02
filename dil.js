@@ -961,7 +961,7 @@
     'Cezalı süre sonu (en yakın)': 'Penalty period end (nearest)', 'Ek süre': 'Extension', 'Temlik eşiği aşıldı': 'Assignment threshold exceeded'
   };
   Object.keys(TAM_8032).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8032[k]; });
-  REGEX.unshift([/^(\d+) sipariş$/, '$1 orders'],
+  REGEX.unshift([/^(\d+) sipariş$/, function (m, n) { return n + (Number(n) === 1 ? ' order' : ' orders'); }],
     [/^(\d+) sipariş · (\d+) uyarılı$/, '$1 orders · $2 flagged'],
     [/İptal olan hastane (\d+) \(son 90 gün\)/g, 'Hospitals cancelled $1 (last 90 days)'],
     [/Hastane (\d+) \(son 90 gün\)/g, 'Hospitals $1 (last 90 days)'],
@@ -973,6 +973,7 @@
     [/^IKN (.+): ihale satırı yok$/, 'IKN $1: no tender row'],
     [/^Hastaneler \((\d+)\)$/, 'Hospitals ($1)'],
     [/^Açık kaleminde risk etiketi olan hastane: (\d+) \(bugünkü durum; geçmiş teslimat puanı değil\)$/, 'Hospitals with a risk label on an open item: $1 (current status; not a past delivery score)'],
+    [/^Açık kaleminde risk etiketi olan hastane: (\d+)$/, 'Hospitals with a risk label on an open item: $1'],
     [/^Ek süre başvurusu gereken hastane \(başvuru süresi içinde\): (\d+)$/, 'Hospitals needing an extension request (within the application period): $1']);
    
   var TAM_8033 = {
@@ -1003,6 +1004,10 @@
     'Riskli hastane': 'At-risk hospitals',
     'Riskli': 'At-risk',
     'portal saati yok': 'no portal time',
+    'veri saati yok': 'no data time',
+    'Sipariş bilgisi şu an yok': 'Order information not available right now',
+    'DMO toplam': 'DMO total',
+    'Veri eski olabilir.': 'Data may be out of date.',
     'geçmiş verisi yok': 'no past data',
     'Başvuru son günü': 'Application deadline',
     'İptal hakkı: Siparişler ekranında →': 'Cancellation allowance: on the Orders screen →',
@@ -1027,11 +1032,13 @@
     'Siparişin bir bölümü portal listesinin dışındaysa oranlar "veri eksik" yazılır; boş değer sıfır sayılmaz.': 'If part of the order is outside the portal list, rates show "data missing"; an empty value is not counted as zero.'
   };
   Object.keys(TAM_8035).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8035[k]; });
-  REGEX.unshift([/^veri eksik: (.+) itibarıyla$/, 'data missing as of $1'],
+  REGEX.unshift([/^veri eksik: (.+) itibarıyla$/, function (m, z) { return 'data missing as of ' + cevir(z); }],
     [/^(IKN\b.*)$/, function (m, x) { return x.split(' · ').map(function (q) { return q.replace(/^Hastane (\S+)$/, 'Hospitals $1').replace(/^İptal olan hastane (\S+)$/, 'Hospitals with cancellations $1'); }).join(' · '); }],
     [/^veri eksik: (.+) itibarıyla, siparişin bir bölümü portal listesinin dışında$/, function (m, z) { return 'data missing: as of ' + cevir(z) + ', part of the order is outside the portal list'; }],
     [/^(.+): kullanılan (veri yok|\S+) \/ hak (veri yok|\S+) · kalan (veri yok|\S+) · kota aşılmış görünüyor — kesinleşmedi$/, function (m, ad, k, hk, kl) { return cevir(ad) + ': used ' + k + ' / allowance ' + hk + ' · remaining ' + kl + ' · quota appears exceeded — not confirmed'; }],
     [/^(.+): kullanılan (veri yok|\S+) \/ hak (veri yok|\S+) · (veri yok|\S+) aşım$/, function (m, ad, k, hk, as) { return cevir(ad) + ': used ' + k + ' / allowance ' + hk + ' · ' + as + ' over'; }],
+    [/^(MY|DAY|Hepsi) için sipariş yok$/, function (m, f) { return 'No orders for ' + (f === 'Hepsi' ? 'All' : f); }],
+    [/^Veri: MY (.+) · DAY (.+)$/, function (m, a, b) { return 'Data: MY ' + cevir(a) + ' · DAY ' + cevir(b); }],
     [/^Portal: MY (.+) · DAY (.+)$/, function (m, a, b) { return 'Portal data: MY ' + cevir(a) + ' · DAY ' + cevir(b); }],
     [/^geçmiş teslim (.+) gün \((.+)\)$/, function (m, g, k) { return 'past delivery ' + g + ' days (' + cevir(k) + ')'; }],
     [/^geçmiş teslim (.+) gün$/, 'past delivery $1 days'],
@@ -1164,6 +1171,7 @@
     [/^Geçmişi ölçülemeyen: (.+)$/, 'History not measurable: $1'],
     [/^Gecikmiş (\d+) · Riskli (\d+) · Ek süre (\d+)$/, 'Overdue $1 · At-risk $2 · Extension $3']);
   PARCA.push.apply(PARCA, [
+    ['Veri eski olabilir. Değerler güncel olmayabilir. ', 'Data may be out of date. Values may not be current. '],
     ['Portal bilgisi eski olabilir. Değerler güncel olmayabilir. ', 'Portal data may be out of date. Values may not be current. '],
     ['kota grubunda aşım görünüyor — kesinleşmedi', 'quota groups with an apparent overrun, not confirmed'],
     ['grupta aşım görünüyor — kesinleşmedi', 'groups with an apparent overrun, not confirmed'],
@@ -1205,7 +1213,7 @@
     Object.keys(ANA).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = ANA[k]; });
     REGEX.push([/^DMO: (\d+) hastanede sipariş gecikti$/, 'DMO: $1 hospitals with late orders'],
       [/^(.+) adet · en uzun (\d+) gün$/, function (m, a, g) { return a.replace(' milyon', ' million').replace(/^(\d+),(\d+)/, '$1.$2') + ' units · longest ' + g + ' days'; }],
-      [/^(\d+) · (\d+) geciken$/, '$1 · $2 late'], [/^(\d+) sipariş$/, '$1 orders'], [/^(\S+) açık$/, '$1 open'], [/^(\d+) bekliyor$/, '$1 pending'],
+      [/^(\d+) · (\d+) geciken$/, '$1 · $2 late'], [/^(\d+) sipariş$/, function (m, n) { return n + (Number(n) === 1 ? ' order' : ' orders'); }], [/^(\S+) açık$/, '$1 open'], [/^(\d+) bekliyor$/, '$1 pending'],
       [/^(\d+\/\d+) hat$/, '$1 lines'], [/^(\d+) yolda$/, '$1 in transit'], [/^(\d+) süresi geçen$/, '$1 expired']);
   })();
    

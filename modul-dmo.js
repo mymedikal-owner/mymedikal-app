@@ -183,7 +183,7 @@
       var f2 = document.createDocumentFragment();
        
       var fz = o.firmalar || {}, pz = function (f2k) { var z = (fz[f2k] || {}).son_kosu_zamani; return z ? String(z) : null; };
-      var pSaat = function (z) { var m = /[ T](\d{2}):(\d{2})/.exec(z || ''); return m ? m[1] + ':' + m[2] : 'portal saati yok'; };
+      var pSaat = function (z) { var m = /[ T](\d{2}):(\d{2})/.exec(z || ''); return m ? m[1] + ':' + m[2] : 'veri saati yok'; };
       var pYas = function (z) { return z ? MM.yasDk(/(Z|[+-]\d{2}:?\d{2})$/.test(z) ? z : z.replace(' ', 'T') + '+03:00') : null; };
       var yMY = pYas(pz('MY')), yDAY = pYas(pz('DAY')), yler = [yMY, yDAY].filter(function (x) { return x != null; });
       var eski = !yler.length || Math.min.apply(null, yler) > ESKI_DK;
@@ -191,8 +191,8 @@
       var kisa = function (t) { return tarihTR(t).replace(/\.\d{4}$/, ''); };
       var gunc = 'Güncelleme: MY ' + tarihTR((kt.MY || {}).tarih) + ' · DAY ' + tarihTR((kt.DAY || {}).tarih);
        
-      var rozet = h('span', { sinif: 'tazelik-rozet' + (eski && o.ornek !== true ? ' eski' : ''), role: 'status' }, [h('i', { 'aria-hidden': 'true' }), 'Portal: MY ' + pSaat(pz('MY')) + ' · DAY ' + pSaat(pz('DAY'))]);
-      rozet.setAttribute('title', (o.ornek === true ? 'Örnek veri: hastane adları, sipariş numaraları ve tutarlar gerçek değil. ' : '') + (eski && o.ornek !== true ? 'Portal bilgisi eski olabilir. Değerler güncel olmayabilir. ' : '') + gunc);
+      var rozet = h('span', { sinif: 'tazelik-rozet' + (eski && o.ornek !== true ? ' eski' : ''), role: 'status' }, [h('i', { 'aria-hidden': 'true' }), 'Veri: MY ' + pSaat(pz('MY')) + ' · DAY ' + pSaat(pz('DAY'))]);
+      rozet.setAttribute('title', (o.ornek === true ? 'Örnek veri: hastane adları, sipariş numaraları ve tutarlar gerçek değil. ' : '') + (eski && o.ornek !== true ? 'Veri eski olabilir. Değerler güncel olmayabilir. ' : '') + gunc);
       if (o.ornek === true) { rozet.classList.add('ornek'); rozet.insertBefore(h('span', { sinif: 'dm-ornek-ayrac', 'aria-hidden': 'true', metin: '·' }), rozet.firstChild); rozet.insertBefore(h('b', { sinif: 'dm-ornek-et', metin: 'ÖRNEK VERİ' }), rozet.firstChild); }
       f2.appendChild(h('div', { sinif: 'dm-taze-satir' }, [rozet, h('span', { sinif: 'soluk kucuk dm-gunc', title: gunc, metin: 'MY ' + kisa((kt.MY || {}).tarih) + ' · DAY ' + kisa((kt.DAY || {}).tarih) })]));
       return f2;
@@ -570,13 +570,13 @@
       return kap;
     }
     function ozetGoster() {
-      govde.appendChild(sadeEkran());
+      govde.appendChild(ozetSiparisler());   
       var asil = govde, kap = h('div', { sinif: 'dm-sd-eski' }), kuruldu = false;
       var det = h('details', { sinif: 'dm-ayr-det dm-sd-ayrinti' }, [h('summary', { sinif: 'dm-ayr-det-ozet', metin: 'Ayrıntılı özet' }), kap]);
       det.addEventListener('toggle', function () {   
         if (!det.open || kuruldu) return; kuruldu = true;
         var onceki = govde; govde = kap;
-        try { ozetAyrinti(); } finally { govde = onceki; }
+        try { govde.appendChild(sadeEkran()); ozetAyrinti(); } finally { govde = onceki; }
       });
       asil.appendChild(det);
     }
@@ -593,7 +593,6 @@
       });
       if (yuk.as) kutular.push({ baslik: 'Gönderilecek adet (açık sipariş takibi)', deger: say((yuk.as.toplam || {})['kalan_' + sf]), tikla: function () { git('#dmo/acik'); } });
       govde.appendChild(G.ozetSerit(kutular, { en: 4 }));
-      govde.appendChild(acikSiparisBolumu(sf));   
        
       TF_FIRMA = sf; var bugun; try { bugun = bugunKarti(); } finally { TF_FIRMA = null; }
       if (bugun) govde.appendChild(bugun);
@@ -622,7 +621,7 @@
     function mkBul(firma, no) { return (mkListe() || []).filter(function (m) { return m.firma === firma && String(m.dosya_no) === String(no); })[0] || null; }
     function ve(n) { var s = sayi(n); return s == null ? 'veri eksik' : s; }
     function yz(n) { var s = sayi(n, 1); return s == null ? '—' : '%' + s; }
-    function gucunSaat(z) { var m = /[ T](\d{2}):(\d{2})/.exec(z || ''); return m ? m[1] + ':' + m[2] : 'portal saati yok'; }
+    function gucunSaat(z) { var m = /[ T](\d{2}):(\d{2})/.exec(z || ''); return m ? m[1] + ':' + m[2] : 'veri saati yok'; }
     function mkUrun(firma, no) {
       if (!MK_URUN) { MK_URUN = {}; (yuk.v['dmo-ihaleler'].ihaleler || []).forEach(function (i) { var u = MK_URUN[i.firma + '|' + i.dosya_no] = MK_URUN[i.firma + '|' + i.dosya_no] || []; (i.kota_gruplari || []).forEach(function (g) { var a = urunKisa(g.grup_adi || g.urun_turu); if (a && u.indexOf(a) < 0) u.push(a); }); }); }
       return (MK_URUN[firma + '|' + no] || []).join(' / ');
@@ -630,7 +629,7 @@
     function mkOranOgeleri(m) {   
       var k = m.kapsam || {}, o = m.oran || {};
       if (k.tam !== true && k.neden === 'tutar_bos') return h('div', { sinif: 'dm-mk-oranlar dm-mk-eksik kucuk', metin: 'Oran hesaplanmadı: ' + say(k.fiyatsiz_kalem) + ' kalemin birim fiyatı boş' });   
-      if (k.tam !== true) return h('div', { sinif: 'dm-mk-oranlar dm-mk-eksik kucuk', metin: 'veri eksik: ' + (k.portal_zamani ? zamanTR(k.portal_zamani) : 'portal saati yok') + ' itibarıyla' });
+      if (k.tam !== true) return h('div', { sinif: 'dm-mk-oranlar dm-mk-eksik kucuk', metin: 'veri eksik: ' + (k.portal_zamani ? zamanTR(k.portal_zamani) : 'veri saati yok') + ' itibarıyla' });
       var oge = function (ad, d) { return h('span', { sinif: 'dm-mk-oran' }, [ad + ' ', h('strong', { metin: d })]); };
       return h('div', { sinif: 'dm-mk-oranlar kucuk' }, [
         o.irsaliye_eksik === true ? h('span', { sinif: 'dm-mk-oran', metin: 'irsaliye kaydı eksik' }) : oge('İrsaliye', yz(o.irsaliye_yuzde)),
@@ -703,25 +702,18 @@
       return e;
     }
     function mkOzetSatiri(m) {
-      var urun = mkUrun(m.firma, m.dosya_no), k = m.kapsam || {}, o = m.oran || {}, p = m.iptal || {}, r = m.teslimat_riski || {}, tam = k.tam === true, ton = mkTonlu(m).replace(' ', '');
-      var govdeK, altinda = [];
-      if (tam) {
-        var s = [['İrsaliye', o.irsaliye_eksik === true ? null : o.irsaliye_yuzde, 'a', o.irsaliye_eksik === true ? 'kayıt eksik' : null], ['Teslim', o.teslim_yuzde, 'a'], ['Kabul', o.kabul_yuzde, 'a'], ['Kabul bekleyen', o.teslim_muayenesiz_yuzde, 'b']];
-        s.forEach(function (x) { if (x[2] === 'a' && x[1] != null && Number(x[1]) < OZET_ESIK) altinda.push(x[0]); });
-        govdeK = h('div', { sinif: 'dm-pn-cubuklar' }, [h('div', { sinif: 'dm-pn-eksen', 'aria-hidden': 'true' }, [h('span', { sinif: 'dm-pn-eksen-et', metin: '%25 eşik' })])].concat(s.map(function (x) { return pnCubuk(x[0], x[1], x[2], x[3]); })));
-      } else govdeK = h('div', { sinif: 'dm-pn-eksik' }, [h('strong', { metin: '⚠ veri eksik' }), h('span', { metin: k.portal_zamani ? ' · ' + zamanTR(k.portal_zamani) + ' itibarıyla siparişin bir bölümü portal listesinin dışında' : ' · siparişin bir bölümü portal listesinin dışında' })]);
+       
+      var urun = mkUrun(m.firma, m.dosya_no), k = m.kapsam || {}, o = m.oran || {}, r = m.teslimat_riski || {}, tam = k.tam === true, ton = mkTonlu(m).replace(' ', '');
+      var hk = [['İrsaliye', tam && o.irsaliye_eksik !== true ? o.irsaliye_yuzde : null], ['Teslim', tam ? o.teslim_yuzde : null], ['Kabul', tam ? o.kabul_yuzde : null]].map(function (x) {
+        return h('div', { sinif: 'dm-ok-h' }, [sipHalka(x[0], x[1], 64), h('span', { sinif: 'dm-ok-ad', metin: x[0] })]);
+      });
       var et = pnEtiket(m).map(function (t) { return h('span', { sinif: 'dm-pn-et', metin: t }); });
-      if (altinda.length) et.push(h('span', { sinif: 'dm-pn-et alt', metin: '▼ %25 altı: ' + altinda.join(' · ') }));
       return h('a', { href: '#dmo/mektup/' + encodeURIComponent(m.firma) + '/' + encodeURIComponent(m.dosya_no), sinif: 'dm-pn-kart' + (ton ? ' ' + ton : ''), 'aria-label': 'Sipariş ' + sipNo(m) + ' ayrıntısını aç' }, [
-        h('div', { sinif: 'dm-pn-ust' }, [h('div', { sinif: 'dm-pn-baslik' }, [h('strong', { sinif: 'dm-pn-no', metin: sipNo(m) }), h('span', { sinif: 'dm-pn-urun soluk', metin: urun || 'ürün bilgisi yok' })]), h('span', { sinif: 'dm-pn-ok', 'aria-hidden': 'true', metin: '›' })]),
+        h('div', { sinif: 'dm-pn-ust' }, [h('div', { sinif: 'dm-pn-baslik' }, [h('div', { sinif: 'dm-pn-no-sat' }, [firmaRozet(m.firma), h('strong', { sinif: 'dm-pn-no', metin: sipNo(m) })]), h('span', { sinif: 'dm-pn-urun soluk', metin: urun || 'ürün bilgisi yok' })]), h('span', { sinif: 'dm-pn-ok', 'aria-hidden': 'true', metin: '›' })]),
         et.length ? h('div', { sinif: 'dm-pn-etler' }, et) : null,
-        govdeK,
-        h('div', { sinif: 'dm-pn-alt kucuk' }, [
-          m.acik_kalem == null ? h('span', null, ['Açık kalem ', h('strong', { metin: 'veri eksik' })]) : h('span', null, ['Açık kalem ', h('strong', { metin: ve(m.acik_kalem) })]),
-          h('span', null, ['İptal ', h('strong', { metin: ve(p.kullanilan_toplam) }), ' / ', h('strong', { metin: ve(p.hak_toplam) })]),
-          h('span', null, ['Gecikmiş ', h('strong', { metin: ve(r.son_teslimi_gecen_hastane) })]),
-          h('span', null, ['Riskli ', h('strong', { metin: ve(r.gecmise_gore_riskli_hastane) })]),
-          h('span', null, ['Ek süre ', h('strong', { metin: ve(r.ek_sure_basvurusu_gereken_hastane) })])])]);
+        h('div', { sinif: 'dm-ok-buyuk dm-ozet-halkalar' }, hk),
+        tam ? null : h('div', { sinif: 'dm-pn-eksik kucuk soluk', metin: 'veri eksik' }),
+        h('div', { sinif: 'dm-mk-risk kucuk' }, [h('span', { metin: 'Teslimat riski' }), h('span', null, ['Gecikmiş ', h('strong', { metin: ve(r.son_teslimi_gecen_hastane) })]), h('span', null, ['Riskli ', h('strong', { metin: ve(r.gecmise_gore_riskli_hastane) })]), h('span', null, ['Ek süre ', h('strong', { metin: ve(r.ek_sure_basvurusu_gereken_hastane) })])])]);
     }
     function pnKpi(ad, deger, alt, ton, ek) {
       return h('div', { sinif: 'dm-pn-kpi' + (ton ? ' ' + ton : '') }, [ek || null, h('div', { sinif: 'dm-pn-kpi-g' }, [h('span', { sinif: 'dm-pn-kpi-ad', metin: ad }), h('strong', { sinif: 'dm-pn-kpi-de', metin: deger }), alt ? h('small', { sinif: 'dm-pn-kpi-alt soluk', metin: alt }) : null])]);
@@ -745,17 +737,24 @@
         pnKpi('Ortalama kabul', ort == null ? 'veri yok' : '%' + sayi(ort, 1), ort == null ? 'tam veri yok' : kb.length + ' siparişin ortalaması · eşik %' + OZET_ESIK, ort != null && ort < OZET_ESIK ? 'uyari' : '', ort == null ? null : sipHalka('Ortalama kabul', ort, 64)),
         pnKpi('Uyarılı sipariş', String(uy), uy ? 'ek süre / riskli / iptal aşımı' : 'uyarı yok', uy ? 'uyari' : '', uy ? h('span', { sinif: 'dm-pn-kpi-ik', 'aria-hidden': 'true', metin: '⚠' }) : null)]);
     }
-    function acikSiparisBolumu(sf) {   
-      var kap = h('div', { sinif: 'dm-mk-acik dm-pn' }), l = mkListe();
-      kap.appendChild(h('h3', { sinif: 'bolum', metin: 'Açık sipariş mektubu · ' + sf }));
-      if (!l) { kap.appendChild(G.bos({ baslik: 'Açık siparişler: veri eksik' })); return kap; }
-      var acik = l.filter(function (m) { return m.acik_kalem == null || Number(m.acik_kalem) > 0; });   
-      var sat = acik.filter(function (m) { return m.firma === sf; });
-      if (!sat.length) { kap.appendChild(G.bos({ baslik: sf + ' için açık sipariş yok' })); return kap; }
-      kap.appendChild(pnKpiSerit(sat, sf));
-      var uy = sat.filter(function (m) { return mkTonlu(m); }), dg = sat.filter(function (m) { return !mkTonlu(m); });
-      if (uy.length) { kap.appendChild(h('h4', { sinif: 'dm-pn-grup', metin: 'Dikkat gerektirenler (' + uy.length + ')' })); kap.appendChild(h('div', { sinif: 'dm-liste dm-pn-liste' }, uy.map(mkOzetSatiri))); }
-      if (dg.length) { if (uy.length) kap.appendChild(h('h4', { sinif: 'dm-pn-grup', metin: 'Diğer siparişler (' + dg.length + ')' })); kap.appendChild(G.ilkN(dg, mkOzetSatiri, { n: 4, sinif: 'dm-liste dm-pn-liste' })); }
+    
+
+    function ozetSuz() { var v = null; try { v = sessionStorage.getItem('mm-dmo-ozet-suz'); } catch (e) { } return v === 'MY' || v === 'DAY' ? v : 'Hepsi'; }
+    function ozetSiparisler() {
+      var kap = h('div', { sinif: 'dm-ozet-ilk dm-pn' }), l = mkListe(), sf = ozetSuz();
+      if (!l) { kap.appendChild(G.bos({ baslik: 'Sipariş bilgisi şu an yok' })); return kap; }
+      var nMy = l.filter(function (m) { return m.firma === 'MY'; }).length, nDay = l.filter(function (m) { return m.firma === 'DAY'; }).length;
+      kap.appendChild(h('div', { sinif: 'dm-ozet-toplam', role: 'group', 'aria-label': 'DMO toplam' }, [
+        h('div', { sinif: 'dm-ozet-top-ana' }, [h('span', { metin: 'DMO sipariş (MY + DAY)' }), h('strong', { metin: String(l.length) })]),
+        h('div', { sinif: 'dm-ozet-top-alt' }, [h('span', null, [firmaRozet('MY'), ' ', h('strong', { metin: String(nMy) })]), h('span', null, [firmaRozet('DAY'), ' ', h('strong', { metin: String(nDay) })])])]));
+      kap.appendChild(h('div', { sinif: 'dm-ozet-firma', role: 'group', 'aria-label': 'Şirket' }, ['Hepsi', 'MY', 'DAY'].map(function (fa) {
+        return h('button', { type: 'button', sinif: 'dm-ozet-fdugme' + (fa === sf ? ' secili' : ''), 'aria-pressed': fa === sf ? 'true' : 'false', metin: fa, onclick: function () {
+          if (fa === sf) return; try { sessionStorage.setItem('mm-dmo-ozet-suz', fa); } catch (e) { } MK_ACIK = null; ciz(); } });
+      })));
+      var sat = l.filter(function (m) { return sf === 'Hepsi' || m.firma === sf; });
+      if (!sat.length) { kap.appendChild(G.bos({ baslik: sf + ' için sipariş yok' })); return kap; }
+      var sirali = sat.filter(function (m) { return mkTonlu(m); }).concat(sat.filter(function (m) { return !mkTonlu(m); }));
+      kap.appendChild(h('div', { sinif: 'dm-liste dm-pn-liste' }, sirali.map(mkOzetSatiri)));
       return kap;
     }
 

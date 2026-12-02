@@ -284,9 +284,20 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 .dm-mk-iknk { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--yazi); background: var(--yuzey); border: 1px solid var(--cizgi); border-left: 4px solid var(--cizgi); border-radius: var(--r-s); padding: var(--b2) var(--b3); min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
 .dm-mk-iknk.uyari { border-left-color: var(--turuncu); background: var(--turuncu-zemin); }
 .dm-mk-iknk:hover { border-color: var(--vurgu); }
-.dm-mk-iknk-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--b2); }
-.dm-mk-iknk-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: var(--t-s); }
-.dm-mk-iknk-et { display: flex; flex-wrap: wrap; gap: var(--b2); font-size: var(--t-xs); }
+.dm-mk-iknk { box-sizing: border-box; min-width: 0; max-width: 100%; }    
+.dm-mk-iknk > * { min-width: 0; max-width: 100%; }
+.dm-mk-iknl { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.dm-mk-iknk-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--b2); min-width: 0; overflow-wrap: anywhere; }
+.dm-mk-iknk-ad { min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal; font-size: var(--t-s); }
+.dm-mk-iknk-et { display: flex; flex-wrap: wrap; gap: var(--b2); min-width: 0; overflow-wrap: anywhere; font-size: var(--t-xs); }
+ 
+.dm-ozet-toplam { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b2); min-width: 0; margin-bottom: var(--b3); padding: var(--b3); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m); }
+.dm-ozet-top-ana { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--b2); min-width: 0; font-size: var(--t-s); color: var(--yazi2); }
+.dm-ozet-top-ana strong { font-size: var(--t-xl, 22px); line-height: 1.1; color: var(--yazi); font-variant-numeric: tabular-nums; }
+.dm-ozet-top-alt { display: flex; flex-wrap: wrap; gap: var(--b2) var(--b3); min-width: 0; font-size: var(--t-s); }
+.dm-ozet-top-alt > span { display: inline-flex; align-items: center; gap: 4px; }
+#icerik[data-modul="dmo"] .dm-ozet-halkalar { background: none; padding: 0; margin: 0; border: 0; box-shadow: none; }
+.dm-pn-no-sat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); min-width: 0; }
 .dm-mk-say { margin: 0; }
 .dm-mk-say.uyari { color: var(--turuncu); font-weight: 700; }
 .dm-mk-et { font-size: var(--t-xs); font-weight: 700; border-radius: var(--r-t); padding: 1px 8px; background: var(--turuncu-zemin); color: var(--turuncu); }

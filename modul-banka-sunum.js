@@ -71,14 +71,9 @@
     var FV = t('FAVÖK', 'EBITDA'), cqEt = cq.yil + ' ' + t('Ç', 'Q') + cq.ceyrek_no;
     var gcSaat = gc.ciro_zamani ? t('Veri saati: ', 'Data time: ') + saatMetni(gc.ciro_zamani) : '';
      
-    var bc = gc.bos_ciro, ayniDonem = (yil - 1) + ' ' + t('aynı dönem ', 'same period ');
+    var ayniDonem = (yil - 1) + ' ' + t('aynı dönem ', 'same period ');
     function ciroKutular() {
-      var k = [kutu(t('Güncel ciro', 'Current revenue') + ' ' + gcEt, tl(gc.net), ayniDonem + tl(gc.gecen_yil_net) + ' · ' + yon(gc.degisim_yuzde) + (gcSaat ? ' · ' + gcSaat : ''), '')];
-      if (bc) {
-        k.push(kutu(t('Boş ciro', 'Empty-invoice revenue'), tl(bc.bu_yil.bos), ayniDonem + tl(bc.gecen_yil.bos), 'turuncu'));
-        k.push(kutu(t('Boş ciro hariç ciro', 'Revenue excl. empty-invoice'), tl(bc.bu_yil.haric), ayniDonem + tl(bc.gecen_yil.haric) + ' · ' + yon(bc.haric_degisim_yuzde), 'mavi'));
-      }
-      return k;
+      return [kutu(t('Güncel ciro', 'Current revenue') + ' ' + gcEt, tl(gc.net), ayniDonem + tl(gc.gecen_yil_net) + ' · ' + yon(gc.degisim_yuzde) + (gcSaat ? ' · ' + gcSaat : ''), '')];
     }
     var slaytlar = [];
     function sl(baslik, alt, govde, ozel) { slaytlar.push({ baslik: baslik, alt: alt, govde: govde, ozel: ozel }); }

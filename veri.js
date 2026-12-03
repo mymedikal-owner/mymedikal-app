@@ -90,6 +90,19 @@
     return jsonGetir('ornek/' + modul + '/' + dosya + '.json', { cache: 'no-cache' });   
   }
 
+   
+  function yolParca(liste) {
+    var cikti = [];
+    liste.filter(Boolean).forEach(function (p) {
+      String(p).split('/').forEach(function (s) {
+        if (s === '') return;
+        if (s === '.' || s === '..') throw hata('bicim', 'Geçersiz yol');
+        cikti.push(encodeURIComponent(s));
+      });
+    });
+    return cikti.join('/');
+  }
+
   async function graphOku(modul, dosya, graphModul) {
     var a = A();
     if (!a.clientId || !a.tenantId) throw hata('ayar_bekleniyor', 'Giriş henüz açık değil');
@@ -101,7 +114,7 @@
       throw hata('giris_gerekli', 'Giriş yapın');
     }
     if (!a.driveId) throw hata('ayar_bekleniyor', 'Giriş henüz açık değil');
-    var yol = [a.onedriveKok, graphModul || modul, dosya + '.json'].filter(Boolean).map(encodeURIComponent).join('/');   
+    var yol = yolParca([a.onedriveKok, graphModul || modul, dosya + '.json']);   
     
     var graphUrl = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(a.driveId) + '/root:/' + yol, bilgi;
     try {
@@ -167,13 +180,13 @@
    
   async function gorselUrl(klasor, ad) {
     if (DEMO) throw hata('bulunamadi', 'görsel ' + klasor + '/' + ad + ' (demo)');
-    if (kisitli() || !ozelErisim(klasor)) throw hata('giris_gerekli', 'Bu görsel için erişiminiz yok');   
-    if (modAl() !== 'graph') return 'ornek/' + encodeURIComponent(klasor) + '/' + encodeURIComponent(ad);
+    if (kisitli() || !ozelErisim(String(klasor).split('/')[0])) throw hata('giris_gerekli', 'Bu görsel için erişiminiz yok');   
+    if (modAl() !== 'graph') return 'ornek/' + yolParca([klasor, ad]);
     var a = A();
     if (!a.driveId || typeof MMVeri.tokenSaglayici !== 'function') throw hata('giris_gerekli', 'Microsoft girişi yapılmadı');
     var token = await MMVeri.tokenSaglayici();
     if (!token) throw hata('giris_gerekli', 'Microsoft girişi yapılmadı');
-    var yol = [a.onedriveKok, klasor, ad].filter(Boolean).map(encodeURIComponent).join('/');
+    var yol = yolParca([a.onedriveKok, klasor, ad]);
     var bilgi = await jsonGetir('https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(a.driveId) + '/root:/' + yol,
       { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
     var indir = bilgi && bilgi['@microsoft.graph.downloadUrl'];
@@ -182,15 +195,17 @@
   }
 
    
-  async function gorselBlob(klasor, ad) {
+  async function ikiliBlob(klasor, ad, tur) {   
     var u = await gorselUrl(klasor, ad);
     var r;
     try { r = await fetch(u, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch (e) { throw hata('ag', 'Ağ hatası (görsel indirme)'); }
     if (!r.ok) throw hata('ag', 'Sunucu cevabı ' + r.status);
     var b = await r.blob();
-    if (!b || !/^image\//i.test(b.type || '')) throw hata('bicim', 'Bu belge türü uygulamada gösterilemiyor');
-    return b;
+    var uygun = tur === 'pdf' ? /^application\/(pdf|octet-stream)$/i.test(b && b.type || '') : /^image\//i.test(b && b.type || '');
+    if (!b || !uygun) throw hata('bicim', 'Bu belge türü uygulamada gösterilemiyor');
+    return tur === 'pdf' ? b.slice(0, b.size, 'application/pdf') : b;   
   }
+  async function gorselBlob(klasor, ad) { return ikiliBlob(klasor, ad, 'gorsel'); }
 
   
 
@@ -781,6 +796,7 @@
     yuklemeDurum: yuklemeDurum,
     gorselUrl: gorselUrl,
     gorselBlob: gorselBlob,
+    ikiliBlob: ikiliBlob,
     tokenSaglayici: null,
     mod: modAl,
     ozelErisim: ozelErisim,

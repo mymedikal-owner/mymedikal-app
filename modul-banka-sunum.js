@@ -239,6 +239,48 @@
     return h('section', { sinif: 'bs-slayt' + (s.ozel ? ' bs-' + s.ozel : ''), 'aria-label': (s.baslik || t('Kapak', 'Cover')) + ' ' + no + '/' + toplam }, ic);
   }
 
+   
+  var PDF_CSS = '@page{size:A4 landscape;margin:12mm}html,body{background:#fff;color:#111;margin:0}'
+    + '.sy-sayfa{break-after:page;page-break-after:always;break-inside:avoid;background:#fff}.sy-sayfa:last-child{break-after:auto;page-break-after:auto}'
+    + '.sy-ust{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:700 13px Arial,sans-serif}.sy-ust img{inline-size:24px;block-size:24px}'
+    + '.sy-sayfa .bs-slayt{flex:none;inline-size:auto;border:0;box-shadow:none;background:#fff;padding:0}.sy-sayfa .bs-bas img{display:none}'
+    + '.sy-sayfa .bs-izgara,.sy-sayfa .bs-satir,.sy-sayfa table{break-inside:avoid}';
+  function pdfCssTopla(doc) {
+    var s = '';
+    try { for (var i = 0; i < doc.styleSheets.length; i++) { try { var r = doc.styleSheets[i].cssRules; for (var j = 0; j < r.length; j++) s += r[j].cssText + '\n'; } catch (e) {   } } } catch (e2) {   }
+    return s;
+  }
+  function pdfIndir(iz, baslik) {
+    var doc = window.document; if (!doc || !doc.body || !doc.createElement) return;
+    var fr = doc.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    doc.body.appendChild(fr);
+    var cw = fr.contentWindow, d = cw.document; d.open();
+    d.write('<!doctype html><meta charset="utf-8"><title></title><style>' + pdfCssTopla(doc) + '\n' + PDF_CSS + '</style>'); d.close();
+    d.title = baslik;
+    if (d.documentElement && d.documentElement.setAttribute) d.documentElement.setAttribute('data-tema', 'acik');
+    var govde = d.body;
+    Array.prototype.forEach.call(iz.children, function (s) {
+      var sayfa = d.createElement('div'); sayfa.className = 'sy-sayfa';
+      var ust = d.createElement('div'); ust.className = 'sy-ust';
+      var img = d.createElement('img'); img.setAttribute('src', 'marka/logo-isaret.svg'); img.setAttribute('alt', ''); img.setAttribute('width', '24'); img.setAttribute('height', '24');
+      var ad = d.createElement('span'); ad.textContent = 'MY Medikal';
+      ust.appendChild(img); ust.appendChild(ad); sayfa.appendChild(ust);
+      sayfa.appendChild(s.cloneNode(true)); govde.appendChild(sayfa);
+    });
+    var temizle = function () { setTimeout(function () { if (fr.parentNode) fr.parentNode.removeChild(fr); }, 1500); };
+    setTimeout(function () {
+      try { cw.onafterprint = temizle; cw.focus(); cw.print(); } catch (e) {   }
+    }, 400);
+    setTimeout(temizle, 60000);
+  }
+   
+  function pdfDugme(iz, baslik) {
+    if (window.Capacitor || typeof window.print !== 'function') return null;
+    var b = h('button', { type: 'button', sinif: 'bs-dugme bs-pdf', 'aria-label': t('Sunumu PDF olarak indir', 'Download the presentation as PDF'), metin: t('PDF indir', 'Download PDF') });
+    b.addEventListener('click', function () { pdfIndir(iz, baslik); });
+    return b;
+  }
+
   function ciz(kok, d) {
     var slaytlar = build(d), top = slaytlar.length, idx = 0;
     var sayac = h('span', { sinif: 'bs-sayac', 'aria-live': 'polite', metin: '1 / ' + top });
@@ -265,7 +307,7 @@
     });
     iz.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); git(idx - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); git(idx + 1); } });
     kok.appendChild(h('div', { sinif: 'bs' }, [
-      h('div', { sinif: 'bs-ust' }, [d.veri_saati ? h('p', { sinif: 'bs-saat', metin: t('Veri saati: ', 'Data time: ') + saatMetni(d.veri_saati) }) : null, h('div', { sinif: 'bs-gezin' }, [geri, sayac, ileri])]),
+      h('div', { sinif: 'bs-ust' }, [d.veri_saati ? h('p', { sinif: 'bs-saat', metin: t('Veri saati: ', 'Data time: ') + saatMetni(d.veri_saati) }) : null, h('div', { sinif: 'bs-gezin' }, [geri, sayac, ileri, pdfDugme(iz, 'MY Medikal ' + d.donem.yil + ' ' + t('Finansal Görünüm', 'Financial Overview'))])]),
       iz, noktalar
     ]));
     guncelle();

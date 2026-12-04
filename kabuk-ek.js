@@ -173,7 +173,7 @@
       sonuc.push({ x: x, s: s });
     });
     if (MM.ykTani && MM.ykTani(q) && MM.ykErisim && MM.ykErisim()) {   
-      var ykq = q; sonuc.push({ x: { tur: 'YK', ad: 'YK ' + ykq.toLocaleUpperCase('en'), alt: 'Hastane, siparişler ve hareketler tek ekranda', k: ykq, fn: function () { MM.ykAc(ykq); } }, s: -1 });
+      var ykq = q; sonuc.push({ x: { tur: 'YK', ad: /^y[\s_-]*k[\s_-]*$/i.test(ykq) ? 'YK ekranı' : 'YK ' + ykq.toLocaleUpperCase('en'), alt: 'Hastane, siparişler ve hareketler tek ekranda', k: ykq, fn: function () { MM.ykAc(ykq); } }, s: -1 });
     }
     sonuc.sort(function (a, b) { return a.s - b.s; });
     var B = birlesik();   

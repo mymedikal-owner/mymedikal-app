@@ -65,6 +65,7 @@
     var dosyaNoH = null;    
     var dosyaH = null;    
     var urun = '', musF = '', hasF = '', ihF = '';    
+    function acilNo(o) { return o.yk || o.no; }    
     function ihaleNo(o) { return dosyaNoH ? (dosyaNoH[o.yk] || dosyaNoH[o.no] || '') : ''; }    
     function urunMetin(o) { var k = o.kalemler || []; return k.length ? (k[0].tanim || k[0].malzeme || '—') + (k.length > 1 ? ' +' + (k.length - 1) : '') : '—'; }
     function urunGrubu(o) {    
@@ -271,7 +272,7 @@
         { ad: 'Ürün', k: 'urunmetin', csv: urunMetin, deger: urunMetin, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: urunMetin(o) }); } },
         { ad: 'İhale no (sipariş dosya no)', k: 'ihaleno', csv: function (o) { return ihaleNo(o); }, deger: function (o) { return ihaleNo(o); }, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: ihaleNo(o) || 'Bağlı veri yok' }); } },
         { ad: 'İhale tarihi (bağlı veri yok)', k: 'ihaletarih', csv: function () { return ''; }, deger: function () { return ''; }, ciz: function () { return h('span', { sinif: 'sp-hucre-satir', metin: '—' }); } },
-        { ad: 'Durum', k: 'durum', deger: function (o) { return o.gecikme_gun ? 'a' + (1000 - o.gecikme_gun) : (o.durum === 'acik' ? 'b' : o.durum === 'tamam' ? 'c' : 'd'); }, ciz: rozet },
+        { ad: 'Durum', k: 'durum', deger: function (o) { return o.gecikme_gun ? 'a' + (1000 - o.gecikme_gun) : (o.durum === 'acik' ? 'b' : o.durum === 'tamam' ? 'c' : 'd'); }, ciz: function (o) { var a = MM.acil && MM.acil.rozet(acilNo(o), o.sirket); return a ? h('span', { sinif: 'sp-acil-hucre' }, [rozet(o), a]) : rozet(o); } },
         { ad: 'Gecikme (gün)', k: 'gecikme', sag: true, deger: function (o) { return o.gecikme_gun || 0; }, ciz: function (o) { return o.gecikme_gun ? String(o.gecikme_gun) : '—'; } },
         { ad: 'Şirket', k: 'sirket', ciz: function (o) { return o.sirket || '—'; } },
         { ad: 'Tür', k: 'tur_ad', csv: function (o) { return o.tur_ad || '—'; }, ciz: function (o) { var e = alimEtiket(o); return e ? h('div', null, [o.tur_ad, h('div', { sinif: 'sp-hucre-metin kucuk soluk', metin: e })]) : (o.tur_ad || '—'); } },
@@ -308,7 +309,9 @@
       var o = v.siparisler.filter(function (x) { return x.no === no; })[0], f = h('div');
       f.appendChild(G.sayfaBasi({ baslik: 'Sipariş ' + no, kirinti: [['Siparişler', '#siparis'], ['Sipariş ' + no]] }));
       if (!o) { f.appendChild(G.bos({ baslik: 'Sipariş bulunamadı', metin: no + ' numaralı sipariş listede yok.', eylem: { ad: 'Siparişlere dön', fn: function () { location.hash = '#siparis'; } } })); return f; }
-      f.appendChild(h('div', { sinif: 'sp-ayr-ust' }, [rozet(o), h('span', { sinif: 'sp-rozet', metin: o.sirket }), o.tur_ad ? h('span', { sinif: 'sp-rozet', metin: o.tur_ad }) : null, o.yk ? h('span', { sinif: 'soluk kucuk', metin: 'YK/ref: ' + o.yk }) : null, (dosyaNoH && (dosyaNoH[o.yk] || dosyaNoH[o.no])) ? h('span', { sinif: 'soluk kucuk', metin: 'DMO ihale dosya no: ' + (dosyaNoH[o.yk] || dosyaNoH[o.no]) }) : null]));
+      var acilR = MM.acil && MM.acil.rozet(acilNo(o), o.sirket), acilD = MM.acil && MM.acil.dugme(acilNo(o), o.sirket, ciz);    
+      f.appendChild(h('div', { sinif: 'sp-ayr-ust' }, [rozet(o), acilR, h('span', { sinif: 'sp-rozet', metin: o.sirket }), o.tur_ad ? h('span', { sinif: 'sp-rozet', metin: o.tur_ad }) : null, o.yk ? h('span', { sinif: 'soluk kucuk', metin: 'YK/ref: ' + o.yk }) : null, (dosyaNoH && (dosyaNoH[o.yk] || dosyaNoH[o.no])) ? h('span', { sinif: 'soluk kucuk', metin: 'DMO ihale dosya no: ' + (dosyaNoH[o.yk] || dosyaNoH[o.no]) }) : null]));
+      if (acilD) f.appendChild(h('div', { sinif: 'sp-acil-eylem' }, [acilD]));
       var dtAyr = dtMetin(o); if (dtAyr) f.appendChild(h('p', { sinif: 'sp-dt', metin: dtAyr }));
       f.appendChild(h('p', { sinif: 'sp-ayr-musteri', metin: o.teslim_alan || o.musteri }));
       if (o.teslim_alan) f.appendChild(h('p', { sinif: 'kucuk soluk', metin: 'Sipariş veren: ' + o.musteri }));
@@ -527,7 +530,7 @@
         }).catch(function () { });
       } catch (e) { }
     }
-    function yenile() { hata = null; yuk = null; ciz(); yukle().then(function (y) { yuk = y; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); dosyaHaritasi(); }
+    function yenile() { hata = null; yuk = null; ciz(); yukle().then(function (y) { yuk = y; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); dosyaHaritasi(); if (MM.acil) MM.acil.yukle().then(function (ok) { if (ok && canli) ciz(); }); }
     yenile();
     return function () { canli = false; if (musTemiz) musTemiz(); };
   };

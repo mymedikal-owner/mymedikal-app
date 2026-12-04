@@ -172,6 +172,9 @@
       var ad = normal(x.ad), s = ad === tok.join(' ') ? 0 : (ad.indexOf(tok[0]) === 0 ? 1 : (ad.indexOf(tok[0]) >= 0 ? 2 : 3));
       sonuc.push({ x: x, s: s });
     });
+    if (MM.ykTani && MM.ykTani(q) && MM.ykErisim && MM.ykErisim()) {   
+      var ykq = q; sonuc.push({ x: { tur: 'YK', ad: 'YK ' + ykq.toLocaleUpperCase('en'), alt: 'Hastane, siparişler ve hareketler tek ekranda', k: ykq, fn: function () { MM.ykAc(ykq); } }, s: -1 });
+    }
     sonuc.sort(function (a, b) { return a.s - b.s; });
     var B = birlesik();   
     if (B && B.hazir()) B.ara(q).forEach(function (k) {

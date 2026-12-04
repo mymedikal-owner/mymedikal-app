@@ -1181,7 +1181,7 @@
     }
 
      
-    var MUAYENE_AD = { urun_degisimi_yapildi: 'Ürün değişimi yapıldı', itiraz_edildi: 'İtiraz edildi', islem_yapilmadi_sure_doldu: 'İşlem yapılmadı, süre doldu', islem_bekleniyor: 'İşlem bekleniyor' };
+    var MUAYENE_AD = MM.muayeneAd;   
     function muayeneEkrani() {
       var liste = yuk.v['dmo-muayene'].muayene, fk = yuk.v['dmo-ozet'].firmalar || {};
       govde.appendChild(aracKur([FIRMA_GRUP]));

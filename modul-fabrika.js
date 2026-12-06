@@ -156,6 +156,12 @@
       var saatMetin = tarih ? new Date(tarih).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '—';
       var not = h('span', { sinif: 'mk-not', metin: m ? MM.t('Veri saati: ' + saatMetin + (taze ? '' : ' (gecikmeli)')) : MM.t('Veri yok') });
       ozetKap.appendChild(h('div', { sinif: 'mk-rozet-sira' }, [not]));
+      var kCal = 0, kDur = 0, kYok = 0, kN = m ? m.hatlar.length : 0;
+      if (m) m.hatlar.forEach(function (x) { if (!x.taze || x.durum === 'no_data' || x.durum === 'unknown') kYok++; else if (x.durum === 'durdu' || x.durum === 'sorunlu') kDur++; else kCal++; });
+       
+      ozetKap.appendChild(G.karar(m ? kCal + ' / ' + kN + ' ' + MM.t('hat çalışıyor') : MM.t('Hat verisi yok'), null,
+        m ? [kDur > 0 ? { metin: kDur + ' ' + MM.t('duran / sorunlu hat'), tur: 'uyari' } : null, kYok > 0 ? kYok + ' ' + MM.t('hatta veri yok') : null] : null,
+        { ton: !m ? 'uyari' : (kCal === 0 ? 'kritik' : (kDur > 0 || kYok > 0 ? 'uyari' : 'iyi')) }));
       var ks = p && p.kaynak ? p.kaynak : null;
       if (p && (p.ornek === true || (ks && ks.durum === 'ornek'))) ozetKap.appendChild(h('div', { sinif: 'bant sari', role: 'alert' }, [h('strong', { metin: MM.t('ÖRNEK VERİ') }), ' — ' + MM.t('gerçek makine verisi değil')]));
       else if (ks && ks.durum && ks.durum !== 'ok') ozetKap.appendChild(h('div', { sinif: 'bant gri', role: 'status' }, [h('strong', { metin: MM.t('Veri yok') }), ' — ' + (ks.mesaj || ks.durum)]));

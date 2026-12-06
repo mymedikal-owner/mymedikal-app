@@ -520,11 +520,11 @@
       if (hata) { govde.appendChild(G.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: 'Nakliye alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
       if (!yuk) { govde.appendChild(G.iskelet('kart', 4)); return; }
       var v = yuk.veri, dk = MM.yasDk(v.asof), eski = dk == null || dk > ESKI_DK, o = ozet(turSuz(v, turF));
-      if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek kucuk-bant', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
-      if (eski) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — sevkiyat listesi ' + MM.yasMetin(dk) + ' güncellendi.']));
        
       var vs = veriSatiri(v.asof).textContent;
-      ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi · ' + vs }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' })]));
+      ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi · ' + vs }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' }), G.ornekRozet(v)]));
+      if (eski) ust.appendChild(G.karar(T('Veri eski'), null, null, { ton: 'uyari' }));   
+      else ust.appendChild(G.karar(o.gecikmis ? G.say(o.gecikmis) + ' ' + T('gecikmiş sevkiyat') : T('Gecikmiş sevkiyat yok'), o.toplam ? G.say(o.toplam) + ' ' + T('sevkiyat') : null, null, { ton: o.gecikmis ? 'kritik' : 'iyi' }));
       ust.appendChild(h('div', { sinif: 'ust-bosluk nk-sekme' }, [G.sekmeler([['sevk', 'Sevkiyat', !eski && o.gecikmis ? h('span', { sinif: 'cip-sayi', metin: o.gecikmis + ' gecikmiş' }) : null], ['loj', 'Lojistik'], ['gunluk', 'Günlük rapor'], ['kargo', 'Kargo teslim']], gorunum, function (d) { gorunum = d || 'sevk'; try { localStorage.setItem(SEK_ANAHTAR, gorunum); } catch (e) {   } ciz(); }, { ad: 'Ekran bölümü', sinif: 'segment-dugme', goster: 4 })]));
       var turGr = { ad: 'Tür', secenekler: [['', 'Özel + DMO'], ['dmo', 'DMO'], ['ozel', 'Özel (doğrudan temin dahil)']], secili: turF, varsayilan: '', sec: function (d) { turF = d || ''; ciz(); } };
       function turTem() { turF = ''; }
@@ -607,7 +607,7 @@
       var digeri = durum === 'gecikmis' ? [] : liste.filter(function (x) { return x.kova !== 'gecikmis'; });
       if (gec.length) {
          
-        var gk = G.ilkN(gec, kart, { n: Math.min(3, gec.length), sinif: 'tq-liste' });
+        var gk = G.ilkN(gec, kart, { n: Math.min(2, gec.length), sinif: 'tq-liste' });
         alan.appendChild(h('section', { sinif: 'ns-gecikmis ust-bosluk', 'aria-label': T('Gecikmiş sevkiyatlar') }, [h('h3', { sinif: 'bolum' }, [G.ikon('uyari', 18), ' ' + T('Gecikmiş sevkiyatlar') + ' (' + gec.length + ')']),
           gk]));
       }
@@ -624,7 +624,9 @@
       }
        
        
-      if (ent.length) kap.appendChild(G.ilkN(ent, entCiz, { n: Math.max(2, 5 - Math.min(3, gec.length)), sinif: 'tq-liste' }));
+       
+      if (ent.length && gec.length) kap.appendChild(G.acilir(T('Diğer sevkiyatlar'), h('div', null, [G.ilkN(ent, entCiz, { n: 5, sinif: 'tq-liste' })]), { say: digeri.length }));
+      else if (ent.length) kap.appendChild(G.ilkN(ent, entCiz, { n: 3, sinif: 'tq-liste' }));
       else if (!gec.length) kap.appendChild(h('p', { sinif: 'veri-yok', metin: 'Bu filtrede sevkiyat yok.' }));
       alan.appendChild(kap);
        

@@ -6,6 +6,7 @@
   var SEV_AD = { 'yüksek': 'Yüksek', 'orta': 'Orta', 'izle': 'İzleme' }, SEV_SINIF = { 'yüksek': 'yuksek', 'orta': 'orta', 'izle': 'dusuk' };
   var DURUM_AD = { acik: 'Açık', kapali: 'Kapalı' };
 
+  function T2(tr, en) { return EN ? en : tr; }
   function topla(liste, alan) { var o = {}; liste.forEach(function (x) { var d = x[alan] || {}; Object.keys(d).forEach(function (k) { o[k] = (o[k] || 0) + d[k]; }); }); return o; }
   function sirali(o) { return Object.keys(o).filter(function (k) { return o[k] > 0; }).sort(function (a, b) { return o[b] - o[a]; }); }
   function baskin(x) { var t = x.tur_dagilimi_toplam || {}, k = sirali(t); return k.length ? k[0] : null; }
@@ -16,8 +17,8 @@
     var yuk = null, hata = null, canli = true, st = { sec: null, q: '', filtre: 'dikkat', sirket: '', sekme: qsSek === 'oncelik' ? 'oncelik' : 'genel', osec: null };
     var onc = { yuk: null, hata: null };   
     var SAHA = !!(window.MMVeri && window.MMVeri.sahaKip && window.MMVeri.sahaKip());   
-    kok.appendChild(G.sayfaBasi({ baslik: 'Şikâyetler', alt: 'Hastane şikâyetleri ve teslimat sorunları', kirinti: [['Şikâyetler']] }));
-    var ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
+    kok.appendChild(G.sayfaBasi({ baslik: 'Şikâyetler', alt: 'Hastane şikâyetleri ve teslimat sorunları' }));
+    var ust = h('div', { sinif: 'skk-ust' }), govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(ust); kok.appendChild(govde);
 
     function kutu(ad, deger, alt) { return h('div', { sinif: 'ml-kpi' }, [h('div', { sinif: 'ml-kpi-ad', metin: ad }), h('div', { sinif: 'ml-kpi-deger', metin: deger }), alt ? h('div', { sinif: 'ml-kpi-alt', metin: alt }) : null]); }
@@ -34,9 +35,13 @@
     var OLAY_KOL = [['Tarih', function (o) { return o.tarih || ''; }], ['Tür', function (o) { return (o.turler || []).join(', '); }], ['Ürün', function (o) { return (o.urunler || []).join(', '); }], ['Durum', function (o) { return DURUM_AD[o.durum] || ''; }], ['Öncelik', function (o) { return o.oncelik || ''; }], ['Kapanış tarihi', function (o) { return o.kapanis_tarihi || ''; }]];
     function hastaneSatir(x) {
       var b = baskin(x), alt = [(EN ? '12 months: ' : '12 ay: ') + x.sikayet_12ay + (EN ? ' events' : ' olay'), x.sikayet_toplam != null ? (EN ? 'total ' : 'toplam ') + x.sikayet_toplam : null, x.sikayet_per_100_teslimat != null ? G.say(x.sikayet_per_100_teslimat, 1) + (EN ? ' per 100 deliveries' : ' / 100 teslimat') : null, b, x.acik ? x.acik + (EN ? ' open' : ' açık') : null].filter(function (y) { return y != null && y !== ''; }).join(' · ');
-      var el = h('div', { sinif: 's41-satir tikla', role: 'button', tabindex: '0' }, [h('div', { sinif: 'ad', metin: x.ad }), h('div', { sinif: 'sag' }, [h('span', { sinif: 's41-dikkat ' + (SEV_SINIF[x.dikkat_seviye] || 'dusuk'), metin: SEV_AD[x.dikkat_seviye] || 'İzleme' })]), h('div', { sinif: 'alt', metin: alt })]);
-      var ac = function () { st.sec = x.id; ciz(); window.scrollTo && window.scrollTo(0, 0); }; el.addEventListener('click', ac); el.addEventListener('keydown', function (e) { if (e.key === 'Enter') ac(); });
-      return el;
+      var sv = x.dikkat_seviye, ac = function () { st.sec = x.id; ciz(); window.scrollTo && window.scrollTo(0, 0); };
+      return G.satirKart({ baslik: x.ad, rozet: { metin: SEV_AD[sv] || 'İzleme', tur: sv === 'yüksek' ? 'kritik' : (sv === 'orta' ? 'uyari' : null) }, alt: [(EN ? '12 months: ' : '12 ay: ') + x.sikayet_12ay + (EN ? ' events' : ' olay'), x.acik ? x.acik + (EN ? ' open' : ' açık') : null].filter(Boolean).join(' · '), vurgu: sv === 'yüksek' ? 'kritik' : (sv === 'orta' ? 'uyari' : null), tikla: ac });
+    }
+    function hastaneIzgara(gor) {   
+      var kap = h('div', { sinif: 'skk-izgara' }); kap.appendChild(G.kartIzgara(gor.slice(0, 4).map(hastaneSatir), { en: 3 }));
+      if (gor.length > 4) kap.appendChild(G.acilir((EN ? 'Other ' : 'Diğer ') + (gor.length - 4) + (EN ? ' hospitals' : ' hastane'), function () { return G.kartIzgara(gor.slice(4).map(hastaneSatir), { en: 3 }); }));
+      return kap;
     }
     function kartCiz(v, x) {
       var f = document.createDocumentFragment(), T = x.tur_dagilimi_toplam || {};
@@ -47,13 +52,13 @@
         kutu('Açık / kapalı', G.say(x.acik || 0) + ' / ' + G.say(x.kapali || 0), x.p1_olay ? x.p1_olay + (EN ? ' high priority' : ' öncelikli') : null)]));
       if (x.ceza_kesinti_tl || x.iptal_tutar_tl || x.satis_tl_12ay) f.appendChild(h('div', { sinif: 'ust-bosluk s41-kart-ozet' }, [sk('Ceza kesintisi (toplam, MY+DAY)', tl(x.ceza_kesinti_tl)), sk('Ceza kesintisi (12 ay, MY+DAY)', tl(x.ceza_kesinti_12ay_tl)), sk('İptal tutarı', tl(x.iptal_tutar_tl)), sk('Satış (12 ay)', tl(x.satis_tl_12ay))]));
       f.appendChild(h('div', { sinif: 's41-ikili ust-bosluk' }, [
-        G.kart({ baslik: 'Şikâyet türleri', alt: 'Toplam', govde: yatayTur(T, 'var(--s1)') }),
+        G.kart({ baslik: 'Şikâyet türleri', alt: 'Olay sayısına göre', govde: yatayTur(T, 'var(--s1)') }),
         G.kart({ baslik: 'Ürünler', alt: 'Olay sayısına göre', govde: (x.urunler || []).length ? G.yatay(x.urunler.map(function (u) { return { e: u.urun, d: u.olay, renk: 'var(--s2)', etiketDeger: G.say(u.olay) }; }), { maks: x.urunler[0].olay }) : h('p', { sinif: 'soluk', metin: '—' }) })]));
       var ol = (x.olaylar || []).slice().sort(function (a, b) { return String(b.tarih || '').localeCompare(String(a.tarih || '')); });
       if (ol.length) f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Olaylar', alt: 'En yeniden eskiye', eylem: xlSatir('Şikâyet olayları - ' + x.ad, 'Hastane: ' + x.ad, OLAY_KOL, ol), govde: h('div', null, [G.ilkN(ol, function (o) {
         return h('div', { sinif: 's41-satir' }, [h('div', { sinif: 'ad', metin: (o.turler || []).join(', ') || '—' }), h('div', { sinif: 'sag', metin: o.tarih ? S.tarihTR(o.tarih) : '—' }),
           h('div', { sinif: 'alt', metin: [(o.urunler || []).join(', '), DURUM_AD[o.durum] || null, o.oncelik, o.kapanis_tarihi ? (EN ? 'closed ' : 'kapanış ') + S.tarihTR(o.kapanis_tarihi) : null, o.iptal_tutar_tl ? (EN ? 'cancelled ' : 'iptal ') + S.para(o.iptal_tutar_tl) : null].filter(Boolean).join(' · ') })]);
-      }, { n: 8 })]) })]));
+      }, { n: (window.matchMedia && window.matchMedia('(max-width: 599px)').matches) ? 4 : 8 })]) })]));
        
       return f;
     }
@@ -120,13 +125,16 @@
     }
     function genel(v) {
       var f = document.createDocumentFragment(), o = v.ozet || {}, H = (v.hastaneler || []).slice().sort(function (a, b) { return (b.dikkat_skoru || 0) - (a.dikkat_skoru || 0); });
-      f.appendChild(h('div', { sinif: 'skk-ozet' }, [G.ozetSerit([kutu('Son 12 ay olay (açık+kapalı)', G.say(o.olay_12ay), null), kutu('Açık olay (kapanmamış)', G.say(o.acik_olay), null), kutu('Hastane sayısı', G.say(o.hastane_sayisi), null), SAHA ? null : kutu('Ceza kesintisi (toplam, MY+DAY)', tl(o.ceza_toplam_tl), null)].filter(Boolean), { en: 4 })]));
+      var dkt = H.filter(function (x) { return x.dikkat_seviye !== 'izle'; }).length, yuks = H.filter(function (x) { return x.dikkat_seviye === 'yüksek'; }).length;
+      f.appendChild(h('div', { sinif: 'skk-karar' }, [G.karar(dkt + (EN ? ' hospitals need attention' : ' hastane dikkat bekliyor'), (EN ? 'Last 12 months: ' : 'Son 12 ayda ') + G.say(o.olay_12ay) + (EN ? ' events, ' : ' olay, ') + G.say(o.acik_olay) + (EN ? ' open' : ' açık'),
+        yuks ? [{ metin: yuks + (EN ? ' high' : ' yüksek'), tur: 'kritik' }] : [], { ton: yuks ? 'kritik' : (dkt ? 'uyari' : 'iyi') })]));
+      f.appendChild(h('div', { sinif: 'skk-ozet' }, [G.ozetSerit([kutu(T2('Son 12 ay olay', 'Events, 12 months'), G.say(o.olay_12ay), null), kutu(T2('Açık olay', 'Open events'), G.say(o.acik_olay), null), kutu(T2('Hastane sayısı', 'Hospitals'), G.say(o.hastane_sayisi), null), SAHA ? null : kutu(T2('Ceza kesintisi', 'Penalty deductions'), tl(o.ceza_toplam_tl), null)].filter(Boolean), { en: 4 })]));
       f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.segment([['genel', 'Genel görünüm'], ['oncelik', 'Öncelik sırası'], ['dagilim', 'Şikâyet türleri']], st.sekme, function (k) { st.sekme = k; st.osec = null; ciz(); }, { ad: 'Görünüm' })]));
       if (st.sekme === 'oncelik') { f.appendChild(oncelikGorunum()); return f; }
       if (st.sekme === 'dagilim') { f.appendChild(dagilim(v, H)); return f; }
       var dik = H.filter(function (x) { return x.dikkat_seviye !== 'izle'; }), liste = st.filtre === 'dikkat' ? dik : H;
-      f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Dikkat listesi', alt: 'Dikkat skoruna göre sıralı',
-        govde: (function () {
+      f.appendChild(h('div', { sinif: 'ust-bosluk skk-liste' }, [
+        (function () {
           var alan = h('div'), zaman = null;
           function listeYaz() {
             var qn = MM.aramaNorm(st.q.trim()), p = qn ? qn.split(/\s+/) : [];
@@ -136,7 +144,7 @@
             var sat = h('div', { sinif: 'soluk kucuk', style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px' }, [h('span', { metin: G.say(gor.length) + (EN ? ' hospitals' : ' hastane') }), xl]);
             if (xl) xl.style.cssText = 'min-height:28px;margin:-6px 0;padding:0 8px;font-size:12px';
             alan.appendChild(sat);
-            alan.appendChild(gor.length ? G.ilkN(gor, hastaneSatir, { n: 10 }) : G.bos({ baslik: st.q ? 'Eşleşen hastane yok' : 'Dikkat gerektiren hastane yok', metin: st.q ? 'Aramayı ya da süzgeci değiştirin.' : 'Tüm hastaneler izleme seviyesinde.' }));
+            alan.appendChild(gor.length ? hastaneIzgara(gor) : G.bos({ baslik: st.q ? 'Eşleşen hastane yok' : 'Dikkat gerektiren hastane yok', metin: st.q ? 'Aramayı ya da süzgeci değiştirin.' : 'Tüm hastaneler izleme seviyesinde.' }));
           }
           listeYaz();
           var arac = G.aracCubugu({
@@ -145,7 +153,7 @@
               { ad: 'Şirket', secenekler: [['', 'Tümü', H.length], ['MY', 'MY', H.filter(function (x) { return (x.sirketler || []).indexOf('MY') >= 0; }).length], ['DAY', 'DAY', H.filter(function (x) { return (x.sirketler || []).indexOf('DAY') >= 0; }).length]], secili: st.sirket, sec: function (d) { st.sirket = d || ''; listeYaz(); } }], temizle: function () { st.filtre = 'dikkat'; st.sirket = ''; liste = dik; listeYaz(); } }
           });
           return h('div', null, [arac, alan]);
-        })() })]));
+        })()]));
       return f;
     }
     function dagilim(v, H) {

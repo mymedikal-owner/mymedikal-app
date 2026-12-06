@@ -98,6 +98,8 @@
       var s = esl.reduce(function (a, k) { return a + k.serbest; }, 0);
       kart.appendChild(el('div', 'bk-lot-not', 'Okutulan lot ' + sorgu.lot + (esl.length ? ': serbest ' + sayiMetin(s) + ' ' + birim : ': bu malzemede bu lot stok verisinde yok') + (sorgu.skt ? ' · okutulan SKT ' + tarihTR(sorgu.skt) : '')));
     }
+    var ayrinti = el('details', 'bk-acilir');   
+    ayrinti.appendChild(el('summary', 'bk-acilir-baslik', 'Depo ve lot dağılımı (' + kalemler.length + ')'));
     var tbl = el('table', 'bk-tablo');
     var th = el('tr'); ['Depo', 'Lot', 'SKT', 'Serbest'].forEach(function (a, i) { th.appendChild(el('th', i === 3 ? 'sag' : '', a)); });
     tbl.appendChild(ekle(el('thead'), [th]));
@@ -105,12 +107,13 @@
     var gb = el('tbody'), limit = 12;
     sirali.slice(0, limit).forEach(function (k) {
       var tr = el('tr', sorgu.lot && k.lot === sorgu.lot ? 'bk-vurgu' : '');
-      ekle(tr, [el('td', '', k.depo + (k.sirket === 'DAY' ? ' (DAY)' : '')), el('td', '', k.lot || '—'), el('td', '', k.skt ? tarihTR(k.skt) : '—'), el('td', 'sag', sayiMetin(k.serbest))]);
+      ekle(tr, [el('td', '', k.depo), el('td', '', k.lot || '—'), el('td', '', k.skt ? tarihTR(k.skt) : '—'), el('td', 'sag', sayiMetin(k.serbest))]);
       gb.appendChild(tr);
     });
     tbl.appendChild(gb);
-    kart.appendChild(el('div', 'bk-tablo-kap')).appendChild(tbl);
-    if (sirali.length > limit) kart.appendChild(el('div', 'bk-not', '+ ' + (sirali.length - limit) + ' satır daha (Stok bölümünde malzeme koduyla arayın).'));
+    ayrinti.appendChild(el('div', 'bk-tablo-kap')).appendChild(tbl);
+    if (sirali.length > limit) ayrinti.appendChild(el('div', 'bk-not', '+ ' + (sirali.length - limit) + ' satır daha (Stok bölümünde malzeme koduyla arayın).'));
+    kart.appendChild(ayrinti);
     return kart;
   }
 

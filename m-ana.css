@@ -83,8 +83,23 @@
 .ana-sayi b { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -.02em; }
 .ana-sayi span { display: block; font-size: 13px; color: var(--yazi2); margin-top: 4px; }
 .ana-sayi.k { border-left: 5px solid var(--kritik); } .ana-sayi.k b { color: var(--kirmizi); }
-.ana-baslik { font-size: 17px; margin: var(--b5) 0 var(--b3); }
-.ana-liste { display: grid; gap: var(--b2); }
+.ana-baslik { font-size: 17px; margin: var(--b4) 0 var(--b2); }
+.ana-baslik-sira { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b2); margin: var(--b4) 0 var(--b2); }
+.ana-baslik-sira .ana-baslik { margin: 0; }
+.ana-rozet { flex: 0 0 auto; align-self: flex-start; }
+#icerik[data-modul="ana"] .karar { padding: var(--b3); gap: var(--b1); margin-bottom: var(--b2); }
+#icerik[data-modul="ana"] .karar-baslik { font-size: var(--t-l); }
+#icerik[data-modul="ana"] .ana-satir { min-height: 44px; padding: var(--b2) var(--b3); gap: var(--b2); }
+#icerik[data-modul="ana"] .ana-satir small { font-size: 12.5px; }
+#icerik[data-modul="ana"] .ana-bol a { min-height: 48px; padding: var(--b2) var(--b3); gap: 0; }
+#icerik[data-modul="ana"] .ana-bol a b { font-size: 17px; line-height: 1.2; }
+#icerik[data-modul="ana"] .ana-bol a span { font-size: 12.5px; line-height: 1.2; }
+#icerik[data-modul="ana"] .ana-baslik-sira, #icerik[data-modul="ana"] .ana-baslik { margin-top: var(--b3); }
+#icerik[data-modul="ana"] .ana-ayr { margin: var(--b2) 0; }
+#icerik[data-modul="ana"] .ana-satir b { line-height: 1.25; }
+#icerik[data-modul="ana"] .ana-liste { gap: var(--b1); }
+.kart-izgara.ana-bol { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 var(--b2); }
+@media (min-width: 900px) { .kart-izgara.ana-bol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }.ana-liste { display: grid; gap: var(--b2); }
 .ana-satir { display: flex; align-items: center; gap: var(--b3); min-height: 56px; padding: var(--b3) var(--b4); background: var(--yuzey); border: 1px solid var(--cizgi); border-left: 5px solid var(--kritik); border-radius: var(--r-m); box-shadow: var(--golge-1); text-decoration: none; color: inherit; }
 .ana-satir.u { border-left-color: var(--uyari); }
 .ana-satir div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ana-satir b { display: block; } .ana-satir small { color: var(--yazi2); font-size: 13px; }
@@ -93,7 +108,7 @@
 .ana-bol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b2); }
 .ana-bol a { display: flex; flex-direction: column; justify-content: center; min-height: 64px; min-width: 0; padding: var(--b3) var(--b4); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m); text-decoration: none; color: inherit; overflow-wrap: anywhere; }
 .ana-bol a span { font-size: 13px; color: var(--yazi2); } .ana-bol a b { font-size: 20px; } .ana-bol a.k b { color: var(--kirmizi); }
-.ana-ayr { margin: var(--b5) 0 var(--b3); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m); box-shadow: var(--golge-1); }
+.ana-ayr { margin: var(--b3) 0; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m); box-shadow: var(--golge-1); }
 .ana-ayr-ozet { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--b3); min-height: 48px; padding: 0 var(--b4); font-weight: 600; color: var(--vurgu); }
 .ana-ayr-ozet::-webkit-details-marker { display: none; }
 .ana-ayr[open] > .ana-ayr-ozet .ana-ok { transform: rotate(90deg); }

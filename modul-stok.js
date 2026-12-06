@@ -37,9 +37,9 @@
       if (ug === '1001') { var n = MM.aramaNorm(ad || ''); if (n.indexOf('spanc') >= 0) return 'spanc'; if (n.indexOf('batin') >= 0) return 'batin'; if (n.indexOf('gazli bez') >= 0) return 'gazli_bez'; }
       return 'diger';
     }
-    var segKok = h('div', { sinif: 'stk-sek' }), tumu = false, segMod = '';   
-    kok.appendChild(G.sayfaBasi({ baslik: 'Stok', alt: 'Depo, lot ve son kullanma tarihi', kirinti: [['Stok']] }));
-    var ust = h('div'), ozetKok = h('div', { sinif: 'stk-ozet' }), aracKok = h('div'), araKok = h('div'), liste = h('div', { 'aria-live': 'polite' }), govde = h('div');
+    var segKok = h('div', { sinif: 'stk-sek' }), degerKutu = null, tumu = false, segMod = '';   
+    kok.appendChild(G.sayfaBasi({ baslik: 'Stok', alt: 'Depo, lot ve son kullanma tarihi' }));
+    var ust = h('div', { sinif: 'stk-ust' }), ozetKok = h('div', { sinif: 'stk-ozet' }), aracKok = h('div'), araKok = h('div'), liste = h('div', { sinif: 'stk-liste', 'aria-live': 'polite' }), govde = h('div');
     var ARA_YER = T('Kod, ad, lot, EAN ara', 'Code, name, batch, EAN');
     kok.appendChild(ust); kok.appendChild(govde);
     function sifirla() { st.n = ILK; tumu = false; }
@@ -160,8 +160,8 @@
         var t = g[tk], br = Object.keys(t.b).map(function (k) { var b = t.b[k]; return sayiYaz(b[0], k) + ' ' + T('serbest', 'free') + ' · ' + sayiYaz(b[1], k) + ' ' + T('kalite', 'QI') + ' · ' + sayiYaz(b[2], k) + ' ' + T('bloke', 'blocked'); });
         return h('div', { sinif: 'alt' }, [h('strong', { metin: turAd(tk) + ': ' }), Object.keys(t.urun).length + T(' ürün, ', ' products, ') + G.say(t.satir) + T(' satır', ' lines') + (br.length ? ' — ' + br.slice(0, 3).join(' | ') + (br.length > 3 ? ' …' : '') : '')]);
       });
-      var dt = h('details', { sinif: 's41-kart-ozet ust-bosluk' }, [h('summary', {}, [h('strong', { metin: st.tur ? T('Ara toplam — ', 'Subtotal — ') + turAd(st.tur) : T('Ara toplam (türe göre)', 'Subtotal (by material type)') })]), h('div', {}, satirlarEl)]);
-      dt.style.display = 'block'; araKok.appendChild(dt);
+      if (degerKutu) satirlarEl.unshift(degerKutu);
+      araKok.appendChild(G.acilir(st.tur ? T('Tür kırılımı — ', 'By type — ') + turAd(st.tur) : T('Stok değeri ve tür kırılımı', 'Stock value and breakdown by type'), h('div', {}, satirlarEl)));
     }
     var TALEP_DURUM = { acik: [T('Açık', 'Open'), '#b26a00'], kismi: [T('Kısmen siparişe döndü', 'Partly ordered'), '#1565c0'], siparis: [T('Siparişe döndü', 'Ordered'), '#2e7d32'] };
     function talepCiz() {   
@@ -237,9 +237,15 @@
       var sayiSatir = h('div', { sinif: 'soluk kucuk' }, [h('span', { metin: G.say(n) + (u ? T(' ürün', ' products') : (EN ? ' lines' : ' satır')) }), xl]);
       if (xl) { sayiSatir.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px'; xl.style.cssText = 'min-height:28px;margin:-6px 0;padding:0 8px;font-size:12px'; }
       liste.appendChild(sayiSatir);
-      if (!tumu) { liste.appendChild(G.ilkN(u || f, u ? urunCiz : satirCiz, { n: 10, tumuFn: function () { tumu = true; listeCiz(); } })); return; }
-      (u || f).slice(0, st.n).forEach(function (o) { liste.appendChild(u ? urunCiz(o) : satirCiz(o)); });
-      if (n > st.n) liste.appendChild(h('button', { sinif: 'dugme ikincil', type: 'button', metin: 'Daha fazla göster', onclick: function () { st.n += ADIM; listeCiz(); } }));
+      var sira = (u || f).slice().sort(function (a, b) { var x = u ? a.enKalan : a.kalan, y = u ? b.enKalan : b.kalan; return (x == null ? 1e9 : x) - (y == null ? 1e9 : y); });
+      liste.appendChild(G.ilkNKart(sira.slice(0, st.n), u ? urunCiz : kartCiz, { n: 4, digerAd: T('Diğer ' + Math.max(0, Math.min(n, st.n) - 4) + ' kalem', 'Other ' + Math.max(0, Math.min(n, st.n) - 4) + ' items') }));
+      if (n > st.n) liste.appendChild(h('button', { sinif: 'dugme ikincil', type: 'button', metin: T('Daha fazla göster', 'Show more'), onclick: function () { st.n += ADIM; listeCiz(); } }));
+    }
+    function kartCiz(o) {   
+      var rz = null, vg = null, il = null;
+      if (o.kalan != null && o.kalan < 0) { rz = { metin: Math.abs(o.kalan) + (EN ? ' days past' : ' gün geçti'), tur: 'kritik' }; vg = 'kritik'; }
+      else if (o.kalan != null && o.kalan <= 90) { rz = { metin: o.kalan + (EN ? ' days left' : ' gün kaldı'), tur: 'uyari' }; vg = 'uyari'; il = { deger: o.kalan, hedef: 90, ton: 'uyari', etiket: 'SKT' }; }
+      return G.satirKart({ baslik: (o.planda ? '★ ' : '') + adOku(o.ad, o.kod), alt: [o.lotHata ? '⚠' : null, o.kod, o.sirket, o.lot ? 'Lot ' + o.lot : null, T('Serbest ', 'Free ') + sayiYaz(o.serbest, o.birim)].filter(Boolean).join(' · '), rozet: rz, vurgu: vg, ilerleme: il, tikla: function () { partiAyrinti(o).ac(); } });
     }
     function sayiKutu(ad, deger, tikla, not) {
       var el = h('div', { sinif: 's41-sayi' }, [h('small', { metin: ad }), h('b', { metin: deger }), not ? h('small', { sinif: 'stk-not', metin: not }) : null]);
@@ -247,14 +253,14 @@
       return el;
     }
     function ozetCiz(v) {
-      ozetKok.textContent = ''; var o = v.ozet || {}, dgo = degerVeri && degerVeri.deger_ozet, dg = dgo && dgo.toplam_stok_degeri;
+      ozetKok.textContent = ''; degerKutu = null; var o = v.ozet || {}, dgo = degerVeri && degerVeri.deger_ozet, dg = dgo && dgo.toplam_stok_degeri;
       var k = [sayiKutu('Kalem sayısı', G.say(o.kalem_sayisi != null ? o.kalem_sayisi : satirlar.length)),
         sayiKutu('SKT 90 gün içinde', G.say(o.skt_90_gun_icinde), function () { st.skt = 'yaklasan'; sifirla(); aracCiz(yuk.veri); listeCiz(); }),
         sayiKutu('SKT geçmiş', G.say(o.skt_gecmis), function () { st.skt = 'gecmis'; sifirla(); aracCiz(yuk.veri); listeCiz(); }),
         sayiKutu('Yavaş dönen', G.say(o.yavas_donen_kalem))];
       if (dg) {
         var fk = dgo.fiyat_teyit_bekleyen_kalem || 0, dk = dgo.degerlenemeyen_kalem || 0;
-        k.push(sayiKutu('Toplam stok değeri', S.para(dg), null, (fk || dk) ? (EN ? ('Not in the total: ' + G.say(fk) + ' items with price under review, ' + G.say(dk) + ' items without a value') : ('Toplamda yer almayan: fiyatı kontrol edilecek ' + G.say(fk) + ' kalem, değeri girilmemiş ' + G.say(dk) + ' kalem')) : null));
+        degerKutu = (sayiKutu(T('Stok değeri', 'Stock value'), S.para(dg), null, (fk || dk) ? (EN ? ('Excluded: ' + G.say(fk) + ' items with price under review, ' + G.say(dk) + ' items without a value') : ('Hariç: fiyatı kontrol edilecek ' + G.say(fk) + ' kalem, değeri girilmemiş ' + G.say(dk) + ' kalem')) : null));
       }
       ozetKok.appendChild(G.ozetSerit(k, { en: 4 }));
     }
@@ -263,7 +269,7 @@
       var sirk = Object.keys((v.ozet && v.ozet.sirket_kalem) || {}), sayim = function (fn) { return satirlar.filter(fn).length; }, sayG = {};
       satirlar.forEach(function (o) { sayG[o.grup] = (sayG[o.grup] || 0) + 1; });
       var yeniden = function () { sifirla(); listeCiz(); };
-      var gruplar = [{ ad: T('Görünüm', 'View'), secenekler: [['parti', T('Parti detayı', 'Batch detail')], ['urun', T('Ürün toplamı', 'Product totals')], ['talep', T('Satınalma talepleri', 'Purchase requisitions')]], secili: st.gorunum, varsayilan: 'parti', sec: function (k) { st.gorunum = k; yeniden(); } },
+      var gruplar = [{ ad: T('Görünüm', 'View'), secenekler: [['parti', T('Parti detayı', 'Batch detail')], ['urun', T('Ürün bazında', 'By product')], ['talep', T('Satınalma talepleri', 'Purchase requisitions')]], secili: st.gorunum, varsayilan: 'parti', sec: function (k) { st.gorunum = k; yeniden(); } },
         { ad: 'Ürün grubu', secenekler: [['', 'Tümü', G.say(satirlar.length)]].concat(GRUPLAR.map(function (g) { return [g[0], g[1], G.say(sayG[g[0]] || 0)]; })), secili: st.grup, sec: function (k) { st.grup = k; yeniden(); } }];
       if (sirk.length > 1) gruplar.push({ ad: 'Şirket', secenekler: [['', 'Tümü', satirlar.length]].concat(sirk.map(function (s) { return [s, s, sayim(function (o) { return o.sirket === s; })]; })), secili: st.sirket, sec: function (k) { st.sirket = k; yeniden(); } });
       gruplar.push({ ad: 'SKT durumu', secenekler: [['', 'Tüm SKT durumları'], ['yaklasan', 'SKT yaklaşan'], ['gecmis', 'SKT geçmiş']], secili: st.skt, sec: function (k) { st.skt = k; yeniden(); } });

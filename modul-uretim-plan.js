@@ -16,6 +16,7 @@
   function temizle(s) {
     return String(s == null ? '' : s).replace(/teyitsiz/gi, 'kesin değil').replace(/teyit/gi, 'doğrulama').replace(/\bSAP\b\s*/g, '').replace(/\s*\(\s*,?\s*yazışma\s*\)/gi, '').replace(/,\s*yazışma/gi, '').replace(/\s{2,}/g, ' ').trim();
   }
+  var T = function (k) { return MM.t ? MM.t(k) : k; };
   function etiket(m, tur) { return h('span', { sinif: 'etiket' + (tur ? ' ' + tur : ''), metin: m }); }
 
   var PARAM_AD = {
@@ -79,14 +80,16 @@
       var grafikGovde = !ciftler.length ? h('p', { sinif: 'ny-ipucu', metin: 'Hesaplanabilen hat ailesi yok.' })
         : G.yatay(ciftler.map(function (c) { return { e: c.e, d: c.d, etiketDeger: ondalik(c.d) + ' gün' }; }), {});   
       var grafikKart = h('div', { sinif: 'ust-bosluk' }, [G.kart({ sinif: 'up-grafik', baslik: 'Hat ailesi yükü', alt: 'açık işin kaç günlük olduğu', govde: grafikGovde })]);
-      kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Hat aileleri', alt: 'son 10 iş günü ortalaması', govde: G.tablo({ sayfa: 10, bos: 'Hat ailesi yok.', satirlar: aileler, kolonlar: [
+       
+      var hatTablo = G.kart({ baslik: 'Hat aileleri', alt: 'son 10 iş günü ortalaması', govde: G.tablo({ sayfa: 10, bos: 'Hat ailesi yok.', satirlar: aileler, kolonlar: [
         { k: 'etiket', ad: 'Hat ailesi', ciz: function (r) { return r.etiket || AILE_AD[r.aile] || r.aile; } },
         { k: 'acik_uretim_yuku', ad: 'Açık iş', sag: true, tur: 'sayi', ciz: function (r) { return r.acik_uretim_yuku == null ? '—' : G.say(r.acik_uretim_yuku) + ' ' + birimAd(r.birim); } },
         { k: 'son10_ort', ad: 'Günlük ort.', sag: true, tur: 'sayi', ciz: function (r) { return sayiYaz(r.son10_ort); } },
         { k: 'kac_gunluk_is', ad: 'Kaç günlük iş', sag: true, tur: 'sayi', ciz: function (r) { return ondalik(r.kac_gunluk_is); } },
         { k: 'hedef', ad: 'Hedef', sag: true, tur: 'sayi', ciz: hedefHucre },
-        { k: 'olcum_kaynagi', ad: 'Ölçüm', ciz: function (r) { return olcumAd(r.olcum_kaynagi); } }] }) })]));
+        { k: 'olcum_kaynagi', ad: 'Ölçüm', ciz: function (r) { return olcumAd(r.olcum_kaynagi); } }] }) });
       kap.appendChild(grafikKart);
+      kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.acilir(T('Hat aileleri'), hatTablo, { say: aileler.length, acik: !dar })]));
       var mab = null; aileler.forEach(function (a) { if (a.aile === 'mabotex' && a.hatlar && a.hatlar.length) mab = a; });
       if (mab) kap.appendChild(h('details', { sinif: 'ust-bosluk up-acilir' }, [h('summary', { sinif: 'up-ozet', metin: 'Mabotex hatları (' + mab.hatlar.length + ')' }), G.kart({ baslik: 'Mabotex hatları', alt: 'hat bazında', govde: G.tablo({ sayfa: 10, bos: 'Hat yok.', satirlar: mab.hatlar, kolonlar: [
         { k: 'hat', ad: 'Hat' },
@@ -143,12 +146,14 @@
         etiket: s.kapasite_gunluk_koli != null && s.kapasite_durum === 'teyitsiz' ? { metin: 'Kesin değil', tur: 'tahmin' } : null }));
       k.appendChild(G.kpi({ baslik: 'Sterilizasyon kuyruğu', deger: sayiYaz(toplamKoli), birim: toplamKoli == null ? '' : 'koli', ikon: 'stok', alt: toplamPalet == null ? '' : G.say(toplamPalet) + ' palet' }));
       kap.appendChild(k);
-      kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Kuyruk', alt: 'sterilizasyon bekleyen', govde: kuyruk == null ? h('p', { sinif: 'ny-ipucu', metin: 'Kuyruk hesaplanamadı.' }) : G.tablo({ sayfa: 10, bos: 'Kuyrukta ürün yok.', satirlar: kuyruk, kolonlar: [
+      var kuyrukKart = G.kart({ baslik: 'Kuyruk', alt: 'sterilizasyon bekleyen', govde: kuyruk == null ? h('p', { sinif: 'ny-ipucu', metin: 'Kuyruk hesaplanamadı.' }) : G.tablo({ sayfa: 10, bos: 'Kuyrukta ürün yok.', satirlar: kuyruk, kolonlar: [
         { k: 'urun', ad: 'Ürün', ciz: function (r) { return metin(r.urun); } },
         { k: 'koli', ad: 'Koli', sag: true, tur: 'sayi', ciz: function (r) { return sayiYaz(r.koli); } },
         { k: 'palet', ad: 'Palet', sag: true, tur: 'sayi', ciz: function (r) { return sayiYaz(r.palet); } },
         { k: 'teslim_tarihi', ad: 'Teslim', ciz: function (r) { return tarihTR(r.teslim_tarihi); } },
-        { k: 'oncelik', ad: 'Öncelik', ciz: function (r) { return metin(r.oncelik); } }] }) })]));
+        { k: 'oncelik', ad: 'Öncelik', ciz: function (r) { return metin(r.oncelik); } }] }) });
+      var dar2 = window.innerWidth < 600;   
+      kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [kuyruk == null ? kuyrukKart : G.acilir(T('Kuyruk'), kuyrukKart, { say: kuyruk.length, acik: !dar2 })]));
       var on = h('div');
       if (oner == null) on.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Döngü önerisi hesaplanamadı.' }));
       else if (!oner.length) on.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Şu an döngü önerisi yok.' }));
@@ -191,6 +196,20 @@
       return kap;
     }
 
+     
+    function kararSatiri(v) {
+      var aileler = (v.hat_yuku || {}).aileler || [], en = null;
+      aileler.forEach(function (a) { if (a.kac_gunluk_is != null && isFinite(a.kac_gunluk_is) && (!en || a.kac_gunluk_is > en.kac_gunluk_is)) en = a; });
+      var eksik = null;
+      ((v.siparisler || {}).sirketler || []).forEach(function (s) { (s.satirlar || []).forEach(function (r) { if (eksik == null) eksik = 0; if (r.eksik_miktar != null && r.eksik_miktar > 0) eksik++; }); });
+      var kuyruk = (v.sterilizasyon_ic || {}).kuyruk, koli = null;
+      if (kuyruk) { koli = 0; kuyruk.forEach(function (r) { koli += r.koli || 0; }); }
+      var baslik = en ? (en.etiket || AILE_AD[en.aile] || en.aile) + ': ' + ondalik(en.kac_gunluk_is) + ' ' + T('günlük iş') : T('Hat yükü verisi yok');
+      return G.karar(baslik, en ? T('en yüklü hat ailesi') : null, [
+        eksik == null ? null : { metin: G.say(eksik) + ' ' + T('eksiği olan sipariş satırı'), tur: eksik ? 'uyari' : 'iyi' },
+        koli == null ? null : G.say(koli) + ' ' + T('koli sterilizasyon kuyruğunda')], { ton: en ? null : 'uyari' });
+    }
+
     function ciz() {
       ust.textContent = ''; govde.textContent = '';
       if (hata) {
@@ -202,6 +221,7 @@
       if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
       var dk = MM.yasDk(v.uretildi || v.itibariyla);
       if (v.eski === true || dk == null || dk > ESKI_DK) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — son güncelleme ' + MM.yasMetin(dk) + '. Miktarlar güncel olmayabilir.']));
+      ust.appendChild(kararSatiri(v));
       var sek = [['hat', 'Hat yükü'], ['siparis', 'Siparişler'], ['steril', 'Sterilizasyon'], ['deger', 'Değerler']];
       ust.appendChild(G.sekmeler(sek, sekme, function (id) { sekme = id; ciz(); }, { ad: 'Üretim planı görünümleri' }));
       govde.appendChild(sekme === 'siparis' ? siparisler(v) : (sekme === 'steril' ? sterilizasyon(v) : (sekme === 'deger' ? degerler(v) : hatYuku(v))));

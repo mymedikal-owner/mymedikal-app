@@ -365,14 +365,14 @@
     l.sort(function (a, b) { return (b.g == null ? -1 : b.g) - (a.g == null ? -1 : a.g); });
     var govde = h('div', { sinif: 'mh-liste' });
     if (!l.length) govde.appendChild(h('p', { sinif: 'veri-yok', metin: 'Açık düzeltme ricası yok.' }));
-    var gosterN = Math.max(3, l.filter(function (x) { return x.g != null && x.g > 3; }).length);   
-    l.slice(0, gosterN).forEach(function (x) {
-      var ton = x.g == null ? 'gri' : (x.g > 7 ? 'kirmizi' : (x.g > 3 ? 'turuncu' : 'yesil'));
-      govde.appendChild(h('div', { sinif: 'mh-satir', style: '--isaret:' + (TON[ton] || TON.gri)[0] }, [
-        h('div', { sinif: 'mh-satir-ust' }, [h('b', { metin: x.k.konu }), h('span', { sinif: 'soluk kucuk', metin: x.k.sahip_rol })]),
-        rozet(x.g == null ? '—' : x.g + ' gün', ton, 'saat')]));
-    });
-    if (l.length > gosterN) govde.appendChild(h('button', { type: 'button', sinif: 'mini-dugme ms-tumu', onclick: function () { git('duzeltme'); }, metin: 'Tümü (' + l.length + ')' }));
+    else {
+       
+      govde.appendChild(G.ilkNKart(l, function (x) {
+        var vurgu = x.g == null ? null : (x.g > 7 ? 'kritik' : (x.g > 3 ? 'ciddi' : 'iyi'));
+        return G.satirKart({ baslik: x.k.konu, alt: x.k.sahip_rol, rozet: { metin: x.g == null ? '—' : x.g + ' gün', tur: vurgu }, vurgu: vurgu });
+      }, { n: 3, digerAd: 'Diğer ' + Math.max(l.length - 3, 0) + ' düzeltme' }));
+    }
+    if (l.length > 3 && !(window.matchMedia && window.matchMedia('(max-width: 899px)').matches)) govde.appendChild(h('button', { type: 'button', sinif: 'mini-dugme ms-tumu', onclick: function () { git('duzeltme'); }, metin: 'Tümü (' + l.length + ')' }));
     return G.kart({ baslik: 'Açık düzeltme ricaları', govde: govde });
   }
 
@@ -552,14 +552,14 @@
     var yuk = null, hata = null, canli = true;
     var q = new URLSearchParams(location.search).get('msekme'), durum = { sekme: SEKMELER.some(function (s) { return s[0] === q; }) ? q : 'ozet' };
     var maliKok = h('div'), maliTemiz = null, anlikKok = h('div'), anlikTemiz = null, foKok = h('div'), foTemiz = null, tfrsKok = h('div'), tfrsTemiz = null, vukKok = h('div'), vukTemiz = null, perf = null;
-    kok.appendChild(G.sayfaBasi({ baslik: 'Muhasebe', alt: 'Mali tablolar, e-Belge, aktarım, kapanış', kirinti: [['Muhasebe']] }));
+    kok.appendChild(G.sayfaBasi({ baslik: 'Muhasebe', alt: 'Mali tablolar, e-Belge, aktarım, kapanış' }));
     var ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(ust); kok.appendChild(govde);
     function ciz() {
       ust.textContent = ''; govde.textContent = '';
       if (durum.sekme === 'mali' || durum.sekme === 'anlik' || durum.sekme === 'faturaozet' || durum.sekme === 'tfrs' || durum.sekme === 'vuktfrs') {
         var vv = yuk && yuk.veri;
-        govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.sekmeler(SEKMELER.filter(function (s) { return vv ? ((s[0] !== 'kapanis' || vv.kapanis) && (s[0] !== 'mutabakat' || vv.mutabakat)) : (s[0] !== 'kapanis' && s[0] !== 'mutabakat'); }).map(function (s) { return [s[0], s[1], null]; }), durum.sekme, function (id) { durum.sekme = id; ciz(); }, { sinif: 'cip', ad: 'Muhasebe bölümleri', goster: 0 })]));
+        ust.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.sekmeler(SEKMELER.filter(function (s) { return vv ? ((s[0] !== 'kapanis' || vv.kapanis) && (s[0] !== 'mutabakat' || vv.mutabakat)) : (s[0] !== 'kapanis' && s[0] !== 'mutabakat'); }).map(function (s) { return [s[0], s[1], null]; }), durum.sekme, function (id) { durum.sekme = id; ciz(); }, { sinif: 'cip', ad: 'Muhasebe bölümleri', goster: window.matchMedia && window.matchMedia('(max-width: 899px)').matches ? 5 : 0 })]));
         if (durum.sekme === 'anlik') {
           if (!anlikTemiz) anlikTemiz = anlikTab(anlikKok);
           govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [anlikKok]));
@@ -599,6 +599,10 @@
       var git = function (s) { return function () { durum.sekme = s; ciz(); }; };
       var gitSekme = function (s) { durum.sekme = s; ciz(); };
       var ozetMi = durum.sekme === 'ozet';
+      var kgecK = v.kapanis ? v.kapanis.gorevler.filter(function (g) { return g.durum === 'gecikti'; }).length : 0, gibK = gib ? gib.gonderilemez : 0;
+      var ilgiN = (bek || 0) + gibK + kgecK;
+      var kAlt = [bek == null ? null : 'Aktarılmayan ' + bek + ' fatura', gib ? 'GİB engeli ' + gibK + ' belge' : null, v.kapanis ? 'Gecikmiş kapanış ' + kgecK + ' adım' : null].filter(Boolean).join(' · ');
+      if (ozetMi && (bek != null || gib || v.kapanis)) govde.appendChild(G.karar(ilgiN ? 'Muhasebede ' + ilgiN + ' kalem ilgi bekliyor' : 'Muhasebede bekleyen kalem yok', kAlt, [], { ton: (kontrol || gibK || kgecK) ? 'uyari' : 'iyi' }));
       if (ozetMi) govde.appendChild(aramaKutusu(v, gitSekme));
       var kgec = v.kapanis ? v.kapanis.gorevler.filter(function (g) { return g.durum === 'gecikti'; }).length : null;
       var ucuncu = ozetMi
@@ -608,7 +612,7 @@
         G.kpi({ baslik: 'Aktarılmayan', deger: bek == null ? '—' : String(bek), birim: bek == null ? 'veri yok' : 'fatura', ikon: 'belge', durum: kontrol ? 'kritik' : (bek == null ? 'yok' : null), alt: bek == null ? 'veri yok' : (kontrol ? kontrol + ' tanesi kontrol gerektirir' : 'tamamı kural gereği bekliyor'), tikla: git('aktarim') }),
         G.kpi({ baslik: 'GİB engeli', deger: gib ? String(gib.gonderilemez) : '—', birim: gib ? 'belge' : 'veri yok', ikon: 'uyari', durum: gib ? (gib.gonderilemez ? 'kritik' : null) : 'yok', alt: gib ? tarihTR(gib.tarih) + ' kontrolü · ' + gib.gonderilebilir + ' gönderilebilir' : 'veri yok', tikla: git('ebelge') }),
         ucuncu]));
-      var sek =h('div', { sinif: 'ust-bosluk' }, [G.sekmeler(SEKMELER.filter(function (s) { return (s[0] !== 'kapanis' || v.kapanis) && (s[0] !== 'mutabakat' || v.mutabakat); }).map(function (s) { return [s[0], s[1], null]; }), durum.sekme, function (id) { durum.sekme = id; ciz(); }, { sinif: 'cip', ad: 'Muhasebe bölümleri', goster: 0 })]);
+      var sek =h('div', { sinif: 'ust-bosluk' }, [G.sekmeler(SEKMELER.filter(function (s) { return (s[0] !== 'kapanis' || v.kapanis) && (s[0] !== 'mutabakat' || v.mutabakat); }).map(function (s) { return [s[0], s[1], null]; }), durum.sekme, function (id) { durum.sekme = id; ciz(); }, { sinif: 'cip', ad: 'Muhasebe bölümleri', goster: window.matchMedia && window.matchMedia('(max-width: 899px)').matches ? 5 : 0 })]);
       govde.appendChild(sek);
       if ((durum.sekme === 'kapanis' && !v.kapanis) || (durum.sekme === 'mutabakat' && !v.mutabakat)) durum.sekme = 'ebelge';
       if (ozetMi) {

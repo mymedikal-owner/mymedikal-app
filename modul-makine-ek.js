@@ -644,15 +644,15 @@
       sonFire = !fv.length ? null : (fAg > 0
         ? fv.reduce(function (t, x) { return t + x.fire_yuzde * (x.uretilen > 0 ? x.uretilen : 0); }, 0) / fAg
         : fv.reduce(function (t, x) { return t + x.fire_yuzde; }, 0) / fv.length);
-      digerKok.appendChild(kart('Gün sonu tahmini', 'tahmin · bugünkü hıza göre, ölçüm değil', tahminBolum(d.tahmin)));
+      digerKok.appendChild(G.acilir(MM.t('Gün sonu tahmini'), kart('Gün sonu tahmini', 'tahmin · bugünkü hıza göre, ölçüm değil', tahminBolum(d.tahmin)), { say: (d.tahmin || []).length }));
       dokumaKok.textContent = '';
       try { var dv = dokumaGecerli(d); if (dv) dokumaKok.appendChild(dokumaKart(dv, dokumaDurum)); } catch (e) { dokumaKok.textContent = ''; }    
       gecmisUst.textContent = '';
       gecmisUst.appendChild(kart('OEE kırılımı', null, oeeBolum(d.oee)));
-      gecmisUst.appendChild(kart('Makine bazında fire', 'makinenin bildirdiği oran', fireBolum(d.fire)));
+      gecmisUst.appendChild(G.acilir(MM.t('Makine bazında fire'), kart('Makine bazında fire', 'makinenin bildirdiği oran', fireBolum(d.fire)), { say: (d.fire || []).length }));
       durusKok.appendChild(kart('Duruş nedenleri', 'Vardiya bazlı Pareto', paretoBolum(d.pareto)));
-      durusKok.appendChild(kart('Vardiya zaman şeridi', null, seritBolum(d.serit)));
-      durusKok.appendChild(kart('Alarm geçmişi', 'Son 24 saat · vardiya', alarmBolum(d.alarm_24s)));
+      durusKok.appendChild(G.acilir(MM.t('Vardiya zaman şeridi'), kart('Vardiya zaman şeridi', null, seritBolum(d.serit))));
+      durusKok.appendChild(G.acilir(MM.t('Alarm geçmişi'), kart('Alarm geçmişi', 'Son 24 saat · vardiya', alarmBolum(d.alarm_24s)), { say: alarmToplam(d.alarm_24s) }));
       MM.makineEkDurum = { alarm: alarmToplam(d.alarm_24s) };   
       window.dispatchEvent(new Event('mm-makine-ek'));
     }

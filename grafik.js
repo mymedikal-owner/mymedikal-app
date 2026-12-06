@@ -637,6 +637,96 @@
     return h('span', { sinif: 'tazelik-rozet' + (eski ? ' eski' : ''), role: 'status' }, [h('i', { 'aria-hidden': 'true' }), metin]);
   }
 
+   
+  
+
+  function p0Yok(v) { return v == null || v === ''; }
+  function p0Bos() { return bos({ baslik: T('Kayıt yok.'), tur: 'veri' }); }
+  function p0Rozet(r, sinif) {   
+    var nesne = r !== null && typeof r === 'object';
+    return h('span', { sinif: sinif + (nesne && r.tur ? ' d-' + r.tur : ''), metin: String(nesne ? r.metin : r) });
+  }
+
+   
+  function karar(baslik, alt, rozetler, o) {
+    o = o || {};
+    if (p0Yok(baslik)) return p0Bos();
+    var roz = (rozetler || []).filter(function (r) { return !p0Yok(r) && !(typeof r === 'object' && p0Yok(r.metin)); }).slice(0, 3);
+    return h('section', { sinif: 'karar' + (o.ton ? ' ton-' + o.ton : '') }, [
+      h('h2', { sinif: 'karar-baslik', metin: String(baslik) }),
+      p0Yok(alt) ? null : h('p', { sinif: 'karar-alt', metin: String(alt) }),
+      roz.length ? h('div', { sinif: 'karar-rozet', role: 'list' }, roz.map(function (r) { var e = p0Rozet(r, 'karar-rozet-oge'); e.setAttribute('role', 'listitem'); return e; })) : null]);
+  }
+
+   
+  function ilerleme(o) {
+    o = o || {};
+    var d = o.deger, hd = o.hedef;
+    if (p0Yok(d) || p0Yok(hd) || isNaN(Number(d)) || isNaN(Number(hd)) || Number(hd) <= 0) return h('span', { sinif: 'ilerle bos', metin: '—' });
+    var yz = Math.round(Math.max(0, Math.min(100, Number(d) / Number(hd) * 100))), metin = say(Number(d)) + ' / ' + say(Number(hd));
+    return h('span', { sinif: 'ilerle' + (o.ton ? ' ton-' + o.ton : '') }, [
+      h('span', { sinif: 'ilerle-yol', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': yz, 'aria-valuetext': metin, 'aria-label': p0Yok(o.etiket) ? null : String(o.etiket) }, [h('span', { sinif: 'ilerle-dolu', style: 'width:' + yz + '%' })]),
+      h('span', { sinif: 'ilerle-metin', metin: (p0Yok(o.etiket) ? '' : o.etiket + ' ') + metin })]);
+  }
+
+  
+
+  function satirKart(o) {
+    o = o || {};
+    if (p0Yok(o.baslik)) return p0Bos();
+    var ic = [
+      h('span', { sinif: 'satir-kart-ust' }, [h('span', { sinif: 'satir-kart-baslik', metin: String(o.baslik) }), p0Yok(o.rozet) ? null : p0Rozet(o.rozet, 'satir-kart-rozet')]),
+      p0Yok(o.alt) ? null : h('span', { sinif: 'satir-kart-alt', metin: String(o.alt) })];
+    var al = (o.alanlar || []).filter(function (a) { return a && a.length; });
+    if (al.length) ic.push(h('span', { sinif: 'satir-kart-alanlar' }, al.map(function (a) {
+      return h('span', { sinif: 'satir-kart-alan' }, [h('span', { sinif: 'satir-kart-etiket', metin: String(a[0]) }), ' ', h('span', { sinif: 'satir-kart-deger', metin: p0Yok(a[1]) ? '—' : String(a[1]) })]);
+    })));
+    if (o.ilerleme) ic.push(ilerleme(o.ilerleme));
+    var sin = 'satir-kart' + (o.vurgu ? ' v-' + o.vurgu : '') + (o.tikla ? ' tikla' : '');
+    return o.tikla ? h('button', { type: 'button', sinif: sin, onclick: o.tikla }, ic) : h('div', { sinif: sin }, ic);
+  }
+
+   
+  function kartIzgara(ogeler, o) {
+    o = o || {};
+    var en = Math.max(1, Math.min(4, Math.round(o.en || 3))), liste = (ogeler || []).filter(function (x) { return x != null; });
+    if (!liste.length) return p0Bos();
+    var kap = h('div', { sinif: 'kart-izgara en-' + en, style: '--kolon-en:' + en });
+    liste.forEach(function (x) { kap.appendChild(x && x.nodeType ? x : h('div', { metin: String(x) })); });
+    return kap;
+  }
+
+   
+  function acilir(baslik, icerikKurucu, o) {
+    o = o || {};
+    var d = h('details', { sinif: 'acilir-bolum acilir-p0' }, [h('summary', null, [h('span', { sinif: 'acilir-baslik', metin: String(baslik) }), p0Yok(o.say) ? null : h('span', { sinif: 'cip-sayi', metin: '(' + o.say + ')' })])]);
+    if (o.acik) d.setAttribute('open', '');
+    var ic = typeof icerikKurucu === 'function' ? icerikKurucu() : icerikKurucu;
+    if (ic && ic.nodeType) d.appendChild(ic);
+    return d;
+  }
+
+   
+  function ilkNKart(ogeler, kurucu, o) {
+    o = o || {};
+    var n = o.n || 4, liste = (ogeler || []).filter(function (x) { return x != null; });
+    if (!liste.length) return p0Bos();
+    var yap = function (x, i) { return kurucu(x, i); }, kap = h('div', { sinif: 'ilkn-kart' });
+    kap.appendChild(h('div', { sinif: 'ilkn-kart-liste' }, liste.slice(0, n).map(yap)));
+    if (liste.length > n) {
+      var kalan = liste.slice(n);
+      kap.appendChild(acilir(o.digerAd || T('Diğer ' + kalan.length + ' kalem'), h('div', { sinif: 'ilkn-kart-liste' }, kalan.map(function (x, i) { return kurucu(x, n + i); }))));
+    }
+    return kap;
+  }
+
+   
+  function ornekRozet(v) {
+    if (!(v === true || (v && v.ornek === true))) return null;
+    return h('span', { sinif: 'etiket ornek ornek-rozet', role: 'status', metin: T('ÖRNEK VERİ') });
+  }
+   
+
   window.MM = window.MM || {};
-  window.MM.gr = { tarihUyar: tarihUyar, tabloOku: tabloOku, pdfDugme: pdfDugme, disaAktarCubugu: disaAktarCubugu, kaynakEtiket: kaynakEtiket, ozetSerit: ozetSerit, segment: segment, aracCubugu: aracCubugu, sheet: sheet, ilkN: ilkN, tazelik: tazelik, excelDugme: excelDugme, veriTablo: veriTablo, h: h, s: s, say: say, kisa: kisa, ikon: ikon, ipucu: ipucu, spark: spark, delta: delta, kpi: kpi, kart: kart, duzTablo: duzTablo, cubuk: cubuk, cizgi: cizgi, yatay: yatay, pareto: pareto, lejant: lejant, iskelet: iskelet, bos: bos, tablo: tablo, cipler: cipler, sekmeler: sekmeler, sayfali: sayfali, sayfaBasi: sayfaBasi, gecis: gecis, bolumGecis: bolumGecis, IK: IK };
+  window.MM.gr = { karar: karar, satirKart: satirKart, kartIzgara: kartIzgara, ilerleme: ilerleme, acilir: acilir, ilkNKart: ilkNKart, ornekRozet: ornekRozet, tarihUyar: tarihUyar, tabloOku: tabloOku, pdfDugme: pdfDugme, disaAktarCubugu: disaAktarCubugu, kaynakEtiket: kaynakEtiket, ozetSerit: ozetSerit, segment: segment, aracCubugu: aracCubugu, sheet: sheet, ilkN: ilkN, tazelik: tazelik, excelDugme: excelDugme, veriTablo: veriTablo, h: h, s: s, say: say, kisa: kisa, ikon: ikon, ipucu: ipucu, spark: spark, delta: delta, kpi: kpi, kart: kart, duzTablo: duzTablo, cubuk: cubuk, cizgi: cizgi, yatay: yatay, pareto: pareto, lejant: lejant, iskelet: iskelet, bos: bos, tablo: tablo, cipler: cipler, sekmeler: sekmeler, sayfali: sayfali, sayfaBasi: sayfaBasi, gecis: gecis, bolumGecis: bolumGecis, IK: IK };
 })();

@@ -717,6 +717,18 @@
   };
   Object.keys(TAM_GECE).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_GECE[k]; });
    
+  var TAM_P1 = {
+    'Verisi eksik siparişler': 'Orders with incomplete data', 'İptal aşımı': 'Cancellation overrun', 'Uyarı': 'Warning', 'Uyarı yok': 'No warnings', 'Dikkat gereken sipariş yok': 'No orders need attention',
+    'Tüm siparişler (tablo)': 'All orders (table)', 'Ürün': 'Product', 'İstenen teslim': 'Requested delivery', 'İrsaliye': 'Delivery note', 'Fatura': 'Invoice', 'Tutar': 'Amount', 'İhale no': 'Tender no.', 'Doğrudan temin': 'Direct procurement',
+    'Müşteri sıralamaları': 'Customer rankings', 'Müşteri listesi': 'Customer list', 'Son sipariş': 'Last order', '12 ay': '12 months', 'Bu yıl': 'This year', 'Geçen yıl': 'Last year',
+    'Süresi geçti': 'Expired', 'Bugün': 'Today', 'Son tarih': 'Deadline', 'Durum': 'Status', 'Kalem': 'Item', 'İhale': 'Tender', 'Tamamlandı': 'Completed'
+  };
+  Object.keys(TAM_P1).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_P1[k]; });
+  REGEX.splice.apply(REGEX, [0, 0].concat([
+    [/^(\d+) siparişte dikkat gereken var$/, '$1 orders need attention'], [/^Uyarılı (\d+)$/, 'Warnings: $1'], [/^Diğer (\d+) sipariş$/, 'Other $1 orders'], [/^Sipariş (\S+)$/, 'Order $1'],
+    [/^Geciken (\d+) gün$/, 'Overdue $1 days'], [/^(\d+) gün kaldı$/, '$1 days left'], [/^Depo ve lot dağılımı \((\d+)\)$/, 'Warehouse and lot breakdown ($1)']
+  ]));
+   
   REGEX.splice.apply(REGEX, [0, 0].concat([
     [/^Siparişleri gör \((\d+)\)$/, 'View orders ($1)'], [/^Mabotex hatları \((\d+)\)$/, 'Mabotex lines ($1)'], [/^Tümünü gör \((\d+)\)$/, 'See all ($1)'], [/^İhale bazında \((\d+)\)$/, 'By tender ($1)'],
     [/^Veri yok: bu ihalenin sevk satırı kaynakta yok \((\S+) sipariş kayıtlı\)\.?$/, 'No data: this tender has no dispatch lines in the source ($1 orders on record).'],
@@ -732,6 +744,23 @@
     [/^adet toplam bekliyor · (\S+) sipariş$/, 'units waiting in total · $1 orders'], [/^Ürün bazında bekleyenler \((\S+) ürün\)$/, 'Waiting by product ($1 products)'], [/^(\S+) milyon$/, '$1 million'], [/^(\d+) gün$/, '$1 days'], [/(\S+) adet$/, '$1 units'],
     [/(\S+) gün geçti/g, '$1 days overdue'], [/(\S+) gün kaldı/g, '$1 days left'], [/ · içinde (\S+) tahmin \(ölçüm değil\)/g, ' · of which $1 estimated (not measured)'], [/ · makine ölçümü/g, ' · machine measurement'],
     [/^Plan tarihi: bugün \(/, 'Planned date: today ('], [/^Plan tarihi: tümü$/, 'Planned date: all'], [/(^| · )İhale: /g, '$1Tender: '], [/^Şikâyet olayları - /, 'Complaint events - ']
+  ]));
+   
+  var TAM_P2 = {
+    'Diğer lotlar': 'Other lots', 'Diğer ürünler': 'Other products', 'Diğer sevkiyatlar': 'Other shipments', 'Depoda': 'In warehouse', 'Sevk edildi': 'Shipped', 'Son 7 gün hareket': 'Last 7 days movement',
+    'Depo verisi yok': 'No warehouse data', 'Veri eski': 'Data is old', 'adet': 'units', 'Gecikmiş sevkiyat yok': 'No late shipments', 'Önceki bildirimler': 'Earlier notifications', 'Önceki gönderimler': 'Earlier submissions',
+    'Makine, ürün, lot (isteğe bağlı)': 'Machine, product, lot (optional)', 'Hat verisi yok': 'No line data', 'Süresi geçen belge yok': 'No expired documents', 'Tarihi bilinmiyor': 'Date unknown',
+    'eksiği olan sipariş satırı': 'order lines with shortages', 'Hat yükü verisi yok': 'No line load data', 'en yüklü hat ailesi': 'busiest line family', 'günlük iş': 'days of work', 'Hat aileleri': 'Line families', 'Kuyruk': 'Queue',
+    'Gün sonu tahmini': 'End-of-day forecast', 'Makine bazında fire': 'Waste by machine', 'Vardiya zaman şeridi': 'Shift timeline', 'Alarm geçmişi': 'Alarm history'
+  };
+  Object.keys(TAM_P2).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_P2[k]; });
+  REGEX.splice.apply(REGEX, [0, 0].concat([
+    [/^(\d+) lot depoda$/, '$1 lots in warehouse'], [/^(\d+) parti kalite kararı bekliyor$/, '$1 batches awaiting quality decision'], [/^(\d+) gecikmiş sevkiyat$/, '$1 late shipments'],
+    [/^(\d+) sevkiyat$/, function (m, n) { return n + (Number(n) === 1 ? ' shipment' : ' shipments'); }], [/^(\d+) konteyner yolda$/, '$1 containers on the way'], [/^(\d+) bu hafta varacak$/, '$1 arriving this week'],
+    [/^(\d+) serbest süresi dolan$/, '$1 past free time'], [/^(\d+) \/ (\d+) hat çalışıyor$/, '$1 / $2 lines running'], [/^(\d+) duran \/ sorunlu hat$/, '$1 stopped / problem lines'], [/^(\d+) hatta veri yok$/, '$1 lines without data'],
+    [/^(\d+) belge süresi geçti$/, function (m, n) { return n + (Number(n) === 1 ? ' document expired' : ' documents expired'); }], [/^(\d+) belge 7 gün içinde bitiyor$/, '$1 documents expire within 7 days'],
+    [/^(\d+) belgenin tarihi bilinmiyor$/, '$1 documents with unknown date'], [/^(.+): ([\d.,]+) günlük iş$/, '$1: $2 days of work'], [/^(\d+) eksiği olan sipariş satırı$/, '$1 order lines with shortages'],
+    [/^(\d+) koli sterilizasyon kuyruğunda$/, '$1 boxes in sterilisation queue']
   ]));
   [['tümü', 'all'], [' · son teslim ', ' · delivery deadline '], ['Şirket: ', 'Company: '], ['Tür: ', 'Type: '], ['Müşteri: ', 'Customer: '], ['Arama: ', 'Search: '], ['Dönem: ', 'Period: '], ['Ürün grubu: ', 'Product group: '], ['İşaret: ', 'Flag: '], ['varış: ', 'arrival: '],
    ['Sıradaki varış: ', 'Next arrival: '], ['Durum: ', 'Status: '], ['Hedef tarih = kaynaktaki son teslim tarihi (ayrı bir hedef tarihi alanı yok).', 'Target date = last delivery date in the source (there is no separate target date field).']].forEach(function (p) { PARCA.push(p); });
@@ -1243,6 +1272,30 @@
   REGEX.push([/^(\d{4}) Ç(\d)(?:–Ç(\d))?( \(tam yıl\))?$/, function (m, y, a, b, t) { return y + ' Q' + a + (b ? '–Q' + b : '') + (t ? ' (full year)' : ''); }],
     [/^(\d{4}) Ç(\d)(?:–Ç(\d))?, (.+) sonuna kadar$/, function (m, y, a, b, ay) { return y + ' Q' + a + (b ? '–Q' + b : '') + ', through ' + ay; }],
     [/^(.+) zarar$/, '$1 loss']);
+   
+  var TAM_P0 = { 'ÖRNEK VERİ': 'SAMPLE DATA', 'kalem': 'items' };
+  Object.keys(TAM_P0).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_P0[k]; });
+  REGEX.unshift([/^Diğer (\d+) kalem$/, 'Other $1 items']);
+   
+  var TAM_P3 = { 'Muhasebede bekleyen kalem yok': 'No items waiting in accounting', 'Mali tablolar, e-Belge, aktarım, kapanış': 'Financial statements, e-Document, posting, closing', 'Dönem seç': 'Select period', 'Aylık FAVÖK': 'Monthly EBITDA', 'Önemli sapmalar': 'Key variances', 'Gelir tablosu': 'Income statement', 'İzin talebi': 'Leave request', 'örnek': 'sample' };
+  Object.keys(TAM_P3).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_P3[k]; });
+  REGEX.unshift([/^Muhasebede (\d+) kalem ilgi bekliyor$/, '$1 items waiting in accounting'],
+    [/^Diğer (\d+) düzeltme$/, 'Other $1 corrections'],
+    [/^Diğer (\d+) hastane$/, 'Other $1 hospitals'],
+    [/^Diğer (\d+) pusula$/, 'Other $1 payslips'],
+    [/^Aktarılmayan (\d+) fatura$/, '$1 invoices not posted'],
+    [/^GİB engeli (\d+) belge$/, '$1 documents blocked by GIB'],
+    [/^Gecikmiş kapanış (\d+) adım$/, '$1 overdue closing steps']);
+   
+  var TAM_P4 = { 'Bugün öncelikli konu yok': 'No priority topics today' };
+  Object.keys(TAM_P4).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_P4[k]; });
+  REGEX.unshift([/^Bugün (\d+) konu öncelikli$/, '$1 priority topics today'],
+    [/^(\d+) acil$/, '$1 urgent'],
+    [/^(\d+) izlenen$/, '$1 watching'],
+    [/^(\d+) hastanede DMO gecikmesi$/, '$1 hospitals with DMO delays'],
+    [/^(\d+) \/ (\d+) hat çalışıyor$/, '$1 / $2 lines running'],
+    [/^(\d+) sevkiyat çıkış bekliyor$/, '$1 shipments awaiting dispatch'],
+    [/^Diğer (\d+) bölüm$/, 'Other $1 sections']);
   PARCA.sort(function (a, b) { return b[0].length - a[0].length; });
   var onbellek = {};
   function yuzdeEN(s) { return s.replace(/%(\d+)(?:[,.](\d+))?(?!\d)/g, function (_, a, b) { return a + (b ? '.' + b : '') + '%'; }); }   

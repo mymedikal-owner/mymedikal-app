@@ -335,7 +335,7 @@
       var satisAlt = ayAd(seri[0].ay, true) + ' – ' + ayAd(seri[seri.length - 1].ay, true);
       kok2.appendChild(katla(st, 'satis', G.kart({ baslik: 'Aylık net satış', alt: satisAlt, govde: h('div', null, [satis, seciliLej ? G.lejant(seciliLej) : null]) }), 'Aylık net satış', satisAlt));
       var eksikVar = seri.some(eksikAy);
-      kok2.appendChild(G.kart({ baslik: 'Aylık FAVÖK', alt: 'Amortisman öncesi faaliyet kârı', govde: h('div', null, [favok, G.lejant(eksikVar ? [['Maliyeti kapanmış ay', 'var(--s2)'], ['Maliyeti tamamlanmamış ay', 'var(--turuncu)']] : [['FAVÖK', 'var(--s2)']])]) }));
+      kok2.appendChild(katla(st, 'favok', G.kart({ baslik: 'Aylık FAVÖK', alt: 'Amortisman öncesi faaliyet kârı', govde: h('div', null, [favok, G.lejant(eksikVar ? [['Maliyeti kapanmış ay', 'var(--s2)'], ['Maliyeti tamamlanmamış ay', 'var(--turuncu)']] : [['FAVÖK', 'var(--s2)']])]) }), 'Aylık FAVÖK', 'Amortisman öncesi faaliyet kârı'));
       var marjKart = G.kart({ baslik: 'Marj eğilimi', alt: 'Brüt marj ve FAVÖK marjı, % olarak', govde: h('div', null, [marj, G.lejant([['Brüt marj', 'var(--s1)'], ['FAVÖK marjı', 'var(--s2)']])]) });
       marjKart.classList.add('ml-tam');
       var marjOge = katla(st, 'marj', marjKart, 'Marj eğilimi', 'Brüt marj ve FAVÖK marjı, % olarak');
@@ -384,16 +384,18 @@
       else d = dl.filter(function (x) { return x.id === st.donem; })[0];
       var p = d.p, r = p.rakamlar, onc = oncekiRakam(d);
       if (!st.cyil || cyYillar.indexOf(String(st.cyil)) < 0) st.cyil = dq ? String(dq.yil) : (cyYillar[cyYillar.length - 1] || null);
-      ust.appendChild(G.cipler(dl.map(function (x) { return [x.id, x.ad]; }), dq ? null : st.donem, function (k) { st.donem = k; ciz(); }, 'Dönem'));
+      var donemKap = dar() ? h('div', null) : ust;
+      donemKap.appendChild(G.cipler(dl.map(function (x) { return [x.id, x.ad]; }), dq ? null : st.donem, function (k) { st.donem = k; ciz(); }, 'Dönem'));
       if (st.cyil) {
         var cyYil = String(st.cyil), cySec = ceyrekSecenekler(s, +cyYil);
-        ust.appendChild(G.cipler(cyYillar.map(function (y) { return [y, y]; }), cyYil, function (y) {
+        donemKap.appendChild(G.cipler(cyYillar.map(function (y) { return [y, y]; }), cyYil, function (y) {
           st.cyil = y; var oncekiKod = dq ? dq.kod : null;
           if (dq) st.donem = ceyrekSecenekler(s, +y).some(function (x) { return x[0] === oncekiKod; }) ? 'c' + y + '_' + oncekiKod : (ceyrekSecenekler(s, +y)[0] ? 'c' + y + '_' + ceyrekSecenekler(s, +y)[0][0] : dl[0].id);
           ciz();
         }, 'Yıl'));
-        ust.appendChild(G.cipler(cySec, dq && String(dq.yil) === cyYil ? dq.kod : null, function (k) { st.donem = 'c' + cyYil + '_' + k; ciz(); }, 'Çeyrek'));
+        donemKap.appendChild(G.cipler(cySec, dq && String(dq.yil) === cyYil ? dq.kod : null, function (k) { st.donem = 'c' + cyYil + '_' + k; ciz(); }, 'Çeyrek'));
       }
+      if (donemKap !== ust) ust.appendChild(G.acilir('Dönem seç', donemKap, { say: dq ? dq.ad : d.ad }));
       var baslik = d.ceyrek ? ceyrekBaslik(dq) : d.yil ? (p.tam_yil ? p.baslangic.slice(0, 4) + ' yılı' : ayAd(p.baslangic, true).replace(/\s\d{4}$/, '') + ' – ' + ayAd(p.bitis, true) + ' (' + d.p.baslangic.slice(0, 4) + ')') : ayAd(p.bitis, true) + ' sonuna kadar son ' + d.n + ' ay';
       ust.appendChild(h('div', { sinif: 'ml-baslik' }, [h('h3', { metin: d.ceyrek ? baslik : d.yil ? (p.tam_yil ? p.baslangic.slice(0, 4) + ' yılı' : p.baslangic.slice(0, 4) + ' yılı, ' + ayAd(p.bitis, true) + ' sonuna kadar') : baslik }),
         h('span', { sinif: 'soluk kucuk', metin: ayAd(p.baslangic, true) + ' – ' + ayAd(p.bitis, true) + (onc ? ' · ' + (d.yil ? 'geçen yılın aynı dönemiyle' : 'önceki ' + d.n + ' ayla') + ' karşılaştırıldı' : '') })]));
@@ -406,11 +408,13 @@
         kart('Brüt kâr', zararli(r.brut_kar), 'Marj ' + pct(mm(r.brut_marj)),r.brut_kar, onc && onc.brut_kar, et),
         kart('FAVÖK', zararli(r.favok), 'Marj ' + pct(mm(r.favok_marj)),r.favok, onc && onc.favok, et),
         kart('Dönem kârı (vergi öncesi)', zararli(r.vergi_oncesi_kar), 'Marj ' + pct(mm(r.net_marj)),r.vergi_oncesi_kar, onc && onc.vergi_oncesi_kar, et)]));
-      govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Gelir tablosu', alt: ayAd(p.baslangic, true) + ' – ' + ayAd(p.bitis, true), govde: gelirTablosu(d, onc) })]));
+      govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [katla(st, 'gelir', G.kart({ baslik: 'Gelir tablosu', alt: ayAd(p.baslangic, true) + ' – ' + ayAd(p.bitis, true), govde: gelirTablosu(d, onc) }), 'Gelir tablosu', ayAd(p.baslangic, true) + ' – ' + ayAd(p.bitis, true))]));
       var gr = grafikler(s, d); if (gr) govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [gr]));
       if (st.sirket === 'MY' && an) {   
-        [function () { return sapmaKarti(an); }, function () { return kopruKarti(an, st, ciz); }, function () { return nakitKarti(an, st); }].forEach(function (yap) {
+        var sapmaYap = function () { return sapmaKarti(an); };
+        [sapmaYap, function () { return kopruKarti(an, st, ciz); }, function () { return nakitKarti(an, st); }].forEach(function (yap) {
           var k = null; try { k = yap(); } catch (e) { k = null; }
+          if (k && k.tagName !== 'DETAILS' && yap === sapmaYap) k = katla(st, 'sapma', k, 'Önemli sapmalar', null);
           if (k) govde.appendChild(h('div', { sinif: 'ust-bosluk' }, [k]));
         });
       }

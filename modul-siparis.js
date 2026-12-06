@@ -65,7 +65,7 @@
     var dosyaNoH = null;    
     var dosyaH = null;    
     var urun = '', musF = '', hasF = '', ihF = '';    
-    function acilNo(o) { return o.yk || o.no; }    
+    function acilNo(o) { return MM.acil && MM.acil.no ? MM.acil.no(o) : (o.siparis_no || o.yk || o.no); }    
     function ihaleNo(o) { return dosyaNoH ? (dosyaNoH[o.yk] || dosyaNoH[o.no] || '') : ''; }    
     function urunMetin(o) { var k = o.kalemler || []; return k.length ? (k[0].tanim || k[0].malzeme || '—') + (k.length > 1 ? ' +' + (k.length - 1) : '') : '—'; }
     function urunGrubu(o) {    
@@ -288,6 +288,23 @@
       var spTab = G.tablo({ kolonlar: kol, satirlar: liste, sayfa: 10, sira: secili === 'gecikmis' ? { k: 'gecikme', yon: 'asagi' } : { k: 'tarih', yon: 'asagi' }, satirTikla: function (o) { location.hash = '#siparis/siparis/' + encodeURIComponent(o.no); }, satirSinif: function (o) { return o.gecikme_gun ? 'kirmizi' : ''; }, bos: 'Bu görünümde sipariş yok.' });
       spTab.classList.add('sp-liste');
       return spTab;
+    }
+
+     
+    function sipKart(o) {
+      var gec = !!o.gecikme_gun, dt = dtMetin(o), ih = ihaleNo(o);
+       
+      var al = [];
+      var k = G.satirKart({ baslik: 'Sipariş ' + o.no, alt: o.teslim_alan || o.musteri || null, rozet: gec ? { metin: 'Geciken ' + o.gecikme_gun + ' gün', tur: 'uyari' } : (o.durum === 'tamam' ? { metin: DURUM_AD.tamam, tur: 'iyi' } : DURUM_AD[o.durum]), alanlar: al, vurgu: gec ? 'uyari' : null, tikla: function () { location.hash = '#siparis/siparis/' + encodeURIComponent(o.no); } });
+      var a = MM.acil && MM.acil.rozet(acilNo(o), o.sirket), ust = a ? k.querySelector('.satir-kart-ust') : null;
+      if (ust) ust.appendChild(a);
+      return k;
+    }
+    function listeGorunumu(liste) {
+      var tablo = siparisTablosu(liste);    
+      if (!(window.matchMedia && window.matchMedia('(max-width: 599px)').matches)) return tablo;
+      var sirali = liste.slice().sort(function (a, b) { return secili === 'gecikmis' ? (b.gecikme_gun || 0) - (a.gecikme_gun || 0) : String(b.tarih || '').localeCompare(String(a.tarih || '')); });
+      return h('div', { sinif: 'sp-kart-gor' }, [h('div', { sinif: 'ilkn-kart-liste' }, sirali.slice(0, 2).map(sipKart)), G.acilir('Tüm siparişler (tablo)', tablo, { say: liste.length })]);
     }
 
      
@@ -516,7 +533,7 @@
         return;
       }
       if (!liste.length) { govde.appendChild(G.bos({ baslik: 'Bu görünümde sipariş yok', metin: 'Filtreleri değiştirin ya da aramayı temizleyin.' })); return; }
-      govde.appendChild(G.kart({ govde: gor === 'liste' ? siparisTablosu(liste) : (gor === 'musteri' ? grupTablosu(liste, function (o) { return o.musteri; }, 'Müşteri') : grupTablosu(liste, function (o) { return o.teslim_alan; }, 'Hastane / teslim yeri')), baslik: gor === 'liste' ? 'Sipariş listesi' : (gor === 'musteri' ? 'Müşteri bazında' : 'Hastane / teslim yeri bazında'), alt: sayimMetin, eylem: eylemKap }));
+      govde.appendChild(G.kart({ govde: gor === 'liste' ? listeGorunumu(liste) : (gor === 'musteri' ? grupTablosu(liste, function (o) { return o.musteri; }, 'Müşteri') : grupTablosu(liste, function (o) { return o.teslim_alan; }, 'Hastane / teslim yeri')), baslik: gor === 'liste' ? 'Sipariş listesi' : (gor === 'musteri' ? 'Müşteri bazında' : 'Hastane / teslim yeri bazında'), alt: sayimMetin, eylem: eylemKap }));
     }
     function dosyaHaritasi() {    
       try {
@@ -530,7 +547,7 @@
         }).catch(function () { });
       } catch (e) { }
     }
-    function yenile() { hata = null; yuk = null; ciz(); yukle().then(function (y) { yuk = y; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); dosyaHaritasi(); if (MM.acil) MM.acil.yukle().then(function (ok) { if (ok && canli) ciz(); }); }
+    function yenile() { hata = null; yuk = null; ciz(); yukle().then(function (y) { yuk = y; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); dosyaHaritasi(); if (MM.acil) MM.acil.yukle(true).then(function (ok) { if (ok && canli) ciz(); }); }
     yenile();
     return function () { canli = false; if (musTemiz) musTemiz(); };
   };

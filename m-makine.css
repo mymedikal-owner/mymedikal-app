@@ -6,7 +6,7 @@
 .mk-seg { min-width: 0; }
 .mk-ozet .ozet-serit-ana { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--b2); }
 @media (max-width: 599px) {
-  .mk-ozet .ozet-serit-ana { grid-template-columns: 1fr 1fr; }
+  .mk-ozet .ozet-serit-ana { grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); }
   .mk-ozet .kpi-ikon { display: none; }
   .mk-ozet .kpi-ana { padding: var(--b3); gap: 4px; }
   .mk-ozet .kpi-baslik { white-space: normal; line-height: 1.25; font-size: var(--t-xs); }

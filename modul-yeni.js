@@ -11,9 +11,16 @@
   function bekleyen(l) { return h('div', { sinif: 'bekle-liste' }, l.map(function (x) { return h('div', { sinif: 'bekle-oge' }, [h('span', { sinif: 'bekle-ik' }, [gr.ikon(x[0], 18)]), h('div', null, [h('b', { metin: x[1] }), h('small', { metin: x[2] })]), h('span', { sinif: 'etiket kismi', metin: 'bekliyor' })]); })); }
 
   function kabuk(kok, o) {
-    kok.appendChild(gr.sayfaBasi({ baslik: o.ad, alt: o.alt, kirinti: [[o.ad]] }));
+    kok.appendChild(gr.sayfaBasi({ baslik: o.ad, alt: o.alt }));
     if (!o.canli) kok.appendChild(h('div', { sinif: 'bant ornek', role: 'status', metin: 'ÖNİZLEME — ÖRNEK VERİ: bu ekran taslaktır, rakamlar sahte, hiçbir düğme kayıt yapmaz' }));
     kok.appendChild(h('div', { sinif: 'yeni-izgara tek' }, [h('div', { sinif: 'yeni-onizleme' }, [o.govde])]));   
+  }
+  function darMi() { return !!(window.matchMedia && window.matchMedia('(max-width: 599px)').matches); }
+   
+  function darDiz(dugumler, sinif, n, ad) {
+    if (!darMi() || dugumler.length <= n) return h('div', { sinif: sinif }, dugumler);
+    var kalan = dugumler.slice(n);
+    return h('div', null, [h('div', { sinif: sinif }, dugumler.slice(0, n)), gr.acilir('Diğer ' + kalan.length + ' ' + ad, h('div', { sinif: sinif }, kalan))]);
   }
   function aralik(n, f) { var a = []; for (var i = 0; i < n; i++) a.push(f(i)); return a; }
 
@@ -32,9 +39,10 @@
       h('label', { sinif: 'alan tam' }, [h('span', { metin: 'Not (isteğe bağlı)' }), h('input', { type: 'text', placeholder: 'Örnek açıklama', maxlength: 120 })]),
       h('button', { type: 'submit', sinif: 'dugme' }, [gr.ikon('gonder', 18), ' Talep gönder (örnek)'])]) });
     var aylar = ['Ekim', 'Eylül', 'Ağustos', 'Temmuz'], aylarNo = [9, 8, 7, 6], buAy = new Date().getMonth(), buYil = new Date().getFullYear();    
-    var bordro = gr.kart({ baslik: 'Bordro pusulası', alt: 'Yalnız kişinin kendisi görür', eylem: ornekEt(), govde: h('div', { sinif: 'pusula-liste' }, aylar.map(function (a, i) { return h('div', { sinif: 'pusula' }, [h('span', { sinif: 'pusula-ik' }, [gr.ikon('belge', 20)]), h('div', null, [h('b', { metin: a + ' ' + (aylarNo[i] > buAy ? buYil - 1 : buYil) + ' pusulası' }), h('small', { metin: 'PDF · örnek dosya' })]), h('button', { type: 'button', sinif: 'mini-dugme', onclick: function () { bildir('Önizleme: gerçek pusula yok. Gerçek sürümde yalnız oturum açan kişinin kayıtları açılır.'); } }, [gr.ikon('kilit', 16), ' Aç'])]); })) });
+    var bordro = gr.kart({ baslik: 'Bordro pusulası', alt: 'Yalnız kişinin kendisi görür', eylem: ornekEt(), govde: darDiz(aylar.map(function (a, i) { return h('div', { sinif: 'pusula' }, [h('span', { sinif: 'pusula-ik' }, [gr.ikon('belge', 20)]), h('div', null, [h('b', { metin: a + ' ' + (aylarNo[i] > buAy ? buYil - 1 : buYil) + ' pusulası' }), h('small', { metin: 'PDF · örnek dosya' })]), h('button', { type: 'button', sinif: 'mini-dugme', onclick: function () { bildir('Önizleme: gerçek pusula yok. Gerçek sürümde yalnız oturum açan kişinin kayıtları açılır.'); } }, [gr.ikon('kilit', 16), ' Aç'])]); }), 'pusula-liste', 2, 'pusula') });
     var duyuru = gr.kart({ baslik: 'Duyurular', eylem: ornekEt(), govde: h('ul', { sinif: 'liste' }, [['ÖRNEK duyuru: yıllık izin planı', '3 gün önce'], ['ÖRNEK duyuru: İSG eğitimi takvimi', '1 hafta önce']].map(function (d) { return h('li', null, [h('span', { metin: d[0] }), h('span', { sinif: 'soluk', metin: d[1] })]); })) });
-    kabuk(kok, { ad: 'İK', alt: 'İzin, bordro pusulası, duyurular', govde: h('div', { sinif: 'iki-kolon' }, [h('div', { sinif: 'yigin' }, [bakiye, form]), h('div', { sinif: 'yigin' }, [bordro, duyuru])]), });
+    var formOge = darMi() ? gr.acilir('İzin talebi', form, { say: 'örnek' }) : form;
+    kabuk(kok, { ad: 'İK', alt: 'İzin, bordro pusulası, duyurular', govde: h('div', { sinif: 'iki-kolon' }, [h('div', { sinif: 'yigin' }, [bakiye, formOge]), h('div', { sinif: 'yigin' }, [bordro, duyuru])]), });
   };
 
    
@@ -58,7 +66,7 @@
       govde.appendChild(h('div', { sinif: 'inbox' }, [liste, ayr]));
     }
     ciz();
-    kabuk(kok, { ad: 'Onaylar', alt: 'Onay kutusu — tek dokunuşla ONAY / RED', govde: gr.kart({ baslik: 'Onay kutusu', alt: 'Bekleyen ve karara bağlanan onaylar', eylem: ornekEt(), govde: govde }), });
+    kabuk(kok, { ad: 'Onaylar', alt: 'Onay kutusu — tek dokunuşla ONAY / RED', govde: darMi() ? h('div', { sinif: 'onay-dar' }, [govde]) : gr.kart({ baslik: 'Onay kutusu', alt: 'Bekleyen ve karara bağlanan onaylar', eylem: ornekEt(), govde: govde }), });
   };
 
    
@@ -332,13 +340,12 @@
     function ciz() {
       kok.textContent = '';
       kok.appendChild(gr.sayfaBasi({ baslik: 'Finans', alt: 'Borç, teminat ve ödeme takvimi', kirinti: [['Finans']] }));
-      var govde = h('div', { 'aria-live': 'polite' }); kok.appendChild(govde);
+      var ust = h('div', { sinif: 'fin-ust' }), govde = h('div', { 'aria-live': 'polite' }); kok.appendChild(ust); kok.appendChild(govde);
       if (hata) { govde.appendChild(gr.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: 'Finans verisi alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
       if (!yuk) { govde.appendChild(gr.iskelet('kart', 4)); return; }
       var v = yuk.veri, oz = v.ozet || {}, dk = MM.yasDk(v.asof), eski = dk == null || dk > ESKI_DK;
-      if (v.ornek === true) govde.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
-      if (eski) govde.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — kaynak dosya ' + (dk == null ? 'tarihsiz' : MM.yasMetin(dk) + ' tarihli') + '. Gösterilen değerler güncel olmayabilir.']));
-      govde.appendChild(h('div', { sinif: 'tazelik' }, [gr.tazelik(v.asof, eski ? 'eski' : 'taze'), h('span', { metin: (/NAK[İI]T/i.test((v.kaynak || {}).dosya || '') ? 'Nakit akış tablosu' : 'Kaynak') + ' · ' + trT((v.kaynak || {}).tarih_itibariyle || oz.tarih) }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' })]));
+      if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
+      ust.appendChild(h('div', { sinif: 'tazelik' }, [gr.tazelik(v.asof, eski ? 'eski' : 'taze'), h('span', { metin: trT((v.kaynak || {}).tarih_itibariyle || oz.tarih) })]));
       if (v.krediler) { govde.appendChild(hazinePanel(v, oz, { ozet: eskiOzet, dmo: dmoKart })); return; }   
       eskiOzet(govde);
       function eskiOzet(govde, hz) {

@@ -82,3 +82,26 @@
   .stk .stk-kod { grid-column: 1 / -1; grid-row: 3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
   .stk .stk-mik .s41-miktar span:nth-child(n+2) { display: none; }
 }
+ 
+ 
+.skk-ust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); }
+.skk-ust > * { margin: 0; }
+.skk-ozet .ozet-serit-ana { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b2); }
+.skk-ozet .s41-sayi, .skk-ozet .kpi { padding: 6px var(--b3); }
+.skk-karar .karar { padding: var(--b3); gap: var(--b1); }
+.skk-karar .karar-baslik { font-size: var(--t-md, 1.1rem); }
+.skk-izgara .kart-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .skk-izgara .kart-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.skk-izgara { display: grid; gap: var(--b2); }
+.skk-liste .satir-kart { padding: var(--b2) var(--b3); gap: 2px; }
+.skk-liste .satir-kart-baslik { font-size: var(--t-s); }
+.skk-liste .satir-kart-alt { font-size: var(--t-xs); }
+.stk-ust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); }
+.stk-ust > * { margin: 0; }
+.stk-liste .ilkn-kart-liste { display: grid; gap: var(--b2); }
+@media (min-width: 900px) { .stk-liste .ilkn-kart-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stk-liste .satir-kart { padding: var(--b2) var(--b3); gap: 2px; }
+.stk-liste .satir-kart-baslik { font-size: var(--t-s); }
+.stk-liste .satir-kart-alanlar { display: block; }
+.stk-liste .satir-kart-alan { display: inline; }
+.stk-liste .satir-kart-alt { font-size: var(--t-xs); }

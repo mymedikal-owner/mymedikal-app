@@ -320,3 +320,7 @@
   #icerik[data-modul="dmo"] .dm-pn-kpiler { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #icerik[data-modul="dmo"] .dm-pn-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
 }
+ 
+.ml-kart-liste { display: grid; gap: var(--b2); min-width: 0; }
+.ml-kart-liste > .daha-fazla { min-height: 44px; }
+.sp-kart-gor { display: grid; gap: var(--b2); min-width: 0; }

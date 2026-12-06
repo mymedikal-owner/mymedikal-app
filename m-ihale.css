@@ -11,7 +11,6 @@
 .ih-kart { background: var(--yuzey); border: 1px solid var(--cizgi); border-left: 4px solid var(--vurgu); border-radius: var(--r-m); overflow: hidden; }
 .ih-kart.dis { border-left-color: var(--tahmin); }
 .ih-kart.acik { border-color: var(--vurgu); }
-.ih-kart-ust { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--yazi); background: transparent; border: 0; padding: var(--b2) var(--b3); cursor: pointer; min-height: 44px; }
 .ih-kurum { font-weight: 600; overflow-wrap: anywhere; }
 .ih-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b1) var(--b3); font-size: var(--t-s); color: var(--yazi2); }
 .ih-ikn { font-variant-numeric: tabular-nums; }
@@ -49,6 +48,5 @@
 .ih-uyari { color: var(--kirmizi); background: var(--kirmizi-zemin); padding: 4px 8px; border-radius: var(--r-s); font-weight: 700; }
 .sekme-sayi { margin-left: 6px; font-size: var(--t-xs); color: var(--soluk); }
 @media (hover: hover) {
-  .ih-kart-ust:hover { background: var(--yuzey2); }
   .ih-kalem:hover { outline: 1px solid var(--vurgu); }
 }

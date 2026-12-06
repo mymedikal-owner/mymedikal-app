@@ -54,3 +54,27 @@
   .ges-cubuk-satir, .ges-sel { grid-template-columns: minmax(0, 1fr) auto; font-size: var(--t-s); }
   .ges-cubuk-satir > .ges-iz, .ges-sel > .ges-iz { grid-column: 1 / -1; order: 3; }
 }
+ 
+.ges-ikili { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--b4); }
+.ges-ikili > .ges-an { order: -1; }
+@media (min-width: 900px) {
+  .ges-ikili { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .ges-ikili > .ges-an { order: 0; }
+  .ges-ikili > .ges-grafik { grid-column: 1; grid-row: 1; }
+  .ges-ikili > .ges-an { grid-column: 2; grid-row: 1; }
+  #icerik[data-modul="ges"] .ozet-serit-ana { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+ 
+@media (max-width: 599px) {
+  #icerik[data-modul="ges"] .kpi-izgara .kpi-sayi { font-size: 22px; }
+  #icerik[data-modul="ges"] .kpi-izgara .kpi-ana { padding: var(--b1) var(--b3); }
+  #icerik[data-modul="ges"] .kpi-izgara { margin-bottom: var(--b2); }
+  .ges-serit { padding: var(--b2) var(--b3); margin-bottom: var(--b2); }
+  #icerik[data-modul="ges"] .ges-blok { margin-top: var(--b2); }
+}
+@media (max-width: 599px) {
+  .ges-an .ges-satir { padding: var(--b1) 0; }
+  .ges-ikili .ges-blok { margin-top: var(--b1); }
+  #icerik[data-modul="ges"] .kpi-izgara .kpi-baslik { font-size: var(--t-xs); }
+}
+@media (max-width: 599px) { .ges-serit { font-size: var(--t-s); } .ges-satir { padding: var(--b1) 0; } }

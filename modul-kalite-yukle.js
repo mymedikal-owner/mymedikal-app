@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   var MM = window.MM, h = MM.h, G = MM.gr;
+  var T = function (k) { return MM.t ? MM.t(k) : k; };
   var AZAMI = 6;
   var BOLUMLER = ['Dokuma', 'Spanç / Mabotex', 'Kompres', 'Batın', 'Paketleme', 'Sterilizasyon', 'Hammadde / Depo', 'Diğer'];
   var TURLER = ['Ölçü / gramaj dışı', 'Delik / yırtık', 'Leke / kirlilik / yabancı madde', 'Gevşek / kopuk dikiş', 'Yanlış / eksik etiket-baskı', 'Ambalaj / paket hatası',
@@ -25,7 +26,7 @@
   }
 
   MM.moduller['kalite-yukle'] = function (kok) {
-    kok.appendChild(h('div', { sinif: 'ny-baslik' }, [h('h2', { metin: 'Kalite problemi bildir' })]));
+    kok.appendChild(G.karar(T('Kalite problemi bildir'), null, null));
     var govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(govde);
     var ak = window.MMVeri.kaliteAcik();
@@ -97,32 +98,37 @@
     function cizListe(k) {
       listeKap.textContent = '';
       if (!k.length) { listeKap.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Henüz kayıt yok' })); return; }
-      k.forEach(function (x) {
+      var fazla = h('div', { sinif: 'ny-liste' });   
+      k.forEach(function (x, sira) {
         var alt = x.durum === 'kuyrukta' && x.hata ? (x.hata === 'giris_gerekli' ? 'Giriş yenilenince gönderilecek' : 'Bağlantı gelince gönderilecek') : (x.durum === 'hata' ? 'Yeniden bildirin.' : '');
-        listeKap.appendChild(h('div', { sinif: 'ny-satir' }, [
+        (sira < 3 ? listeKap : fazla).appendChild(h('div', { sinif: 'ny-satir' }, [
           h('span', { sinif: 'ny-satir-ad' }, [h('b', { metin: x.kayitNo }), h('small', { metin: MM.saat(new Date(x.zaman)) + ' · ' + x.bolum + ' · ' + x.problem + ' · ' + x.onem + ' · ' + x.adet + (MM.dil() === 'en' ? ' photo(s)' : ' fotoğraf') + (alt ? ' · ' + MM.t(alt) : '') })]),
           rozet(x.durum === 'gonderildi' ? 'gonderildi' : (x.durum === 'hata' ? 'hata' : (x.durum === 'gonderiliyor' ? 'gonderiliyor' : 'kuyrukta')))
         ]));
       });
+      if (k.length > 3) listeKap.appendChild(G.acilir(T('Önceki bildirimler'), fazla, { say: k.length - 3 }));
     }
     function yenile() { return window.MMVeri.kaliteKuyruk().then(function (k) { if (canli) cizListe(k); }).catch(function () { }); }
 
-    var alanlar = [
-      bolum.etiket, bolum.girdi,
-      h('label', { sinif: 'ny-etiket', 'for': 'kp-makine', metin: 'Makine / tezgâh (isteğe bağlı)' }), makine,
-      h('label', { sinif: 'ny-etiket', 'for': 'kp-urun', metin: 'Ürün (isteğe bağlı)' }), urun,
-      h('label', { sinif: 'ny-etiket', 'for': 'kp-lot', metin: 'Lot (isteğe bağlı)' }), lot,
-      tur.etiket, tur.girdi, onem.etiket, onem.girdi,
+     
+    var ekBilgi = G.acilir(T('Makine, ürün, lot (isteğe bağlı)'), h('div', { sinif: 'ny-alan-izgara' }, [
+      h('div', { sinif: 'ny-alan' }, [h('label', { sinif: 'ny-etiket', 'for': 'kp-makine', metin: 'Makine / tezgâh (isteğe bağlı)' }), makine]),
+      h('div', { sinif: 'ny-alan' }, [h('label', { sinif: 'ny-etiket', 'for': 'kp-urun', metin: 'Ürün (isteğe bağlı)' }), urun]),
+      h('div', { sinif: 'ny-alan' }, [h('label', { sinif: 'ny-etiket', 'for': 'kp-lot', metin: 'Lot (isteğe bağlı)' }), lot])]));
+    var adim1 = h('section', { sinif: 'ny-kart' }, [bolum.etiket, bolum.girdi, ekBilgi]);
+    var adim2 = h('section', { sinif: 'ny-kart' }, [
+      h('div', { sinif: 'ny-alan-izgara' }, [h('div', { sinif: 'ny-alan' }, [tur.etiket, tur.girdi]), h('div', { sinif: 'ny-alan' }, [onem.etiket, onem.girdi])]),
       h('label', { sinif: 'ny-etiket', 'for': 'kp-aciklama', metin: 'Açıklama' }), aciklama,
-      h('small', { id: 'kp-aciklama-ipucu', sinif: 'ny-ipucu', metin: 'Ne gördünüz, nerede, kaç adet? (en az 10 karakter)' }),
+      h('small', { id: 'kp-aciklama-ipucu', sinif: 'ny-ipucu', metin: 'Ne gördünüz, nerede, kaç adet? (en az 10 karakter)' })]);
+    var adim3 = h('section', { sinif: 'ny-kart' }, [
       h('div', { sinif: 'ny-dugmeler' }, [
         h('button', { type: 'button', sinif: 'dugme ny-buyuk', onclick: function () { kameraInp.click(); } }, [G.ikon('kamera', 24), h('span', { metin: 'Fotoğraf çek' })]),
         h('button', { type: 'button', sinif: 'dugme ikincil ny-buyuk', onclick: function () { dosyaInp.click(); } }, [G.ikon('belge', 24), h('span', { metin: 'Galeriden seç' })])
       ]),
-      kameraInp, dosyaInp, seciliKap, gonderDugme, mesaj
-    ];
-    govde.appendChild(h('section', { sinif: 'ny-kart' }, alanlar));
-    govde.appendChild(h('section', { sinif: 'ny-kart' }, [h('h3', { sinif: 'ny-alt-baslik', metin: 'Bildirdiklerim' }), listeKap]));
+      kameraInp, dosyaInp, seciliKap, gonderDugme, mesaj]);
+    var gecmis = h('section', { sinif: 'ny-kart ny-genis' }, [h('h3', { sinif: 'ny-alt-baslik', metin: 'Bildirdiklerim' }), listeKap]);
+    govde.classList.add('ny-izgara');
+    govde.appendChild(adim1); govde.appendChild(adim2); govde.appendChild(adim3); govde.appendChild(gecmis);
     cizSecili();
     yenile();
 

@@ -25,3 +25,11 @@
 .ms-katla > summary { display: flex; width: 100%; box-sizing: border-box; justify-content: space-between; align-items: center; gap: var(--b2); }
 .ms-katla-say { font-weight: 400; font-size: var(--t-xs); color: var(--soluk); text-align: right; }
 @media (max-width: 420px) { .ms-sec { justify-content: center; } }
+ 
+#icerik[data-modul="muhasebe"] .karar { padding: var(--b3); gap: var(--b1); margin: 0 0 var(--b2); }
+#icerik[data-modul="muhasebe"] .karar-baslik { font-size: var(--t-l); }
+#icerik[data-modul="muhasebe"] .mh-liste .satir-kart { padding: var(--b2) var(--b3); gap: 2px; }
+#icerik[data-modul="muhasebe"] .mh-liste .satir-kart-baslik { font-size: var(--t-s); }
+#icerik[data-modul="muhasebe"] .mh-liste .satir-kart-alt { font-size: var(--t-xs); }
+#icerik[data-modul="muhasebe"] .mh-liste .ilkn-kart-liste { display: grid; gap: var(--b2); }
+@media (min-width: 900px) { #icerik[data-modul="muhasebe"] .mh-liste .ilkn-kart-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

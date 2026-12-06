@@ -235,24 +235,39 @@
       f.appendChild(h('div', { sinif: 's41-bar' }, [inp, sonucKok]));
       sonucCiz(v);
       if (st.q.trim()) return f;
+       
+      var UL0 = v.ust_listeler || {}, yokTop0 = UL0['sipariş_vermeyen_90_gun_toplam'];
+      var sekListe = [
+        ['ilk20', 'İlk 20 müşteri', UL0.ilk20_ciro || [], null],
+        ['buyuyen', 'En hızlı büyüyen 10', UL0.en_hizli_buyuyen10 || [], null],
+        ['dusen', 'En hızlı düşen 10', UL0.en_hizli_dusen10 || [], null],
+        ['sessiz', '90 gündür sipariş vermeyen müşteriler', UL0['sipariş_vermeyen_90_gun'] || [], yokTop0]
+      ].filter(function (s) { return s[2].length; });
+      if (sekListe.length) {
+        if (!sekListe.some(function (s) { return s[0] === st.liste; })) st.liste = sekListe[0][0];
+        var sekKap = h('div'), sekIc = h('div');
+        var musteriKart = function (k, x) {
+          var m = musteriBul(v, x.musteri_no) || x, ac1 = function () { git(x.musteri_no); };
+          if (k === 'ilk20') return G.satirKart({ baslik: x.musteri, alt: x.tip, rozet: S.para(x.ciro_son12), tikla: ac1 });
+          if (k === 'sessiz') return G.satirKart({ baslik: m.musteri, alt: x.tip, rozet: x.gun + (EN ? ' days' : ' gün'), alanlar: [['Son sipariş', x.son_siparis_tarihi ? S.tarihTR(x.son_siparis_tarihi) : null], ['12 ay', S.para(x.ciro_son12)]], tikla: ac1 });
+          return G.satirKart({ baslik: m.musteri, alt: x.tip, rozet: yuzde(x.degisim_yuzde), alanlar: [['Bu yıl', S.para(x.ciro_yil)], ['Geçen yıl', x.ciro_onceki_yil_ayni_donem != null ? S.para(x.ciro_onceki_yil_ayni_donem) : null]], tikla: ac1 });
+        };
+        var sekDoldur = function () {
+          sekKap.textContent = ''; sekIc.textContent = '';
+          sekKap.appendChild(G.cipler(sekListe.map(function (s) { return [s[0], s[1], s[3] || s[2].length]; }), st.liste, function (d) { st.liste = d; sekDoldur(); }, 'Müşteri sıralamaları'));
+          var aktif = sekListe.filter(function (s) { return s[0] === st.liste; })[0];
+          sekIc.appendChild(G.ilkN(aktif[2], function (x) { return musteriKart(aktif[0], x); }, { n: 5, sinif: 'ml-kart-liste' }));
+        };
+        sekDoldur();
+        f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Müşteri sıralamaları', alt: 'Son 12 ay müşteri faturasına göre', govde: h('div', null, [sekKap, sekIc]) })]));
+      }
       var tumu = M.slice().sort(function (a, b) { return (b.ciro_son12 || 0) - (a.ciro_son12 || 0); });
-      if (tumu.length) f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Müşteri listesi (' + G.say(tumu.length) + ')', alt: 'Son 12 ay müşteri faturasına göre · bir müşteriye dokununca siparişleri açılır',
-        govde: G.sayfali(tumu, function (m) { return musteriSatir(v, m, tl(m.ciro_son12), [m.tip, m.sehir, m.acik_siparis_adedi ? m.acik_siparis_adedi + (EN ? ' open orders' : ' açık sipariş') : null].filter(Boolean).join(' · ')); }, { n: 8 }) })]));
+      if (tumu.length) f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.acilir('Müşteri listesi', function () { return G.kart({ baslik: 'Müşteri listesi (' + G.say(tumu.length) + ')', alt: 'Son 12 ay müşteri faturasına göre · bir müşteriye dokununca siparişleri açılır',
+        govde: G.sayfali(tumu, function (m) { return musteriSatir(v, m, tl(m.ciro_son12), [m.tip, m.sehir, m.acik_siparis_adedi ? m.acik_siparis_adedi + (EN ? ' open orders' : ' açık sipariş') : null].filter(Boolean).join(' · ')); }, { n: 8 }) }); }, { say: tumu.length })]));
       var ts = {}; M.forEach(function (m) { ts[m.tip] = (ts[m.tip] || 0) + (m.ciro_son12 > 0 ? m.ciro_son12 : 0); });
       var tipler = TIP_SIRA.filter(function (t) { return ts[t] > 0; });
       var toplam = tipler.reduce(function (a, t) { return a + ts[t]; }, 0), say = o.tip_dagilimi || {};
       if (tipler.length) f.appendChild(h('div', { sinif: 'ust-bosluk' }, [katla('tur', 'Müşteri türüne göre müşteri faturası', tipler.length, G.kart({ baslik: 'Müşteri türüne göre müşteri faturası', alt: 'Son 12 ay', govde: h('div', null, [G.yatay(tipler.map(function (t) { return { e: t, d: ts[t], renk: TIP_RENK[t], etiketDeger: S.para(ts[t]) + ' · ' + S.pct(ts[t] / toplam * 100) + (say[t] ? ' · ' + say[t] + (EN ? ' customers' : ' müşteri') : '') }; }), { maks: Math.max.apply(null, tipler.map(function (t) { return ts[t]; })) })]) }), 'Son 12 ay')]));
-      var ilk = ((v.ust_listeler || {}).ilk20_ciro || []);
-      if (ilk.length) f.appendChild(h('div', { sinif: 'ust-bosluk' }, [katla('ilk20', 'İlk 20 müşteri', ilk.length, G.kart({ baslik: 'İlk 20 müşteri', alt: 'Son 12 ay müşteri faturasına göre', govde: G.yatay(ilk.map(function (x) { return { e: x.musteri, d: x.ciro_son12, renk: TIP_RENK[x.tip] || 'var(--s1)', etiketDeger: S.para(x.ciro_son12), alt: x.tip, tikla: function () { git(x.musteri_no); } }; }), { maks: ilk[0].ciro_son12 }) }), 'Son 12 ay müşteri faturasına göre')]));
-      var UL = v.ust_listeler || [];
-      var buy = UL.en_hizli_buyuyen10 || [], dus = UL.en_hizli_dusen10 || [];
-      var ikili = h('div', { sinif: 's41-ikili ust-bosluk' });
-      if (buy.length) ikili.appendChild(G.kart({ baslik: 'En hızlı büyüyen 10', alt: 'Bu yıl, geçen yılın aynı dönemine göre', govde: G.ilkN(buy, function (x) { return degisimSatir(v, x); }, { n: 5 }) }));
-      if (dus.length) ikili.appendChild(G.kart({ baslik: 'En hızlı düşen 10', alt: 'Bu yıl, geçen yılın aynı dönemine göre', govde: G.ilkN(dus, function (x) { return degisimSatir(v, x); }, { n: 5 }) }));
-      if (ikili.childNodes.length) f.appendChild(ikili);
-      var yok = UL['sipariş_vermeyen_90_gun'] || [], yokTop = UL['sipariş_vermeyen_90_gun_toplam'];
-      if (yok.length) f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: '90 gündür sipariş vermeyen müşteriler', alt: (yokTop ? G.say(yokTop) + (EN ? ' customers' : ' müşteri') + ' · ' : '') + 'son 12 ay müşteri faturası büyükten küçüğe',
-        govde: G.sayfali(yok, function (x) { var m = musteriBul(v, x.musteri_no) || x; return musteriSatir(v, m, x.gun + (EN ? ' days' : ' gün'), [x.tip, x.son_siparis_tarihi ? (EN ? 'last order ' : 'son sipariş ') + S.tarihTR(x.son_siparis_tarihi) : null, S.para(x.ciro_son12) + (EN ? ' in 12 months' : ' (12 ay)')].filter(Boolean).join(' · ')); }, { n: 8 }) })]));
       return f;
     }
     function ciz() {

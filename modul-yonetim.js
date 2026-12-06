@@ -87,17 +87,28 @@
     var govde = h('div', null, [gr.iskelet('kart', 6)]); kok.appendChild(govde);
     MM.ozet.yukle().then(function (oz) {
       if (iptal) return; govde.textContent = '';
-      if (oz.fab && MM.anaKpi.ORNEK(oz.fab.v)) govde.appendChild(h('div', { sinif: 'bant ornek yn-ornek', role: 'alert', metin: 'ÖRNEK VERİ — fabrika rakamları gerçek değil' }));
+      if (oz.fab && MM.anaKpi.ORNEK(oz.fab.v)) { var ornekR = gr.ornekRozet(true); ornekR.setAttribute('title', MM.t('ÖRNEK VERİ — fabrika rakamları gerçek değil')); govde.appendChild(ornekR); }
       var dk = MM.dikkatSeridi(oz);
+       
+      var modulVar = function (href) { var id = String(href || '').replace(/^#/, '').split(/[?\/&]/)[0]; return !id || (MM.modulListe || []).some(function (m) { return m.id === id; }); };
+      var bl = MM.ozet.bildirimler(oz).filter(function (b) { return b.sev !== 'bilgi' && modulVar(b.href); }), kritikN = bl.filter(function (b) { return b.sev === 'kritik'; }).length, izlenenN = bl.length - kritikN, hataVar = Object.keys(oz.hata || {}).length > 0;
+      govde.appendChild(gr.karar(bl.length ? 'Bugün ' + bl.length + ' konu öncelikli' : (hataVar ? 'Veri bekleniyor' : 'Bugün öncelikli konu yok'), null,
+        [{ metin: kritikN + ' acil', tur: kritikN ? 'kritik' : 'iyi' }, { metin: izlenenN + ' izlenen', tur: izlenenN ? 'uyari' : 'iyi' }], { ton: kritikN ? 'kritik' : (bl.length ? 'uyari' : (hataVar ? null : 'iyi')) }));
       Array.prototype.forEach.call(dk.querySelectorAll('.dikkat-kart'), function (a) { var t = Array.prototype.map.call(a.querySelectorAll('b, small'), function (x) { return (x.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' · ') || (a.textContent || '').replace(/\s+/g, ' ').trim(); a.setAttribute('title', t); a.setAttribute('aria-label', t); });
-      govde.appendChild(tazelikRozeti(oz)); govde.appendChild(dk);
+      govde.appendChild(tazelikRozeti(oz)); govde.appendChild(gr.acilir('Bugün dikkat', dk, { say: bl.length }));
       var kutular = []; ['hatlar', 'dokuma', 'alarm', 'eldiven', 'siparis', 'kalite', 'isg'].forEach(function (a) { var k = MM.anaKpi.yap(a, oz); if (k) kutular.push(k); });
       govde.appendChild(gr.ozetSerit(kutular, { en: 4 }));
       var sekmeler = { ozet: [uretim, eldiven], risk: [siparis, takvim, yaklasan], veri: [veriDurumu] }, secili = 'ozet';
       var alan = h('div', { sinif: 'iki-kolon ust-bosluk' });
       function ciz() {
         alan.textContent = '';
-        sekmeler[secili].forEach(function (f) { var k = f(oz); if (k) alan.appendChild(k); });
+        var genis = window.matchMedia && window.matchMedia('(min-width: 900px)').matches;
+        sekmeler[secili].forEach(function (f, i) {
+          var k = f(oz); if (!k) return;
+           
+          if (!genis && i > 0 && secili === 'ozet') k = gr.acilir(f === eldiven ? 'Eldiven — varışlar ve durum' : 'Ayrıntı', k);
+          alan.appendChild(k);
+        });
       }
       govde.appendChild(gr.segment([['ozet', 'Özet'], ['risk', 'Riskler'], ['veri', 'Veri durumu']], secili, function (id) { secili = id; ciz(); }));
       govde.appendChild(alan); ciz();

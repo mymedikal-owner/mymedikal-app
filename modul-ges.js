@@ -112,7 +112,7 @@
 
   MM.moduller.ges = function (kok) {
     var yuk = null, hata = null, canli = true, sekme = 'ozet';
-    kok.appendChild(G.sayfaBasi({ baslik: 'GES', alt: 'Güneş enerji santrali', kirinti: [['GES']] }));
+    kok.appendChild(G.sayfaBasi({ baslik: 'GES', alt: 'Güneş enerji santrali' }));
     var ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(ust); kok.appendChild(govde);
 
@@ -253,12 +253,16 @@
       if (dun) kok2.appendChild(dun);
       else kok2.appendChild(bagla(t('Dün', 'Yesterday'), 'gunluk'));
       var an = yuk.anlik;
+      var ikili = h('div', { sinif: 'ges-ikili' });
       if (an && (ok(an.guc_kw) || ok(an.bugun_kwh))) {
-        kok2.appendChild(blok(G.kart({ baslik: t('Şu an', 'Right now'), govde: h('div', null, [
+        ikili.appendChild(h('div', { sinif: 'ges-an' }, [blok(G.kart({ baslik: t('Şu an', 'Right now'), govde: h('div', null, [
           satir(t('Anlık güç', 'Power now'), ok(an.guc_kw) ? sayi(an.guc_kw, 0) + ' kW' : '—', !ok(an.guc_kw)),
-          satir(t('Bugün üretilen', 'Produced today'), ok(an.bugun_kwh) ? sayi(an.bugun_kwh, 0) + ' kWh' : '—', !ok(an.bugun_kwh)), veriSaatiNot(an), anlikEskiIsaret(an)]) })));
-      } else kok2.appendChild(bagla(t('Şu an', 'Right now'), 'anlik'));
-      kok2.appendChild(blok(G.kart({ baslik: t('Son 12 ay', 'Last 12 months'), alt: t('MWh · çubuk gerçekleşen, çizgi beklenen', 'MWh · bars actual, line expected'), govde: aylikGrafik(aylik.slice(-12), v.gecen_yil) })));
+          satir(t('Bugün üretilen', 'Produced today'), ok(an.bugun_kwh) ? sayi(an.bugun_kwh, 0) + ' kWh' : '—', !ok(an.bugun_kwh)), veriSaatiNot(an), anlikEskiIsaret(an)]) }))]));
+      } else ikili.appendChild(h('div', { sinif: 'ges-an' }, [bagla(t('Şu an', 'Right now'), 'anlik')]));
+      var g12 = blok(G.kart({ baslik: t('Son 12 ay', 'Last 12 months'), alt: t('MWh · çubuk gerçekleşen, çizgi beklenen', 'MWh · bars actual, line expected'), govde: aylikGrafik(aylik.slice(-12), v.gecen_yil) }));
+      if (window.matchMedia && window.matchMedia('(max-width: 599px)').matches) g12 = G.acilir(t('Son 12 ay', 'Last 12 months'), g12, { say: t('MWh', 'MWh') });
+      ikili.appendChild(h('div', { sinif: 'ges-grafik' }, [g12]));
+      kok2.appendChild(ikili);
       return kok2;
     }
 

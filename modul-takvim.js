@@ -430,14 +430,15 @@
         if (hata) { govde.appendChild(G.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: cfg.ad + ' alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
         if (!yuk) { govde.appendChild(G.iskelet('kart', 4)); return; }
         var v = yuk.veri, dk = MM.yasDk(v.asof), eski = dk == null || dk > ESKI_DK, o = ozet(v);
-        if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek kucuk-bant', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
         if (eski) ust.appendChild(h('div', { sinif: 'bant sari', role: 'status' }, [h('strong', { metin: 'Veri eski' }), ' — kaynak liste ' + MM.yasMetin(dk) + ' güncellendi.']));
-        ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi' }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' })]));
+         
+        ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi' }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' }), G.ornekRozet(v)]));
         ust.appendChild(veriSatiri(v.asof));
         if (detay != null) { govde.appendChild(ayrinti(o, cfg, detay)); return; }
         if (!o.toplam) { govde.appendChild(G.bos({ baslik: 'Kayıt yok', metin: 'Listede belge ya da son tarih yok.' })); return; }
-        if (o.bilinmiyor) ust.appendChild(h('div', { sinif: 'bant gri', role: 'status', metin: 'Tarihi olmayan: ' + o.bilinmiyor }));
-        govde.appendChild(saglikOzeti(o));
+         
+        var kBaslik = o.gecti ? G.say(o.gecti) + ' ' + T('belge süresi geçti') : T('Süresi geçen belge yok');
+        govde.appendChild(G.karar(kBaslik, null, [o.k7 ? { metin: G.say(o.k7) + ' ' + T('belge 7 gün içinde bitiyor'), tur: 'ciddi' } : null, o.bilinmiyor ? G.say(o.bilinmiyor) + ' ' + T('belgenin tarihi bilinmiyor') : null], { ton: o.gecti ? 'kritik' : (o.k7 ? 'uyari' : 'iyi') }));
 
          
         var kutular = [['gecti', 'Süresi geçti', 'kritik'], ['k7', '7 gün içinde', 'kritik'], ['k30', '30 gün içinde', 'uyari'], ['k90', '90 gün içinde', 'uyari']].map(function (b) {
@@ -468,7 +469,7 @@
           govde.appendChild(h('div', { sinif: 'tq-cip-tek' }, [G.cipler(cp, filtre, function (d) { filtre = d; ciz(); }, 'Risk bandı filtresi')]));
           var liste = o.liste.filter(function (x) { return x.gun != null && (!filtre || x.kova === filtre); });
           var kap = h('div', { sinif: 'tq-liste' });
-          if (liste.length) kap.appendChild(G.sayfali(liste, function (x) { return belgeKarti(x, cfg); }, { n: 5 }));
+          if (liste.length) kap.appendChild(G.sayfali(liste, function (x) { return belgeKarti(x, cfg); }, { n: 3 }));
           else kap.appendChild(h('p', { sinif: 'veri-yok', metin: 'Bu risk bandında kayıt yok.' }));
           govde.appendChild(kap);
         }
@@ -478,9 +479,8 @@
         if (bil.length) {
           var bk = h('div', { sinif: 'tq-liste' });
           bk.appendChild(G.sayfali(bil, function (x) { return belgeKarti(x, cfg); }, { n: 3 }));
-          govde.appendChild(h('section', { sinif: 'tq-bilinmiyor ust-bosluk', 'aria-label': 'Tarihi bilinmeyen kayıtlar' }, [
-            h('h3', { sinif: 'bolum' }, [G.ikon('bilgi', 18), ' Tarihi bilinmiyor (' + bil.length + ')']),
-            bk]));
+           
+          govde.appendChild(h('section', { sinif: 'tq-bilinmiyor ust-bosluk', 'aria-label': 'Tarihi bilinmeyen kayıtlar' }, [G.acilir(T('Tarihi bilinmiyor'), bk, { say: bil.length })]));
         }
       }
       var yenileNo = 0;

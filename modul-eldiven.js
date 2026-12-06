@@ -890,8 +890,13 @@
     var qs = new URLSearchParams(location.search), yol = MM.yol();
     if (yol[0] === 'konteyner' || qs.get('esekme') || qs.get('ac')) return MM.moduller.eldivenListe(kok);
     var G = MM.gr, canli = true, yuk = null, cerceve = null, hazir = false, sonAsof = null, sonFin = null, tm = null;
-    var bant = h('div', { sinif: 'eld-harita-bant' }), alan = h('div', { sinif: 'eld-harita-alan' });
-    kok.appendChild(bant); kok.appendChild(alan);
+    var kararAlan = h('div', { sinif: 'eld-harita-karar' }), bant = h('div', { sinif: 'eld-harita-bant' }), alan = h('div', { sinif: 'eld-harita-alan' });
+    kok.appendChild(kararAlan); kok.appendChild(bant); kok.appendChild(alan);
+    function kararCiz(v) {   
+      kararAlan.textContent = '';
+      var o = ozet(hazirla(v)), T = MM.t;
+      kararAlan.appendChild(G.karar(o.yolda + ' ' + T('konteyner yolda'), null, [o.hafta + ' ' + T('bu hafta varacak'), o.dolan ? { metin: o.dolan + ' ' + T('serbest süresi dolan'), tur: 'ciddi' } : null], { ton: o.dolan ? 'uyari' : undefined }));
+    }
     function hedef() { return !location.origin || location.origin === 'null' ? '*' : location.origin; }
     function gonder() {
       if (!cerceve || !hazir || !yuk) return;
@@ -951,7 +956,7 @@
       try {
         yuk = await yukle();
         if (!canli) return;
-        bandCiz(yuk.r.veri);
+        bandCiz(yuk.r.veri); kararCiz(yuk.r.veri);
         if (!cerceve || yuk.finans !== sonFin || zorla) { sonFin = yuk.finans; sonAsof = yuk.r.veri.asof; cercevePrepare(); }
         else if (yuk.r.veri.asof !== sonAsof) { sonAsof = yuk.r.veri.asof; gonder(); }
       } catch (e) { if (canli && !cerceve) hataGoster(e); }

@@ -20,7 +20,7 @@
 .me-alarm-satir > span:last-child { text-align: right; }
 .me-alarm-satir { min-height: 36px; align-items: center; }
 .me-gp-ust select, .me-gp-ust input { min-height: 44px; }
-@media (max-width: 599px) { .me-canli-kutu { min-height: 140px; } .me-alarm-satir { min-height: 44px; } }
+@media (max-width: 599px) { .me-canli-kutu { min-height: 112px; } .me-alarm-satir { min-height: 44px; } }
 .me-canli-hat { font-size: var(--t-xs); color: var(--soluk); }
 .me-canli-sayi { font-size: var(--t-xl); font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
 .me-canli-alt { font-size: var(--t-xs); color: var(--soluk); }

@@ -246,9 +246,9 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 .dm-seg .sekme-sira { flex-wrap: wrap; overflow: visible; }
 .dm-seg .segment-dugme { padding: 0 11px; }
 .dm-ornek-et { color: var(--tahmin); font-weight: 700; letter-spacing: .03em; }
-.dm-gunc { white-space: nowrap; }
+.dm-gunc { min-width: 0; overflow-wrap: anywhere; }
 .dm-ornek-ayrac { color: var(--soluk); margin: 0 2px; }
-.dm-taze-satir { flex-wrap: nowrap; }
+.dm-taze-satir { flex-wrap: wrap; }
 @media (max-width: 599px) {
   #icerik[data-modul="dmo"] .baslik-satir .soluk { display: none; }
   .dm-seg { margin: 0 0 var(--b2); }

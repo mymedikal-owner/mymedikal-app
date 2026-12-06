@@ -38,3 +38,20 @@ body.nakliyeci .icerik { grid-column: 1 !important; grid-row: 2; max-width: 640p
 .ny-satir-ad b { overflow-wrap: anywhere; }
 .ny-rozet { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; padding: 0 var(--b3); border-radius: var(--r-t); font-size: var(--t-s); font-weight: 600; white-space: nowrap; }
 @media (max-width: 420px) { .ny-satir { flex-wrap: wrap; } }
+ 
+.ny-alan { display: flex; flex-direction: column; gap: var(--b1, 4px); min-width: 0; }
+.ny-alan-izgara { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--b2); }
+@media (min-width: 600px) { .ny-alan-izgara { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+@media (max-width: 599px) {
+  .ny-kart { padding: var(--b3); margin-bottom: var(--b2); gap: var(--b1); }
+  .ny-etiket { margin-top: 0; }
+  .ny-not { min-height: 48px; }
+  .ny-girdi { min-height: 48px; }
+  .ny-dugmeler { margin: var(--b1) 0; }
+  .ny-buyuk { min-height: 52px; }
+  .ny-satir { padding: var(--b2) 0; }
+}
+@media (min-width: 900px) {
+  #icerik[data-modul="kalite-yukle"] .ny-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--b4); align-items: start; }
+  #icerik[data-modul="kalite-yukle"] .ny-izgara .ny-genis { grid-column: 1 / -1; }
+}

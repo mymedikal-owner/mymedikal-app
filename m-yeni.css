@@ -239,3 +239,14 @@ tr.hz-vurgulu td { color: var(--turuncu); font-weight: 650; }
   .icerik .hz .hz-sekme + div .hz-lim-kpi::-webkit-scrollbar { display: none; }
   .icerik .hz .hz-sekme + div .hz-lim-kpi > * { flex: 0 0 150px; scroll-snap-align: start; }
 }
+ 
+@media (max-width: 599px) {
+  .onay-dar .inbox { gap: var(--b2); }
+  .onay-dar .inbox-oge { min-height: 44px; padding: var(--b1) var(--b2); gap: var(--b2); }
+  .onay-dar .inbox-ik { width: 28px; aspect-ratio: 1; }
+  .onay-dar .inbox-oge .palet-ad b { font-size: var(--t-s); }
+  .onay-dar .inbox-oge .palet-ad small { font-size: var(--t-xs); }
+  .onay-dar .inbox-detay { padding: var(--b3); }
+  .onay-dar .onay-dugme { margin-top: var(--b2); }
+  .onay-dar .inbox-detay .degerler { margin-top: var(--b1); gap: 2px 10px; }
+}

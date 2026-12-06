@@ -25,6 +25,7 @@
 .bk-kutu-ad { font-size: var(--t-xs); color: var(--soluk); }
 .bk-kutu-deger { font-size: var(--t-l); }
 .bk-tablo-kap { overflow-x: auto; }
+.bk-acilir > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--t-s); color: var(--yazi2); }
 .bk-tablo { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .bk-tablo th, .bk-tablo td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--cizgi); }
 .bk-tablo .sag { text-align: right; }

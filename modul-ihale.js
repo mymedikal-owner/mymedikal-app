@@ -214,12 +214,12 @@
 
     function kart(ih) {
       var kg = kalanGun(ih.son_tarih), tr = tarihTR(ih.son_tarih);
-      var sonMetin = tr ? tr + (kg == null ? '' : kg < 0 ? ' · süresi geçti' : kg === 0 ? ' · bugün' : ' · ' + kg + ' gün kaldı') : 'son tarih bilinmiyor';
       var acil = kg != null && kg >= 0 && kg <= 7;
-      var ust2 = h('button', { type: 'button', sinif: 'ih-kart-ust', 'aria-haspopup': 'dialog', onclick: function () { detayAc(ih); } }, [
-        h('span', { sinif: 'ih-kurum', metin: ih.kurum || ih.id }),
-        h('span', { sinif: 'ih-meta' }, [ih.ikn ? h('span', { sinif: 'ih-ikn', metin: 'İKN ' + ih.ikn }) : null, h('span', { sinif: 'ih-son' + (acil ? ' acil' : ''), metin: sonMetin })]),
-        h('span', { sinif: 'ih-meta' }, [h('span', { sinif: 'etiket', metin: durumMetin(ih.durum_etiket) }), h('span', { sinif: 'ih-say', metin: ((ih.ilgili_kalem > 0) ? ih.ilgili_kalem + ' ilgili kalem' : 'Bizimle ilgili kalem yok') + (ih.kalem_sayisi ? ' · ' + ih.kalem_sayisi + ' kalem' : '') })])]);
+      var kalanRozet = kg == null ? null : { metin: kg < 0 ? 'Süresi geçti' : kg === 0 ? 'Bugün' : kg + ' gün kaldı', tur: kg < 0 || acil ? 'uyari' : null };
+      var ust2 = G.satirKart({
+         
+        baslik: ih.kurum || ih.id, alt: [ih.ikn ? 'İKN ' + ih.ikn : null, tr || 'son tarih bilinmiyor', durumMetin(ih.durum_etiket)].filter(Boolean).join(' · '), rozet: kalanRozet, vurgu: acil ? 'uyari' : null,
+        tikla: function () { detayAc(ih); } });
       return h('article', { sinif: 'ih-kart' + (ih.bolum === 'dmo' ? ' dmo' : ' dis') }, [ust2]);
     }
 

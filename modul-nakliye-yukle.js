@@ -53,7 +53,7 @@
     var nk = window.MMVeri.nakliyeci();
     var ak = window.MMVeri.yuklemeAcik();
     var firmaAd = nk ? nk.ad : '';
-    kok.appendChild(h('div', { sinif: 'ny-baslik' }, [h('h2', { metin: 'Teslimat belgesi yükle' }), firmaAd ? h('span', { sinif: 'ny-firma', metin: firmaAd }) : null]));
+    kok.appendChild(G.karar(MM.t('Teslimat belgesi yükle'), firmaAd || null, null));
     var govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(govde);
     if (!ak.acik) {
@@ -63,7 +63,7 @@
 
     var secili = [], urller = [], gonderiyor = false, zamanlayici = null, canli = true;
     var irsInp = h('input', { type: 'text', id: 'ny-irs', sinif: 'ny-girdi', maxlength: 30, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'next', required: true, 'aria-describedby': 'ny-irs-ipucu' });
-    var notInp = h('textarea', { id: 'ny-not', sinif: 'ny-girdi ny-not', rows: 2, maxlength: 500 });
+    var notInp = h('textarea', { id: 'ny-not', sinif: 'ny-girdi ny-not', rows: 1, maxlength: 500 });
     var kameraInp = h('input', { type: 'file', accept: 'image/*', capture: 'environment', sinif: 'ny-gizli', tabindex: '-1', 'aria-hidden': 'true' });
     var dosyaInp = h('input', { type: 'file', accept: 'image/*,application/pdf', multiple: true, sinif: 'ny-gizli', tabindex: '-1', 'aria-hidden': 'true' });
     var seciliKap = h('div', { sinif: 'ny-secili' });
@@ -118,32 +118,36 @@
     function cizListe(k, mac) {
       listeKap.textContent = '';
       if (!k.length) { listeKap.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Henüz gönderim yok' })); return; }
-      k.forEach(function (x) {
+      var fazla = h('div', { sinif: 'ny-liste' });   
+      k.forEach(function (x, sira) {
         var a = durumAnahtar(x, mac[x.id]);
         var alt = x.durum === 'kuyrukta' && x.hata ? (x.hata === 'giris_gerekli' ? 'Giriş yenilenince gönderilecek' : 'Bağlantı gelince gönderilecek') : (x.durum === 'hata' ? 'Belgeyi yeniden çekip gönderin.' : '');
         var neden = a === 'red' ? mac['neden:' + x.id] : '';   
-        listeKap.appendChild(h('div', { sinif: 'ny-satir' }, [
+        (sira < 3 ? listeKap : fazla).appendChild(h('div', { sinif: 'ny-satir' }, [
           h('span', { sinif: 'ny-satir-ad' }, [h('b', { metin: x.irsaliye }), h('small', { metin: MM.saat(new Date(x.zaman)) + ' · ' + x.adet + (MM.dil() === 'en' ? ' file(s)' : ' dosya') + (alt ? ' · ' + MM.t(alt) : '') + (neden ? ' · ' + neden : '') })]),
           rozet(a)
         ]));
       });
+      if (k.length > 3) listeKap.appendChild(G.acilir(MM.t('Önceki gönderimler'), fazla, { say: k.length - 3 }));
     }
     function yenile() {
       return Promise.all([window.MMVeri.yuklemeKuyruk(), window.MMVeri.yuklemeDurum()]).then(function (s) { if (canli) cizListe(s[0], s[1]); }).catch(function () { });
     }
 
-    var formKart = h('section', { sinif: 'ny-kart' }, [
+     
+    var adim1 = h('section', { sinif: 'ny-kart' }, [
       h('label', { sinif: 'ny-etiket', 'for': 'ny-irs', metin: 'İrsaliye / teslimat no' }), irsInp,
-      h('small', { id: 'ny-irs-ipucu', sinif: 'ny-ipucu', metin: 'Belgenin üzerinde yazan numara' }),
+      h('small', { id: 'ny-irs-ipucu', sinif: 'ny-ipucu', metin: 'Belgenin üzerinde yazan numara' })]);
+    var adim2 = h('section', { sinif: 'ny-kart' }, [
       h('div', { sinif: 'ny-dugmeler' }, [
         h('button', { type: 'button', sinif: 'dugme ny-buyuk', onclick: function () { kameraInp.click(); } }, [G.ikon('kamera', 24), h('span', { metin: 'Fotoğraf çek' })]),
         h('button', { type: 'button', sinif: 'dugme ikincil ny-buyuk', onclick: function () { dosyaInp.click(); } }, [G.ikon('belge', 24), h('span', { metin: 'Dosya seç' })])
       ]),
-      kameraInp, dosyaInp, seciliKap,
-      h('label', { sinif: 'ny-etiket', 'for': 'ny-not', metin: 'Not (isteğe bağlı)' }), notInp,
-      gonderDugme, mesaj
-    ]);
-    govde.appendChild(formKart);
+      kameraInp, dosyaInp, seciliKap]);
+    var adim3 = h('section', { sinif: 'ny-kart' }, [
+      h('div', { sinif: 'ny-alan' }, [h('label', { sinif: 'ny-etiket', 'for': 'ny-not', metin: 'Not (isteğe bağlı)' }), notInp]),
+      gonderDugme, mesaj]);
+    govde.appendChild(adim1); govde.appendChild(adim2); govde.appendChild(adim3);
     govde.appendChild(h('section', { sinif: 'ny-kart' }, [h('h3', { sinif: 'ny-alt-baslik', metin: 'Gönderdiklerim' }), listeKap]));
     cizSecili();
     yenile();

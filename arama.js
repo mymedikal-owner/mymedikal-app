@@ -355,7 +355,7 @@
   }
   function acilYukle(zorla) {
     if (acilD.yuk && !zorla) return acilD.yuk;
-    if (!acilD.hazir && acilD.son && Date.now() - acilD.son < 60000 && !zorla) return Promise.resolve(false);   
+    if (!acilD.hazir && acilD.son && Date.now() - acilD.son < 60000) return Promise.resolve(false);   
     acilD.son = Date.now();
     acilD.yuk = acilCagri('GET').then(function (r) {
       if (r.durum !== 200 || !r.json || !Array.isArray(r.json.liste)) throw new Error('kapali');
@@ -390,8 +390,16 @@
   function acilRozet(no, firma) {
     var e = acilBul(no, firma); if (!e || !MM.gr) return null;
     acilStil();
-    var h = MM.gr.h, ad = e.isaretleyen && typeof e.isaretleyen.ad === 'string' ? e.isaretleyen.ad : '', kim = [ad, acilSaat(e.saat)].filter(Boolean).join(' · ');
+    var h = MM.gr.h, ad = e.isaretleyen && typeof e.isaretleyen.ad === 'string' ? e.isaretleyen.ad : '', kim = ykKisitli() ? '' : [ad, acilSaat(e.saat)].filter(Boolean).join(' · ');   
     return h('span', { sinif: 'acil-kap' }, [h('span', { sinif: 'acil-rozet', metin: T('ACİL') }), kim ? h('span', { sinif: 'soluk kucuk acil-kim', metin: kim }) : null].filter(Boolean));
+  }
+   
+  function acilNoSec(o) { o = o || {}; return o.siparis_no || o.yk || o.no || null; }
+   
+  function acilAnahtarlar(x) {
+    var gor = {}, l = [];
+    (x.kalem || []).forEach(function (k) { var no = k && k.siparis_no ? String(k.siparis_no) : ''; if (no && !gor[no]) { gor[no] = 1; l.push(no); } });
+    return l.length ? l : [x.no];
   }
   function acilYazabilir() { return !ykKisitli() && ykErisim(); }
   function acilOnayKur(metin, evet, vazgec) {
@@ -433,7 +441,7 @@
       });
     } }, [T(var_ ? 'Acil kaldır' : 'Çıkış acil')]);
   }
-  MM.acil = { yukle: acilYukle, rozet: acilRozet, dugme: acilDugme, onay: acilOnay, onayKur: acilOnayKur, sonBildirim: '' };
+  MM.acil = { no: acilNoSec, yukle: acilYukle, rozet: acilRozet, dugme: acilDugme, onay: acilOnay, onayKur: acilOnayKur, sonBildirim: '' };
   function ykOku(dosya) {
     if (!ykYuk[dosya]) ykYuk[dosya] = window.MMVeri.oku('dmo', dosya).then(function (r) { return (r && r.veri) || {}; }, function () { delete ykYuk[dosya]; return null; });
     return ykYuk[dosya];
@@ -555,7 +563,7 @@
         h('span', { sinif: 'yk-alanlar' }, [
           h('span', { sinif: 'yk-alan', metin: MM.adTam(x.hastane || T('Hastane bilgisi yok')) }),
           x.kalem.length ? h('span', { sinif: 'yk-alan soluk', metin: x.kalem.length === 1 ? T('1 kalem') : x.kalem.length + ' ' + T('kalem') }) : null,
-          acilRozet(x.no, x.firma)].filter(Boolean))]));
+          acilAnahtarlar(x).map(function (no) { return acilRozet(no, x.firma); }).filter(Boolean)[0]].filter(Boolean))]));   
     });
     if (!tumu && sonuc.length > 30) out.push(h('button', { type: 'button', sinif: 'mini-dugme yk-tumu', onclick: genislet }, [T('Tümünü gör') + ' (' + sonuc.length + ')']));
     return out;
@@ -569,7 +577,13 @@
       out.push(h('section', { sinif: 'yk-grup' }, [
         h('h2', { sinif: 'yk-hastane', metin: MM.adTam(x.hastane || T('Hastane bilgisi yok')) }),
         h('div', { sinif: 'yk-no', metin: x.no + (x.il ? ' · ' + x.il : '') }),
-        (function () { var r = acilRozet(x.no, x.firma), d = acilDugme(x.no, x.firma, yenile); return r || d ? h('div', { sinif: 'yk-acil' }, [r, d].filter(Boolean)) : null; })(),
+        (function () {
+          var ks = acilAnahtarlar(x), satirlar = ks.map(function (no) {
+            var r = acilRozet(no, x.firma), d = acilDugme(no, x.firma, yenile);
+            return r || d ? h('div', { sinif: 'yk-acil' }, [ks.length > 1 ? h('span', { sinif: 'soluk kucuk', metin: no }) : null, r, d].filter(Boolean)) : null;
+          }).filter(Boolean);
+          return satirlar.length ? h('div', { sinif: 'yk-acil-grup' }, satirlar) : null;
+        })(),
         h('h3', { sinif: 'hya-grup', metin: T('Siparişler') + (x.kalem.length ? ' (' + x.kalem.length + ')' : '') })].filter(Boolean).concat(x.kalem.length ? x.kalem.map(ykKalemKart) : [h('p', { sinif: 'soluk', metin: T('Sipariş kalemi bilgisi yok') })], [
         h('h3', { sinif: 'hya-grup', metin: T('Hareketler') + ' (' + x.har.length + ')' })], x.har.length ? x.har.map(ykHarKart) : [h('p', { sinif: 'soluk', metin: T('Bu YK için henüz hareket kaydı yok.') })])));
     });
@@ -606,6 +620,7 @@
     d.kap.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); ykKapat(); } });
     d.girdi.addEventListener('input', function () { ykCiz(d.girdi.value); });
     d.girdi.value = sorgu || '';
+    acilYukle(true);   
     ykCiz(d.girdi.value);
     if (!sorgu) d.girdi.focus();
   }

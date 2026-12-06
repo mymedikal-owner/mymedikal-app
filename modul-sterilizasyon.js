@@ -5,6 +5,7 @@
   'use strict';
   var MM = window.MM, h = MM.h, G = MM.gr, ESKI_DK = 36 * 60;
 
+  var T = function (k) { return MM.t ? MM.t(k) : k; };
   function sayiYaz(n) { return n == null || !isFinite(n) ? '—' : G.say(n); }
   function tarihTR(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : '—'; }
   function gunKisa(iso) { var p = iso ? String(iso).slice(0, 10).split('-') : []; return p.length === 3 ? p[2] + '.' + p[1] : '—'; }
@@ -28,11 +29,10 @@
       var l = v.kalite_bekleyen_urunler, govde2, eskiKaynak = v.kalite_bekleyen_kaynak_eski === true;
       if (!Array.isArray(l)) govde2 = h('p', { sinif: 'ny-ipucu', metin: 'Ürün bazında bekleyen miktar: görünüm bekleniyor' });
       else if (!l.length) govde2 = h('p', { sinif: 'ny-ipucu', metin: eskiKaynak ? 'Veri eski: bekleyen ürün bilgisi güncel değil.' : 'Kalite kararı bekleyen ürün yok.' });
-      else govde2 = h('div', { sinif: 's41-liste' }, l.map(function (r) {
+      else govde2 = G.ilkNKart(l, function (r) {
         var alt = (r.parti == null ? '' : G.say(r.parti) + ' parti') + (r.en_eski_parti_tarihi ? ' · en eski parti ' + tarihTR(r.en_eski_parti_tarihi) : '');
-        return h('div', { sinif: 'st-satir st-salt' }, [h('span', { sinif: 'st-ad', metin: r.urun || '—' }),
-          h('span', { sinif: 'st-sag', metin: r.miktar == null ? '—' : G.say(r.miktar) + (r.birim ? ' ' + r.birim : '') }), alt ? h('small', { sinif: 'st-alt', metin: alt }) : null]);
-      }));
+        return G.satirKart({ baslik: r.urun || '—', rozet: r.miktar == null ? null : { metin: G.say(r.miktar) + (r.birim ? ' ' + r.birim : ''), tur: 'uyari' }, alt: alt || null, vurgu: 'uyari' });
+      }, { n: 3, digerAd: T('Diğer ürünler') });
       var ust = eskiKaynak ? h('p', { sinif: 'ny-ipucu', metin: 'Veri eski: liste güncel olmayabilir' }) : null;
       var kt = v.kalite_bekleyen_kaynak_tarihi ? h('p', { sinif: 'ny-ipucu', metin: 'Veri tarihi: ' + tarihTR(v.kalite_bekleyen_kaynak_tarihi) }) : null;
       return h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Kalite kararı bekleyen miktar (ürün bazında)', govde: h('div', null, [ust, govde2, kt]) })]);
@@ -47,8 +47,11 @@
       if (!ham.length) kok2.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Hareket bilgisi şu an alınamıyor.' }));
       else if (!toplam) kok2.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Son 7 günde sevk geçiş deposunda hareket olmadı.' }));
       else {
-        kok2.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Giren adet', alt: 'son 7 gün', govde: G.cubuk(ciftler.map(function (x) { return { e: x.e, d: x.giren }; }), { ad: 'Günlük giren adet' }) })]));
-        kok2.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Çıkan adet', alt: 'son 7 gün', govde: G.cubuk(ciftler.map(function (x) { return { e: x.e, d: x.cikan }; }), { ad: 'Günlük çıkan adet', renk: 'var(--s2)' }) })]));
+         
+        var hareket = G.kartIzgara([
+          G.kart({ baslik: 'Giren adet', alt: 'son 7 gün', govde: G.cubuk(ciftler.map(function (x) { return { e: x.e, d: x.giren }; }), { ad: 'Günlük giren adet' }) }),
+          G.kart({ baslik: 'Çıkan adet', alt: 'son 7 gün', govde: G.cubuk(ciftler.map(function (x) { return { e: x.e, d: x.cikan }; }), { ad: 'Günlük çıkan adet', renk: 'var(--s2)' }) })], { en: 2 });
+        kok2.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.acilir(T('Son 7 gün hareket'), hareket, { say: ham.length })]));
       }
       return kok2;
     }
@@ -61,12 +64,13 @@
         liste.textContent = '';
         var n = MM.aramaNorm(q), s = l.filter(function (x) { return !n || MM.aramaNorm((x.urun || '') + ' ' + (x.lot || '')).indexOf(n) >= 0; });
         if (!s.length) { liste.appendChild(G.bos({ baslik: 'Eşleşen lot yok', metin: 'Aramayı değiştirin.' })); return; }
-        liste.appendChild(G.ilkN(s, lotSatir, { n: 10, sinif: 's41-liste' }));
+        liste.appendChild(G.ilkNKart(s, lotSatir, { n: 2, digerAd: T('Diğer lotlar') }));
       }
+       
       function lotSatir(r) {
-        var alt = [(r.lot || '—'), tarihTR(r.son_hareket), r.durum === 'Depoda' ? 'Depoda' : 'Sevk edildi'].join(' · ');
-        return h('button', { type: 'button', sinif: 'st-satir', 'aria-haspopup': 'dialog', onclick: function () { lotDetay(r); } }, [
-          h('span', { sinif: 'st-ad', metin: r.urun || '—' }), h('span', { sinif: 'st-sag', metin: sayiYaz(r.adet_depoda) }), h('small', { sinif: 'st-alt', metin: alt })]);
+        var depoda = r.durum === 'Depoda';
+        return G.satirKart({ baslik: r.urun || '—', rozet: { metin: depoda ? T('Depoda') : T('Sevk edildi'), tur: depoda ? 'uyari' : 'iyi' },
+          alt: [(r.lot || '—'), tarihTR(r.son_hareket), sayiYaz(r.adet_depoda) + ' ' + T('adet')].join(' · '), vurgu: depoda ? 'uyari' : 'iyi', tikla: function () { lotDetay(r); } });
       }
       function lotDetay(r) {
         G.sheet(r.urun || 'Lot', function (g) {
@@ -91,9 +95,13 @@
       if (hata) { govde.appendChild(G.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: 'Sterilizasyon alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
       if (!yuk) { govde.appendChild(G.iskelet('kart', 4)); return; }
       var v = yuk.veri;
-      if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
-      var dk = MM.yasDk(v.veri_tarihi || v.uretildi);
-      ust.appendChild(G.tazelik(v.veri_tarihi || v.uretildi, (v.eski === true || dk == null || dk > ESKI_DK) ? 'eski' : 'taze'));
+      var dk = MM.yasDk(v.veri_tarihi || v.uretildi), eskiMi = v.eski === true || dk == null || dk > ESKI_DK, o = v.ozet || {};
+       
+      var kBaslik = o.depoda_lot == null ? T('Depo verisi yok') : G.say(o.depoda_lot) + ' ' + T('lot depoda');
+      var kAlt = null;   
+      var kRozet = [o.kalite_bekleyen_parti == null ? null : { metin: G.say(o.kalite_bekleyen_parti) + ' ' + T('parti kalite kararı bekliyor'), tur: o.kalite_bekleyen_parti ? 'uyari' : 'iyi' }];
+      ust.appendChild(h('div', { sinif: 'st-durum-sira' }, [G.tazelik(v.veri_tarihi || v.uretildi, eskiMi ? 'eski' : 'taze'), G.ornekRozet(v)]));
+      ust.appendChild(G.karar(kBaslik, kAlt, kRozet, { ton: eskiMi ? 'uyari' : (o.kalite_bekleyen_parti ? 'uyari' : 'iyi') }));
       ust.appendChild(ozetKutular(v));
       var sek = [['bugun', 'Bugün'], ['lotlar', 'Lotlar', (v.lotlar || []).length]];   
       ust.appendChild(G.segment(sek, sekme, function (id) { sekme = id; ciz(); }, { ad: 'Sterilizasyon görünümleri' }));

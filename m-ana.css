@@ -20,6 +20,21 @@
 .risk-grup h4 { font-size: var(--t-s); margin: var(--b3) 0 var(--b1); color: var(--yazi2); } .risk-grup h4:first-child { margin-top: 0; }
 .tk-satir.baglanti { text-decoration: none; color: inherit; } .tk-satir.baglanti:hover { background: var(--yuzey2); }
 
+@media (max-width: 599px) {
+   
+  #icerik.icerik[data-modul="yonetim"] :is(
+    .yn-tazelik > summary,
+    .ozet-serit-tumu,
+    .segment-dugme,
+    .kart2-eylem .mini-dugme,
+    .dikkat-ust .baglanti-dugme,
+    .dikkat .dikkat-sira .dikkat-kart,
+    .tk-satir.baglanti,
+    button.y2-satir
+  ) { min-height: 44px; padding-block: var(--b2); white-space: normal; }
+  #icerik.icerik[data-modul="yonetim"] .dikkat-kart .dk-metin b { overflow: visible; white-space: normal; }
+}
+
  
 .karsilama { margin-bottom: var(--b3); }
 .dikkat { padding: var(--b3) var(--b3) var(--b3); margin-bottom: var(--b4); }

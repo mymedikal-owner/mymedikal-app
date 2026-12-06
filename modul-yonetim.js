@@ -92,7 +92,7 @@
        
       var modulVar = function (href) { var id = String(href || '').replace(/^#/, '').split(/[?\/&]/)[0]; return !id || (MM.modulListe || []).some(function (m) { return m.id === id; }); };
       var bl = MM.ozet.bildirimler(oz).filter(function (b) { return b.sev !== 'bilgi' && modulVar(b.href); }), kritikN = bl.filter(function (b) { return b.sev === 'kritik'; }).length, izlenenN = bl.length - kritikN, hataVar = Object.keys(oz.hata || {}).length > 0;
-      govde.appendChild(gr.karar(bl.length ? 'Bugün ' + bl.length + ' konu öncelikli' : (hataVar ? 'Veri bekleniyor' : 'Bugün öncelikli konu yok'), null,
+      govde.appendChild(gr.karar(bl.length ? 'Bugün ' + bl.length + ' konu öncelikli' : (hataVar ? 'Bazı veriler alınamadı' : 'Bugün öncelikli konu yok'), null,
         [{ metin: kritikN + ' acil', tur: kritikN ? 'kritik' : 'iyi' }, { metin: izlenenN + ' izlenen', tur: izlenenN ? 'uyari' : 'iyi' }], { ton: kritikN ? 'kritik' : (bl.length ? 'uyari' : (hataVar ? null : 'iyi')) }));
       Array.prototype.forEach.call(dk.querySelectorAll('.dikkat-kart'), function (a) { var t = Array.prototype.map.call(a.querySelectorAll('b, small'), function (x) { return (x.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' · ') || (a.textContent || '').replace(/\s+/g, ' ').trim(); a.setAttribute('title', t); a.setAttribute('aria-label', t); });
       govde.appendChild(tazelikRozeti(oz)); govde.appendChild(gr.acilir('Bugün dikkat', dk, { say: bl.length }));

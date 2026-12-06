@@ -147,7 +147,7 @@
     if (!gor.length) return { kap: kap, asof: null, n: 0 };
     if (gor.length >= 3 && kutular.some(function (x) { return x.k; })) {
       var ac = bildirimSay.kritik, iz = bildirimSay.uyari, yol = kutular.filter(function (x) { return x.k && !x.k.ton; }).length;
-      var baslik = ac ? 'Dikkat gerekiyor' : (iz ? 'Takip gerekiyor' : (kutular.some(function (x) { return x.k; }) ? 'Her şey yolunda' : 'Veri bekleniyor'));
+      var baslik = ac ? 'Dikkat gerekiyor' : (iz ? 'Takip gerekiyor' : (kutular.some(function (x) { return x.k; }) ? 'Her şey yolunda' : 'Bazı veriler alınamadı'));
       var tikla = ac > 0 || iz > 0, ceviriH = MM.t || function (x) { return x; };
       var heroIc = [h('div', { sinif: 'kh-k', metin: 'Şirket bugün' }), h('div', { sinif: 'kh-b', metin: baslik }),
         h('div', { sinif: 'kh-t' }, [h('div', null, [h('b', { metin: String(ac) }), MM.t('bölümde acil')]), h('div', null, [h('b', { metin: String(iz) }), MM.t('bölümde izlenen')]), h('div', null, [h('b', { metin: String(yol) }), MM.t('bölüm yolunda')])])];
@@ -162,7 +162,7 @@
         k && k.ton ? h('span', { sinif: 'kk-nokta', 'aria-hidden': 'true' }) : null,
         h('span', { sinif: 'kk-ik', style: 'background:' + KOM_RENK[x.id] }, [gr.ikon(KOM_IK[x.id], 20)]),
         h('span', { sinif: 'kk-ad', metin: KOM_AD[x.id] }),
-        k ? h('span', { sinif: 'kk-sayi', metin: k.sayi }) : h('span', { sinif: 'kk-bos', metin: 'Veri bekleniyor' }),
+        k ? h('span', { sinif: 'kk-sayi', metin: k.sayi }) : h('span', { sinif: 'kk-bos', metin: 'Bazı veriler alınamadı' }),
         k ? h('span', { sinif: 'kk-birim', metin: k.birim }) : null,
         k && k.alt ? h('span', { sinif: 'kk-alt', metin: k.alt }) : null]));
     });
@@ -238,7 +238,7 @@
       if (dg) rozetler.push({ metin: dg.hastane + ' hastanede DMO gecikmesi', tur: dg.hastane > 0 ? 'kritik' : 'iyi' });
       if (oz.fab && gorur('makineler')) { var hl = oz.fab.v.hatlar || [], hc = hl.filter(function (x) { return x.durum === 'calisiyor'; }).length; rozetler.push({ metin: hc + ' / ' + hl.length + ' hat çalışıyor', tur: hc < hl.length ? 'uyari' : 'iyi' }); }
       if (kk.nakliye) rozetler.push({ metin: kk.nakliye.sayi + ' sevkiyat çıkış bekliyor', tur: kk.nakliye.ton === 'kritik' ? 'kritik' : null });
-      var kararBaslik = konuSay > 0 ? 'Bugün ' + konuSay + ' konu öncelikli' : (eksikVeri.length ? 'Veri bekleniyor' : 'Bugün öncelikli konu yok');
+      var kararBaslik = konuSay > 0 ? 'Bugün ' + konuSay + ' konu öncelikli' : (eksikVeri.length ? 'Bazı veriler alınamadı' : 'Bugün öncelikli konu yok');
       govde.appendChild(gr.karar(kararBaslik, eksikVeri.length ? 'Şu an alınamayan veri: ' + eksikVeri.join(', ') : null, rozetler, { ton: (acilSay > 0 || dmoSatir) ? 'kritik' : (konuSay > 0 ? 'uyari' : (eksikVeri.length ? null : 'iyi')) }));
        
       var satirlar = [];

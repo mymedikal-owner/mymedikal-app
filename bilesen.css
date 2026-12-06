@@ -281,7 +281,7 @@ button.satir-kart:focus-visible { outline: 2px solid var(--vurgu); outline-offse
 .ilerle.ton-iyi .ilerle-dolu { background: var(--iyi); } .ilerle.ton-uyari .ilerle-dolu { background: var(--uyari); } .ilerle.ton-ciddi .ilerle-dolu { background: var(--ciddi); } .ilerle.ton-kritik .ilerle-dolu { background: var(--kritik); }
 .ilerle-metin { flex: 0 1 auto; overflow-wrap: anywhere; }
 
-.acilir-p0 > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b2); width: 100%; box-sizing: border-box; border-radius: var(--r-m); }
+.acilir-p0 > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b2); width: 100%; min-height: 44px; padding: var(--b2) var(--b3); box-sizing: border-box; border-radius: var(--r-m); }
 .acilir-p0 > summary::after { content: '+'; flex: 0 0 auto; font-size: var(--t-l); line-height: 1; }
 .acilir-p0[open] > summary::after { content: '\2212'; }
 .acilir-p0 > summary:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }

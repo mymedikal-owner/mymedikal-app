@@ -178,7 +178,7 @@
 
    
   var T = function (k) { return MM.t ? MM.t(k) : k; };
-  var VB = 'Veri bekleniyor';
+  var VB = 'Veri alınamadı';
   function z2(n) { return (n < 10 ? '0' : '') + n; }
   function veriSatiri(asof) {
     var d = asof ? new Date(asof) : null, ok = d && !isNaN(d.getTime());

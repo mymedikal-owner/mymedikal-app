@@ -323,7 +323,7 @@
     });
     return svg;
   }
-  function veriBekleniyor(baslik, metin) { return G.bos({ tur: 'bekle', baslik: baslik || 'Veri bekleniyor', metin: metin }); }
+  function veriBekleniyor(baslik, metin) { return G.bos({ tur: 'bekle', baslik: baslik || 'Veri alınamadı', metin: metin }); }
 
   function aramaKutusu(v, git) {
     var kap = h('div', { sinif: 'mhs-arama' }), deger = '';

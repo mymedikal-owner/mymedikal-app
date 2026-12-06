@@ -88,7 +88,7 @@
     function ciz() {
       ust.textContent = ''; govde.textContent = '';
       if (hata && hata.kod === 'bulunamadi') {
-        var bk = G.bos({ tur: 'veri', baslik: 'Veri bekleniyor', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } });
+        var bk = G.bos({ tur: 'veri', baslik: 'Veri alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } });
         var bd = bk.querySelector('button'); if (bd) bd.classList.add('ikincil');
         govde.appendChild(bk); return;
       }

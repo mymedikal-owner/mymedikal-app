@@ -15,7 +15,7 @@
    
   var TAM = {
      
-    'Şirket bugün': 'Company today', 'Dikkat gerekiyor': 'Needs attention', 'Takip gerekiyor': 'Needs follow-up', 'Her şey yolunda': 'All on track', 'Veri bekleniyor': 'Awaiting data',
+    'Şirket bugün': 'Company today', 'Dikkat gerekiyor': 'Needs attention', 'Takip gerekiyor': 'Needs follow-up', 'Her şey yolunda': 'All on track', 'Veri bekleniyor': 'Awaiting data', 'Veri alınamadı': 'Data could not be loaded',
     'Bazı veriler alınamadı': 'Some data could not be loaded',
     'acil': 'urgent', 'izlenen': 'watching', 'yolunda': 'on track', 'Önce bunlar': 'First things first', 'Ayrıntılı özet': 'Detailed summary', 'Bugün dikkat': 'Needs attention today',
     'Veri: tarih bilinmiyor': 'Data: date unknown', 'Blokeli': 'Blocked', 'teslimat blokajı var': 'delivery block set', 'vade bilinmiyor': 'due date unknown', 'vade girilmemiş': 'due date not entered', 'Son aramalar:': 'Recent searches:', 'Sipariş ara': 'Search orders','Siparişler': 'Orders', 'açık': 'open', 'çıkış bekliyor': 'awaiting dispatch', 'aktarım bekliyor': 'awaiting posting', 'açık sipariş': 'open orders',

@@ -1073,7 +1073,8 @@
     'Siparişin bir bölümü portal listesinin dışındaysa oranlar "veri eksik" yazılır; boş değer sıfır sayılmaz.': 'If part of the order is outside the portal list, rates show "data missing"; an empty value is not counted as zero.'
   };
   Object.keys(TAM_8035).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8035[k]; });
-  REGEX.unshift([/^veri eksik: (.+) itibarıyla$/, function (m, z) { return 'data missing as of ' + cevir(z); }],
+  REGEX.unshift([/^(\d{2}\.\d{2}\.\d{4}(?: \d{2}:\d{2})?) itibarıyla$/, 'As of $1'],
+    [/^veri eksik: (.+) itibarıyla$/, function (m, z) { return 'data missing as of ' + cevir(z); }],
     [/^Sipariş (\S+) ayrıntısını aç$/, 'Open order $1 details'],
     [/^(IKN\b.*)$/, function (m, x) { return x.split(' · ').map(function (q) { return q.replace(/^Hastane (\S+)$/, 'Hospitals $1').replace(/^İptal olan hastane (\S+)$/, 'Hospitals with cancellations $1'); }).join(' · '); }],
     [/^veri eksik: (.+) itibarıyla, siparişin bir bölümü portal listesinin dışında$/, function (m, z) { return 'data missing: as of ' + cevir(z) + ', part of the order is outside the portal list'; }],

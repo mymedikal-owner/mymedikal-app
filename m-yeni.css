@@ -84,6 +84,9 @@ tr.hz-gecmis td { color: var(--sari-yazi); }
 .hz-logo img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 2px; box-sizing: border-box; }
 .hz-rozet { width: 100%; height: 100%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; } .hz-logo.kucuk .hz-rozet { font-size: 12px; }
 .hz-banka h4 { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.hz-day .kpi-baslik { white-space: normal; overflow: visible; text-overflow: clip; }
+.hz-day .kpi-sayi, .hz-day .hz-b-satir { overflow-wrap: anywhere; }
+.hz-day .hz-b-satir { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
  
 .hz-dvz { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.25; } .hz-dvz b { font-weight: 650; font-variant-numeric: tabular-nums; } .hz-dvz small { color: var(--soluk); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
 td:not(.sag) .hz-dvz { align-items: flex-start; }

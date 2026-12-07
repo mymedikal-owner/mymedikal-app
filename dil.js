@@ -1073,6 +1073,12 @@
     'Siparişin bir bölümü portal listesinin dışındaysa oranlar "veri eksik" yazılır; boş değer sıfır sayılmaz.': 'If part of the order is outside the portal list, rates show "data missing"; an empty value is not counted as zero.'
   };
   Object.keys(TAM_8035).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_8035[k]; });
+  Object.assign(TAM, {
+    'İkisi': 'Both', '{tarih} itibarıyla': 'As of {tarih}', 'Bloke TL': 'Blocked TRY',
+    'Mevduat': 'Deposits', 'Mevduat / Bloke TL': 'Deposits / Blocked TRY',
+    'Diğer {n} banka': '{n} other banks', '{n} kredi': '{n} loans',
+    "Excel'e aktar": 'Export to Excel', 'Seçili şirket': 'Selected company', 'Kredi borcu': 'Loan debt'
+  });
   REGEX.unshift([/^(\d{2}\.\d{2}\.\d{4}(?: \d{2}:\d{2})?) itibarıyla$/, 'As of $1'],
     [/^veri eksik: (.+) itibarıyla$/, function (m, z) { return 'data missing as of ' + cevir(z); }],
     [/^Sipariş (\S+) ayrıntısını aç$/, 'Open order $1 details'],

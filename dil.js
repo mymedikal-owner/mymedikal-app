@@ -1077,6 +1077,7 @@
     'İkisi': 'Both', '{tarih} itibarıyla': 'As of {tarih}', 'Bloke TL': 'Blocked TRY',
     'Mevduat': 'Deposits', 'Mevduat / Bloke TL': 'Deposits / Blocked TRY',
     'Diğer {n} banka': '{n} other banks', '{n} kredi': '{n} loans',
+    'eski veri': 'old data', 'bloke: kaynakta yok': 'block: not in source',
     "Excel'e aktar": 'Export to Excel', 'Seçili şirket': 'Selected company', 'Kredi borcu': 'Loan debt'
   });
   REGEX.unshift([/^(\d{2}\.\d{2}\.\d{4}(?: \d{2}:\d{2})?) itibarıyla$/, 'As of $1'],

@@ -123,6 +123,7 @@ tr.hz-gecmis td { color: var(--sari-yazi); }
 .hz-bsatir-satir .satir-kart-deger { font-size: var(--t-m); font-weight: 700; line-height: 1.25; }
 .hz-bsatir-satir .satir-kart-alan:last-child .satir-kart-deger { font-size: var(--t-xs); font-weight: 400; color: var(--soluk); }
 .hz-bsatir-kritik { color: var(--kritik); }
+.hz-bsatir .bk-eski { opacity: .55; }
 .hz-bsatir-karsilastirma b, .hz-bsatir-satir .satir-kart-deger, .hz-bsatir .tablo .sag { font-variant-numeric: tabular-nums; }
 .hz-bsatir-ayrinti { padding: var(--b2) var(--b3); background: var(--yuzey2); border-bottom: 1px solid var(--cizgi); }
 .hz-bsatir-ayrinti .hz-b-satir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 3px 0; overflow-wrap: anywhere; }

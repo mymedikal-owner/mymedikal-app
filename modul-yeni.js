@@ -779,6 +779,11 @@
           var e = banka(harita, ad);
           e.logo = e.logo || x.logo;
           if (harita === dayBankalar) Object.assign(e, { kaynak: x.kaynak, tarih: x.tarih });
+          else if (x.kaynak) {
+            if (!e.kaynak) Object.assign(e, { kaynak: x.kaynak, tarih: x.tarih });
+            e.eski = e.eski || x.eski;
+            e.blokeKaynaktaYok = e.blokeKaynaktaYok || x.bloke_kaynakta_yok;
+          }
           Object.keys(paraAlanlari).forEach(function (pb) { ekle(e, pb, x[paraAlanlari[pb]]); });
           ekle(e, 'bloke', x.bloke_tl_karsiligi);
           ekle(e, 'karsilik', x.bakiye_tl_karsiligi);
@@ -827,6 +832,7 @@
         function adGorunumu(e) {
           return h('span', { sinif: 'hz-bsatir-ad' }, [bankaAd(e.ad, e.logo, 's'),
             e.tarih ? h('small', { sinif: 'soluk', metin: dayTarihMetni(e.tarih) }) : null,
+            e.eski ? h('small', { metin: 'eski veri' }) : null,
             e.bos < 0 ? h('small', { sinif: 'hz-bsatir-kritik', metin: 'Limit aşımı' }) : null]);
         }
         function dayTarihMetni(tarih) {
@@ -867,14 +873,17 @@
             return h('div', { sinif: 'hz-b-satir' + (sinif ? ' ' + sinif : '') }, [
               h('span', { metin: ad }), h('b', { metin: deger }), alt ? h('small', { metin: alt }) : null]);
           }
-          var satirlar = [satir('Bakiye USD', bankaPara(e.usd, 'USD')), satir('Bakiye EUR', bankaPara(e.eur, 'EUR')), satir('Bloke', bankaPara(e.bloke))];
+          var satirlar = [satir('Bakiye USD', bankaPara(e.usd, 'USD')), satir('Bakiye EUR', bankaPara(e.eur, 'EUR'))];
+          satirlar.push(e.blokeKaynaktaYok
+            ? h('div', { sinif: 'hz-b-satir' }, [h('span', { metin: 'bloke: kaynakta yok' })])
+            : satir('Bloke', bankaPara(e.bloke)));
           if (sirket === 'MY') satirlar.push(
             satir('Kredi kalan', bankaPara(e.kredi, 'TL', mn), e.krediAdedi != null ? T('{n} kredi').replace('{n}', e.krediAdedi) : null),
             satir('Teminat', bankaPara(e.teminat, 'TL', mn)), satir('Verilen çek', bankaPara(e.cek, 'TL', mn)),
             satir('Limit', bankaPara(e.limit, 'TL', mn)), satir('Risk', bankaPara(e.risk, 'TL', mn)),
             satir(e.bos < 0 ? 'Aşım' : 'Boş limit', bankaPara(e.bos, 'TL', mn), null,
               'hz-bsatir-bos' + (e.bos < 0 ? ' hz-bsatir-kritik' : '')));
-          if (sirket === 'DAY' && e.tarih) satirlar.push(h('small', { sinif: 'soluk', metin: dayTarihMetni(e.tarih) }));
+          if (e.tarih) satirlar.push(h('small', { sinif: 'soluk', metin: dayTarihMetni(e.tarih) }));
           return h('div', { sinif: 'hz-bsatir-ayrinti' }, satirlar);
         }
         function mobilSatir(e, sirket) {
@@ -890,6 +899,7 @@
           if (e.eksik) return kart;
           var ac = gr.acilir(e.ad, ayrinti(e, sirket));
           ac.classList.add('hz-bsatir-acilir');
+          if (e.eski) ac.classList.add('bk-eski');
           ac.firstElementChild.replaceChildren(...kart.children);
           ac.firstElementChild.className = kart.className;
           return ac;
@@ -900,13 +910,14 @@
             ['Kredi kalan', 'kredi'], ['Teminat', 'teminat'], ['Verilen çek', 'cek'], ['Boş limit', 'bos']].forEach(function (c) {
             kolonlar.push({ ad: c[0], k: c[1], sag: true, ciz: function (e) {
               if (e.eksik) return c[1] === 'tl' ? h('span', { sinif: 'soluk', metin: 'Veri yok' }) : '';
+              if (c[1] === 'bloke' && e.blokeKaynaktaYok) return h('small', { metin: 'bloke: kaynakta yok' });
               var n = e[c[1]], metin = bankaPara(n, c[2], c[1] === 'bos' ? mn : null);
               return n < 0 && (c[1] === 'tl' || c[1] === 'bos') ? h('span', { sinif: 'hz-bsatir-kritik', metin: metin }) : metin;
             } });
           });
            
           var tablo = gr.tablo({ kolonlar: kolonlar, satirlar: liste, sayfa: Math.max(1, liste.length), bos: 'Veri yok',
-            satirSinif: function (e) { return kritik(e) ? 'kirmizi' : ''; } });
+            satirSinif: function (e) { return (kritik(e) ? 'kirmizi ' : '') + (e.eski ? 'bk-eski' : ''); } });
 
            
           function satirlariDuzenle() {
@@ -988,7 +999,7 @@
         function ciz() {
           var secim = hzBankaSirket, sirketler = secim === 'IKI' ? ['MY', 'DAY'] : [secim];
           var tarihler = sirketler.map(function (sirket) {
-            var tarih = sirket === 'MY' ? tarihMetni(bb && bb.tarih_itibariyle) : dayTarihMetni(day.tarih);
+            var tarih = sirket === 'MY' ? dayTarihMetni(bb && bb.tarih) || tarihMetni(bb && bb.tarih_itibariyle) : dayTarihMetni(day.tarih);
             return tarih ? h('span', { metin: (secim === 'IKI' ? sirket + ' · ' : '') + tarih }) : null;
           }).filter(Boolean);
           var bolumler = sirketler.map(function (sirket) {

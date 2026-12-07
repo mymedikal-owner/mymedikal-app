@@ -67,7 +67,7 @@
     var urun = '', musF = '', hasF = '', ihF = '';    
     function acilNo(o) { return MM.acil && MM.acil.no ? MM.acil.no(o) : (o.siparis_no || o.yk || o.no); }    
     function ihaleNo(o) { return dosyaNoH ? (dosyaNoH[o.yk] || dosyaNoH[o.no] || '') : ''; }    
-    function urunMetin(o) { var k = o.kalemler || []; return k.length ? (k[0].tanim || k[0].malzeme || '—') + (k.length > 1 ? ' +' + (k.length - 1) : '') : '—'; }
+    function urunMetin(o) { var k = o.kalemler || []; return k.length ? String(k[0].tanim || k[0].malzeme || '—').replace(/ - (?=\d)/g, ' – ') + (k.length > 1 ? ' +' + (k.length - 1) : '') : '—'; }
     function urunGrubu(o) {    
       if (o._urun) return o._urun;
       var t = (o.kalemler || []).map(function (k) { return k.tanim || ''; }).join(' ').toLocaleLowerCase('tr');
@@ -273,7 +273,7 @@
         { ad: 'İhale no (sipariş dosya no)', k: 'ihaleno', csv: function (o) { return ihaleNo(o); }, deger: function (o) { return ihaleNo(o); }, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: ihaleNo(o) || 'Bağlı veri yok' }); } },
         { ad: 'İhale tarihi (bağlı veri yok)', k: 'ihaletarih', csv: function () { return ''; }, deger: function () { return ''; }, ciz: function () { return h('span', { sinif: 'sp-hucre-satir', metin: '—' }); } },
         { ad: 'Durum', k: 'durum', deger: function (o) { return o.gecikme_gun ? 'a' + (1000 - o.gecikme_gun) : (o.durum === 'acik' ? 'b' : o.durum === 'tamam' ? 'c' : 'd'); }, ciz: function (o) { var a = MM.acil && MM.acil.rozet(acilNo(o), o.sirket); return a ? h('span', { sinif: 'sp-acil-hucre' }, [rozet(o), a]) : rozet(o); } },
-        { ad: 'Gecikme (gün)', k: 'gecikme', sag: true, deger: function (o) { return o.gecikme_gun || 0; }, ciz: function (o) { return o.gecikme_gun ? String(o.gecikme_gun) : '—'; } },
+        { ad: 'Gecikme (gün)', k: 'gecikme', sag: true, deger: function (o) { return o.gecikme_gun > 0 ? o.gecikme_gun : 0; }, ciz: function (o) { return o.gecikme_gun > 0 ? String(o.gecikme_gun) : '—'; } },   
         { ad: 'Şirket', k: 'sirket', ciz: function (o) { return o.sirket || '—'; } },
         { ad: 'Tür', k: 'tur_ad', csv: function (o) { return o.tur_ad || '—'; }, ciz: function (o) { var e = alimEtiket(o); return e ? h('div', null, [o.tur_ad, h('div', { sinif: 'sp-hucre-metin kucuk soluk', metin: e })]) : (o.tur_ad || '—'); } },
         { ad: 'Müşteri', k: 'musteri', csv: function (o) { return o.musteri || ''; }, ciz: function (o) { return h('span', { sinif: 'sp-hucre-metin', metin: o.musteri || '—' }); } },

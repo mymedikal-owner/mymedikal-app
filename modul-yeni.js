@@ -778,6 +778,7 @@
         function bakiye(harita, x, ad) {
           var e = banka(harita, ad);
           e.logo = e.logo || x.logo;
+          if (harita === dayBankalar) Object.assign(e, { kaynak: x.kaynak, tarih: x.tarih });
           Object.keys(paraAlanlari).forEach(function (pb) { ekle(e, pb, x[paraAlanlari[pb]]); });
           ekle(e, 'bloke', x.bloke_tl_karsiligi);
           ekle(e, 'karsilik', x.bakiye_tl_karsiligi);
@@ -825,7 +826,11 @@
         function kritik(e) { return eksi(e) || e.bos < 0; }
         function adGorunumu(e) {
           return h('span', { sinif: 'hz-bsatir-ad' }, [bankaAd(e.ad, e.logo, 's'),
+            e.tarih ? h('small', { sinif: 'soluk', metin: dayTarihMetni(e.tarih) }) : null,
             e.bos < 0 ? h('small', { sinif: 'hz-bsatir-kritik', metin: 'Limit aşımı' }) : null]);
+        }
+        function dayTarihMetni(tarih) {
+          return tarih ? tarih.slice(8, 10) + '.' + tarih.slice(5, 7) + (tarih.length >= 16 ? ' ' + tarih.slice(11, 16) : '') : null;
         }
         function tarihMetni(tarih) {
           if (!tarih) return null;
@@ -869,6 +874,7 @@
             satir('Limit', bankaPara(e.limit, 'TL', mn)), satir('Risk', bankaPara(e.risk, 'TL', mn)),
             satir(e.bos < 0 ? 'Aşım' : 'Boş limit', bankaPara(e.bos, 'TL', mn), null,
               'hz-bsatir-bos' + (e.bos < 0 ? ' hz-bsatir-kritik' : '')));
+          if (sirket === 'DAY' && e.tarih) satirlar.push(h('small', { sinif: 'soluk', metin: dayTarihMetni(e.tarih) }));
           return h('div', { sinif: 'hz-bsatir-ayrinti' }, satirlar);
         }
         function mobilSatir(e, sirket) {
@@ -916,10 +922,15 @@
         var aktarimKolonlari = [['Şirket', 'sirket'], ['Banka', 'ad'], ['Bakiye (TL)', 'tl', 'TL'], ['Bakiye (USD)', 'usd', 'USD'],
           ['Bakiye (EUR)', 'eur', 'EUR'], ['Bloke (TL)', 'bloke', 'TL'], ['Kredi kalan (TL)', 'kredi', 'TL'], ['Kredi adedi', 'krediAdedi'],
           ['Teminat (TL)', 'teminat', 'TL'], ['Verilen çek (TL)', 'cek', 'TL'], ['Limit (TL)', 'limit', 'TL'], ['Risk (TL)', 'risk', 'TL'], ['Boş limit (TL)', 'bos', 'TL']];
-        function aktarimSatirlari(secim) {
+        function aktarimSatirlari(secim, csv) {
           return (secim === 'IKI' ? ['MY', 'DAY'] : [secim]).flatMap(function (sirket) {
             return listeler[sirket].map(function (e) {
-              return aktarimKolonlari.map(function (c) { return c[1] === 'sirket' ? sirket : e[c[1]]; });
+              var satir = aktarimKolonlari.map(function (c) { return c[1] === 'sirket' ? sirket : e[c[1]]; });
+              if (csv) {
+                var kaynak = e.kaynak === 'bulut' ? 'Bulut' : e.kaynak === 'excel' ? 'Excel' : null;
+                satir.push(kaynak, e.tarih);
+              }
+              return satir;
             });
           });
         }
@@ -932,7 +943,8 @@
         }
         function aktar(secim) {
            
-          var satirlar = [aktarimKolonlari.map(function (c) { return c[0]; })].concat(aktarimSatirlari(secim));
+          var basliklar = aktarimKolonlari.map(function (c) { return c[0]; }).concat('Kaynak', 'Tarih');
+          var satirlar = [basliklar].concat(aktarimSatirlari(secim, true));
           var metin = '\uFEFF' + satirlar.map(function (s) { return s.map(excelHucre).join(';'); }).join('\r\n') + '\r\n';
           var ad = 'bankalar-' + (secim === 'IKI' ? 'my-day' : secim.toLowerCase()) + '.csv';
           var dosya = new File([metin], ad, { type: 'text/csv;charset=utf-8' });
@@ -976,7 +988,7 @@
         function ciz() {
           var secim = hzBankaSirket, sirketler = secim === 'IKI' ? ['MY', 'DAY'] : [secim];
           var tarihler = sirketler.map(function (sirket) {
-            var tarih = tarihMetni(sirket === 'MY' ? bb && bb.tarih_itibariyle : day.tarih);
+            var tarih = sirket === 'MY' ? tarihMetni(bb && bb.tarih_itibariyle) : dayTarihMetni(day.tarih);
             return tarih ? h('span', { metin: (secim === 'IKI' ? sirket + ' · ' : '') + tarih }) : null;
           }).filter(Boolean);
           var bolumler = sirketler.map(function (sirket) {

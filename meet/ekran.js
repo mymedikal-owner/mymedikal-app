@@ -8,6 +8,19 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var taklit = /[?&]taklit=1(&|$)/.test(location.search);
+  var claudeAcik = window.MeetApi && window.MeetApi.claudeAcik;
+  var altyaziAcik = !!(window.MM_AYAR && window.MM_AYAR.MEET_ALTYAZI_ACIK === true);
+  var altyaziEtkin = false, altyaziIslem = false, altyaziNesil = 0;
+  var misafirAcik = window.MeetApi && window.MeetApi.misafirAcik;
+  var misafirOturumu = null, misafirModu = false, misafirYonetim = null;
+  var misafirHazirKuyrugu = Promise.resolve();
+  var MISAFIR_YOLU = /^#toplanti\/([^/]*)\/misafir(?:\/(.*))?$/;
+  var MISAFIR_BEKLE_MS = 5000, MISAFIR_SINIR_MS = 15000;
+  
+  var MISAFIR_HAZIR_MS = 20000;
+  
+  var CLAUDE_AYDINLATMA = '3';
+  var claudeOda = null, claudeYoklama = null, claudeKatilimcilar = new Map();
   var sag = null, sohbetId = '', ad = 'Katılımcı', mesgul = false, grupId = '', toplantiAdi = 'Mumu Meet';
   var oz = { mik: true, kam: true, mod: 'yeni' };          
   var kartlar = new Map();                                    
@@ -104,7 +117,9 @@
     $('kisi-sayi').textContent = String(n + 1);
   }
   function panel(adi) {
-    ['panel-yok', 'panel-lobi', 'panel-onizleme', 'panel-bitti', 'sahne'].forEach(function (p) { $(p).hidden = p !== adi; });
+    if (claudeAcik && adi !== 'sahne') claudeDurdur();
+    if (misafirAcik && adi !== 'sahne') misafirYonetimDurdur();
+    ['panel-yok', 'panel-lobi', 'panel-misafir', 'panel-onizleme', 'panel-bitti', 'sahne'].forEach(function (p) { $(p).hidden = p !== adi; });
     document.body.classList.toggle('koyu', adi === 'sahne');
   }
   function yokGoster(baslik, metin, baglanti) {
@@ -607,19 +622,121 @@
   }
 
    
+  function altyaziYaz(metin) {
+    var serit = $('altyazi-metin');
+    serit.textContent = metin;
+    serit.hidden = !metin;
+  }
+  function altyaziDugmeCiz() {
+    var ana = $('b-altyazi'), menu = $('m-altyazi');
+    var metin = altyaziEtkin ? 'Altyazıyı kapat' : 'Altyazıyı aç';
+    ana.title = metin;
+    ana.setAttribute('aria-label', 'Altyazı');
+    ana.setAttribute('aria-pressed', String(altyaziEtkin));
+    menu.setAttribute('aria-checked', String(altyaziEtkin));
+    $('m-altyazi-metin').textContent = 'Altyazı';
+    ana.disabled = menu.disabled = altyaziIslem;
+  }
+  function altyaziSifirla() {
+    if (!altyaziAcik) return;
+    altyaziNesil++;
+    altyaziEtkin = altyaziIslem = false;
+    altyaziYaz('');
+    altyaziDugmeCiz();
+  }
+  async function altyaziDegistir() {
+    acilirKapat();
+    if (!altyaziAcik) { tost('Altyazı yakında eklenecek.'); return; }
+    if ($('sahne').hidden || altyaziIslem) return;
+    if (!sag || !sag.altyazi) { tost('Altyazı bu görüşmede desteklenmiyor.'); return; }
+    var nesil = altyaziNesil, acik = !altyaziEtkin;
+    altyaziIslem = true;
+    altyaziDugmeCiz();
+    try {
+      var oldu = await sag.altyazi(acik);
+      if (nesil !== altyaziNesil) return;
+      if (oldu) altyaziEtkin = acik;
+      else tost('Türkçe altyazı bu görüşmede kullanılamıyor.');
+    } catch (e) {
+      if (nesil === altyaziNesil) tost('Altyazı değiştirilemedi. Yeniden deneyin.');
+    } finally {
+      if (nesil === altyaziNesil) {
+        altyaziIslem = false;
+        if (!altyaziEtkin) altyaziYaz('');
+        altyaziDugmeCiz();
+      }
+    }
+  }
+  function claudeBandiCiz() {
+    var c = claudeOda;
+    var dinliyor = !!(c && c.acsKimligi && Array.from(claudeKatilimcilar.values()).includes(c.acsKimligi));
+    $('sahne').classList.toggle('claude-var', dinliyor);
+    $('claude-bant').hidden = !dinliyor;
+    $('claude-bant-metin').textContent = c && c.ret_var ? 'Claude reddedildi · hâlâ görüşmede'
+      : c && c.claude_izinli === false ? 'Claude devre dışı · hâlâ görüşmede' : 'Claude dinliyor';
+    $('claude-cikar').hidden = !(dinliyor && c.duzenleyen && c.claude_izinli === true);
+    $('claude-cikar').disabled = !!(c && c.cikariliyor);
+  }
+  function claudeDurdur() {
+    clearInterval(claudeYoklama); claudeYoklama = null; claudeOda = null;
+    claudeKatilimcilar.clear(); claudeBandiCiz();
+  }
+  async function claudeBilgisiYenile() {
+    var c = claudeOda;
+    if (!c || c.sorgulaniyor) return;
+    c.sorgulaniyor = true;
+    try {
+      var b = await window.MeetApi.toplantiBilgisi(c.kod);
+      if (claudeOda !== c) return;
+      c.acsKimligi = b.acsKimligi || c.acsKimligi;
+      if (!b.claude) return;
+      var durum = await window.MeetApi.toplantiClaudeDurum(c.kod);
+      if (claudeOda !== c) return;
+      c.duzenleyen = b.duzenleyen;
+      c.claude_izinli = !c.cikarmaOnaylandi && durum.claude_izinli;
+      c.ret_var = durum.ret_var;
+    } catch (e) {
+      c.duzenleyen = false;
+    } finally {
+      c.sorgulaniyor = false;
+      if (claudeOda === c) claudeBandiCiz();
+    }
+  }
+  async function claudeCikar() {
+    var c = claudeOda;
+    if (!c || $('claude-cikar').hidden || c.cikariliyor) return;
+    c.cikariliyor = true; claudeBandiCiz();
+    try {
+      await window.MeetApi.toplantiClaudeCikar(c.kod);
+      c.cikarmaOnaylandi = true;
+      c.claude_izinli = false;
+    } catch (e) {
+      if (claudeOda === c) tost('Claude çıkarılamadı. Yeniden deneyin.');
+    } finally {
+      c.cikariliyor = false;
+      if (claudeOda === c) claudeBandiCiz();
+    }
+  }
   function saglayiciKur() {
     if (sag) { try { sag.temizle(); } catch (e0) {   } }
     sag =window.MeetSaglayici.olustur(taklit ? 'taklit' : 'acs');
+    if (altyaziAcik) sag.dinle('altyazi', function (v) {
+      if (!$('sahne').hidden && (altyaziEtkin || altyaziIslem)) altyaziYaz(v.metin);
+    });
     sag.dinle('durum', function (v) {
       durumYaz(v.durum);
+      if (v.durum === 'Disconnected') altyaziSifirla();
       if (v.durum === 'Connecting') { if (bagliOldu) mesaj('Yeniden bağlanıyor…', 'ag'); else if (!(zil && !zil.cevap)) mesaj('Bağlanıyor…', 'bilgi'); }   
       else if (v.durum === 'Connected') { var yenidenBagli = bagliOldu && $('mesaj').classList.contains('ag'); bagliOldu = true; if ($('mesaj').classList.contains('bilgi') || $('mesaj').classList.contains('ag')) mesaj(''); if (yenidenBagli) tost('Bağlantı yeniden kuruldu'); }
+      if (misafirYonetim) misafirYonetim.bagli = v.durum === 'Connected';
     });
     sag.dinle('katilimci', function (v) { katilimciYaz(v.sayi); zilKatilimci(Number(v.sayi) || 0); });
     sag.dinle('katilimciEkle', function (v) {
       kartYap(v.id, v.ad, false); uyeYaz(v.id, v.ad);
+      if (claudeOda && v.acsKimligi) { claudeKatilimcilar.set(v.id, v.acsKimligi); claudeBandiCiz(); claudeBilgisiYenile(); }
     });
     sag.dinle('katilimciCikar', function (v) {
+      if (claudeOda && claudeKatilimcilar.delete(v.id)) claudeBandiCiz();
       kartSil(v.id); kartSil('ekran:' + v.id); uyeler.delete(v.id); listeCiz();
       videoVar.delete(v.id); secimGuncelle();
       if (konusan === v.id) konusanIsaretle('');
@@ -664,6 +781,7 @@
   }
 
   function sahneSifirla() {
+    altyaziSifirla();
     kartlar.forEach(function (o) { o.kart.remove(); }); kartlar.clear(); uyeler.clear();
     ['izgara', 'ana', 'serit', 'kendi'].forEach(function (i) { $(i).textContent = ''; });
     gorunum = 'otomatik'; sabit = ''; konusan = ''; elAcik = false; ekranAcik = false; bagliOldu = false;
@@ -677,25 +795,38 @@
     mikUi($('b-mik'), oz.mik); kamUi($('b-kam'), oz.kam); mikGoster('ben', oz.mik);
     var u = uyeler.get('ben'); if (u) u.mik = oz.mik;
     panel('sahne'); katilisMs = Date.now(); saatYaz(); clearInterval(saatZ); saatZ = setInterval(saatYaz, 1000);
+    if (claudeAcik && odaKod && !taklit && !bilgi.roomId) claudeOda = { kod: odaKod };
     try {
-      await sag.baglan({ groupId: bilgi.groupId, acsToken: bilgi.acsToken, acsUserId: bilgi.acsUserId, ad: ad, kameraAcik: oz.kam, mikrofonAcik: oz.mik });
-    } catch (e) { T('hata_kodu', e && e.kod); mesaj(hataMetni(e)); durumYaz('Hata'); try { await sag.temizle(); } catch (e2) {   } panel('panel-onizleme'); throw e; }
+      await sag.baglan({ groupId: bilgi.groupId, roomId: bilgi.roomId, acsToken: bilgi.acsToken, acsUserId: bilgi.acsUserId, ad: bilgi.ad || ad, kameraAcik: oz.kam, mikrofonAcik: oz.mik });
+    } catch (e) {
+      if (!misafirModu) { T('hata_kodu', e && e.kod); mesaj(hataMetni(e)); }
+      durumYaz('Hata');
+      try { await sag.temizle(); } catch (e2) {   }
+      if (misafirModu) { clearInterval(saatZ); saatZ = null; mesaj(''); panel('panel-misafir'); }
+      else panel('panel-onizleme');
+      throw e;
+    }
+    if (misafirModu) return;
+    if (misafirAcik && odaKod && bilgi.roomId && !$('sahne').hidden) misafirYonetimBaslat(odaKod);
     grupId = bilgi.groupId; T('katildi');
+    if (claudeOda) { claudeBilgisiYenile(); claudeYoklama = setInterval(claudeBilgisiYenile, 5000); }
     var link = odaKod ? window.MeetApi.odaBaglantisi(odaKod) : (window.MeetApi && window.MeetApi.baglantiOlustur ? window.MeetApi.baglantiOlustur(sohbetId, bilgi.groupId) : '');
     $('baglanti').value = link;
     sohbetBaslat();
   }
   function bittiGoster() {
+    altyaziSifirla();
     clearInterval(saatZ); saatZ = null; clearTimeout(mesajZ); mesajZ = null;
     aktifAramaId = ''; davetSifirla();
      
     var aramaBitti = !!(zil && !zil.gelen);
     $('bitti-baslik').textContent = zil ? (ZIL_METIN[zil.sonuc] || 'Arama bitti') : 'Toplantıdan ayrıldınız';
     $('b-tekrar').textContent = aramaBitti ? 'Yeniden ara' : 'Yeniden katıl';
-    $('b-lobiye').hidden = !!zil;
+    $('b-lobiye').hidden = !!zil || misafirModu;
     if (zil) caliyor('');
     if ($('panel-bitti').hidden) {
-      acilirKapat(); mesaj(''); panel('panel-bitti'); window.MeetKimlik.kapat();
+      acilirKapat(); mesaj(''); panel('panel-bitti');
+      if (!misafirModu) window.MeetKimlik.kapat();
       Array.from(document.querySelectorAll('.puan-d')).forEach(function (x) { x.classList.remove('secili'); }); $('puan-tesekkur').hidden = true;
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {   }
     }
@@ -951,13 +1082,223 @@
     } catch (e) { T('hata_kodu', e && e.kod); }
   }
 
+  function misafirHazirGonder(o, hazir) {
+    var istek = misafirHazirKuyrugu.then(function () {
+      if (hazir && (misafirYonetim !== o || !o.bagli)) return;
+      if (hazir) o.hazirIstendi = true;
+      return window.MeetApi.misafirHazir(o.kod, hazir);
+    });
+    misafirHazirKuyrugu = istek.catch(function () {   });
+    return istek;
+  }
+  function misafirYonetimDurdur() {
+    var o = misafirYonetim;
+    if (!o) return;
+    misafirYonetim = null;
+    clearTimeout(o.zaman);
+    $('misafir-yonetim').hidden = true;
+    $('misafir-baglanti').hidden = true;
+    $('misafir-link').value = '';
+    $('misafir-bekleyen').textContent = '';
+    $('misafir-yonetim-durum').textContent = '';
+    if (o.hazirIstendi) misafirHazirGonder(o, false);
+  }
+  function misafirBekleyenCiz(o, bekleyen) {
+    if (JSON.stringify(o.bekleyen) === JSON.stringify(bekleyen)) return;
+    if (bekleyen.some(function (m) { return !o.bekleyen.some(function (eski) { return eski.id === m.id; }); }) && $('yan-kisiler').hidden) {
+      tost('Misafir bekliyor. Katılımcılar panelini açın.');
+    }
+    o.bekleyen = bekleyen;
+    o.dugmeler.clear();
+    var liste = $('misafir-bekleyen');
+    liste.textContent = '';
+    $('misafir-yonetim-bos').hidden = !!bekleyen.length;
+    bekleyen.forEach(function (m) {
+      var satir = document.createElement('li'), etiket = document.createElement('span');
+      etiket.className = 'kisi-ad';
+      var karakter = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+      etiket.textContent = m.ad.replace(/&(?:amp|lt|gt|quot|#39);/g, function (v) { return karakter[v]; });
+      satir.appendChild(etiket);
+      var dugmeler = document.createElement('span');
+      dugmeler.className = 'misafir-kararlar';
+      var secenekler = [['kabul', 'Kabul et'], ['iptal', 'Reddet']].map(function (secim) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'davet-dugme'; b.textContent = secim[1];
+        b.setAttribute('aria-label', etiket.textContent + ' · ' + secim[1]);
+        b.disabled = o.kararlar.has(m.id);
+        b.onclick = async function () {
+          if (misafirYonetim !== o || o.kararlar.has(m.id)) return;
+          o.kararlar.add(m.id);
+          secenekler.forEach(function (d) { d.disabled = true; });
+          try {
+            await window.MeetApi.misafirKarar(o.kod, m.id, secim[0]);
+            if (misafirYonetim === o) misafirBekleyenCiz(o, o.bekleyen.filter(function (v) { return v.id !== m.id; }));
+          } catch (e) {
+            if (misafirYonetim === o) tost('Misafir kararı kaydedilemedi. Yeniden deneyin.');
+          } finally {
+            o.kararlar.delete(m.id);
+            var guncel = o.dugmeler.get(m.id);
+            if (guncel) guncel.forEach(function (d) { d.disabled = false; });
+          }
+        };
+        dugmeler.appendChild(b);
+        return b;
+      });
+      o.dugmeler.set(m.id, secenekler);
+      satir.appendChild(dugmeler);
+      liste.appendChild(satir);
+    });
+  }
+  async function misafirYonetimYokla(o) {
+    try {
+      if (!o.duzenleyen) {
+        var bilgi = await window.MeetApi.toplantiBilgisi(o.kod);
+        if (misafirYonetim !== o || !bilgi.misafirli || !bilgi.duzenleyen) return;
+        o.duzenleyen = true;
+        $('misafir-yonetim').hidden = false;
+        $('misafir-davet').disabled = false;
+      }
+      if (o.bagli) {
+        if (Date.now() >= o.hazirYenile) {
+          await misafirHazirGonder(o, true);
+          o.hazirYenile = Date.now() + MISAFIR_HAZIR_MS;
+        }
+        if (misafirYonetim !== o) return;
+        var onceki = o.bekleyen;
+        var bekleyen = await window.MeetApi.misafirBekleyen(o.kod);
+        if (misafirYonetim === o && onceki === o.bekleyen) misafirBekleyenCiz(o, bekleyen);
+        if (misafirYonetim === o) $('misafir-yonetim-durum').textContent = '';
+      } else {
+        o.hazirYenile = 0;
+        $('misafir-yonetim-durum').textContent = 'Toplantı bağlantısı bekleniyor.';
+      }
+    } catch (e) {
+      if (misafirYonetim === o) $('misafir-yonetim-durum').textContent = 'Misafir bekleme odası güncellenemedi. Yeniden denenecek.';
+    }
+    if (misafirYonetim === o) o.zaman = setTimeout(function () { return misafirYonetimYokla(o); }, MISAFIR_BEKLE_MS);
+  }
+  function misafirYonetimBaslat(kod) {
+    $('misafir-yonetim-bos').hidden = false;
+    misafirYonetim = { kod: kod, bagli: bagliOldu, bekleyen: [], hazirYenile: 0, kararlar: new Set(), dugmeler: new Map() };
+    misafirYonetimYokla(misafirYonetim);
+  }
+  async function misafirDavetOlustur() {
+    var o = misafirYonetim, dugme = $('misafir-davet');
+    if (!o || !o.duzenleyen || dugme.disabled) return;
+    dugme.disabled = true;
+    try {
+      var link = await window.MeetApi.misafirDavet(o.kod);
+      if (misafirYonetim !== o) return;
+      $('misafir-link').value = link;
+      $('misafir-baglanti').hidden = false;
+      $('misafir-link').focus();
+    } catch (e) {
+      if (misafirYonetim === o) tost('Misafir bağlantısı oluşturulamadı. Yeniden deneyin.');
+    } finally {
+      if (misafirYonetim === o) dugme.disabled = false;
+    }
+  }
+  function misafirArayuzu(mod) {
+    misafirModu = mod;
+    ['b-app', 'b-ana', 'b-tekrar', 'b-sohbet', 'b-bilgi', 'm-bilgi', 'kisi-ekle'].forEach(function (id) { $(id).hidden = mod; });
+  }
+  function misafirDurdur() {
+    var o = misafirOturumu;
+    if (!o) return;
+    misafirOturumu = null;
+    clearTimeout(o.zaman);
+    o.iptal.abort();
+  }
+  function misafirDurumYaz(metin) {
+    var alan = $('misafir-durum');
+    alan.textContent = metin;
+    alan.hidden = !metin;
+  }
+  function misafirAc(davet) {
+    if (!misafirAcik || !KOD_RE.test(davet[1]) || !window.MeetApi.misafirBelirtecGecerli(davet[2])) {
+      yokGoster('Misafir daveti kullanılamıyor', 'Düzenleyenden geçerli bir davet isteyin.', false);
+      return;
+    }
+    misafirArayuzu(true);
+    lobiGirisi = false; odaKod = sohbetId = grupId = '';
+    $('misafir-ad').value = '';
+    $('misafir-kabul').checked = false;
+    $('misafir-gonder').disabled = false;
+    $('misafir-form').hidden = false;
+    misafirDurumYaz('');
+    panel('panel-misafir');
+    misafirOturumu = { kod: davet[1], belirtec: davet[2], iptal: new AbortController() };
+  }
+  async function misafirKatil(o) {
+    var bilet = o.bilet;
+    var govde = bilet ? { belirtec: o.belirtec, bilet: bilet } : { belirtec: o.belirtec, ad: o.ad };
+    try {
+      var sonuc = await window.MeetApi.misafirKatil(o.kod, govde, o.iptal.signal);
+      if (misafirOturumu !== o) return;
+      if (sonuc.sonuc === 'bekleme') {
+        o.bilet = bilet || sonuc.bilet;
+        $('misafir-form').hidden = true;
+        $('misafir-ad').value = '';
+        $('misafir-kabul').checked = false;
+        misafirDurumYaz('Bekleme odasındasınız. Düzenleyen sizi kabul edecek.');
+        if (!bilet) $('misafir-durum').focus();
+        o.zaman = setTimeout(function () { misafirKatil(o); }, MISAFIR_BEKLE_MS);
+        return;
+      }
+      misafirDurdur();
+      misafirDurumYaz('Toplantıya bağlanılıyor…');
+      ad = o.ad + ' (misafir)';
+      oz.mik = oz.kam = false;
+      try { await cagriyaGir(sonuc); }
+      catch (e) { misafirDurumYaz('Toplantıya bağlanılamadı. Düzenleyenden yeni bir davet isteyin.'); }
+    } catch (e) {
+      if (misafirOturumu !== o) return;
+      if (bilet && (e.kod === 'ag' || e.kod === 'cok-istek')) {
+        misafirDurumYaz('Bekleme odasındasınız. Bağlantı yeniden deneniyor.');
+        o.zaman = setTimeout(function () { misafirKatil(o); }, MISAFIR_SINIR_MS);
+      } else if (!bilet && e.kod === 'cok-istek') {
+        misafirDurumYaz('Çok fazla istek gönderildi. Biraz bekleyip yeniden deneyin.');
+        $('misafir-gonder').disabled = false;
+      } else {
+        misafirDurdur();
+        $('misafir-form').hidden = true;
+        $('misafir-ad').value = '';
+        $('misafir-kabul').checked = false;
+        misafirDurumYaz('Misafir daveti kullanılamıyor. Düzenleyenden yeni bir davet isteyin.');
+        $('misafir-durum').focus();
+      }
+    }
+  }
+  function misafirGonder(e) {
+    e.preventDefault();
+    var o = misafirOturumu, dugme = $('misafir-gonder');
+    if (!o || dugme.disabled) return;
+    var ad0 = $('misafir-ad').value.replace(/[\p{Cc}\p{Cf}]/gu, '').trim();
+    if (!ad0 || ad0.length > 80 || !$('misafir-kabul').checked) {
+      misafirDurumYaz('Adınızı yazın ve KVKK kısa aydınlatma metnini kabul edin.');
+      return;
+    }
+    saglayiciKur();
+    if (!sag.hazir()) { misafirDurumYaz('Görüşme bileşeni yüklenemedi. Sayfayı yenileyip yeniden deneyin.'); return; }
+    o.ad = ad0;
+    dugme.disabled = true;
+    misafirDurumYaz('Katılma isteği gönderiliyor…');
+    misafirKatil(o);
+  }
   async function ac() {
+    var adres = location.hash;
+    misafirDurdur();
+    if (misafirModu) misafirArayuzu(false);
+    if (claudeAcik && $('claude-kabul').open) $('claude-kabul').close('');
     zilSifirla();   
     aktifAramaId = ''; davetSifirla();
     durumYaz('hazir'); toplantiAdi = 'Mumu Meet'; oz.mik = true;
     if (window.MeetKimlik.yerelUygulama()) { yokGoster('Toplantı bugün yalnız bilgisayar tarayıcısında', 'Bu sayfa uygulama içinde değil, bilgisayarınızın tarayıcısında açılır.', false); durumYaz('desteklenmiyor'); return; }
+    var davet = MISAFIR_YOLU.exec(adres);
+    if (davet && !taklit) { misafirAc(davet); return; }
     if (!taklit) {
       var k = await window.MeetKimlik.hazirla();
+      if (location.hash !== adres) return;
       if (k === 'giris-yok') { yokGoster('Önce uygulamada giriş yapın', 'Mumu Meet, uygulamadaki oturumunuzu kullanır; giriş yaptıktan sonra bu sayfaya dönün.', true); durumYaz('giris-yok'); return; }
       if (k !== 'tamam') { yokGoster('Giriş bileşeni hazır değil', 'Sayfayı yenileyin; sürerse uygulamadan açın.', true); durumYaz('giris-yok'); return; }
       ad = window.MeetKimlik.ad();
@@ -1019,6 +1360,7 @@
       : k === 'yok' ? 'Toplantı bulunamadı ya da bitti.'
       : k === 'uye-degil' ? 'Bu toplantıya katılamazsınız.'
       : k === 'kapali' ? 'Toplantılar şu anda kapalı.'
+      : k === 'aydinlatma' ? 'Claude tercihi sunucuda doğrulanamadı. Toplantıya giriş yapılmadı.'
       : k === 'cok-istek' ? 'Çok fazla deneme yaptınız. Biraz bekleyip yeniden deneyin.'
       : hataMetni(e);
   }
@@ -1028,18 +1370,40 @@
     if (r.sonuc === 'bekleme') return { mesaj: 'Toplantı sahibinin onayı bekleniyor.' };
     if (r.sonuc === 'acilmadi') return { mesaj: 'Oda henüz açılmadı; davetlilerden biri katılınca girebilirsiniz.' };
     if (r.sonuc === 'katildi') {
-      if (r.acsToken && r.groupId) return { bilgi: { groupId: r.groupId, acsToken: r.acsToken, acsUserId: r.acsUserId, bitis: r.bitis }, kod: r.kod };
+      if (r.acsToken && (r.groupId || r.roomId)) return { bilgi: r, kod: r.kod };
       return { mesaj: 'Toplantıya kabul edildiniz. Ses ve görüntü bağlantısı bu sürümde henüz bağlanmadı.' };
     }
     return { mesaj: 'Toplantıya katılınamadı.' };
   }
+  function claudeTercihiSor() {
+    var ekran = $('claude-kabul');
+    ekran.returnValue = '';
+    ekran.showModal();
+    return new Promise(function (tamamla) {
+      ekran.addEventListener('close', function () { tamamla(ekran.returnValue); }, { once: true });
+    });
+  }
   async function odaKatilIste(kod, kisa) {
-    var r;
+    if (taklit) return odaSonuc({ sonuc: 'katildi', groupId: 'taklit-' + kod.slice(0, 8), acsToken: 'taklit', kod: kod });
+    var katil = kisa ? window.MeetApi.kodlaKatil : window.MeetApi.toplantiKatil;
+    var adres = location.hash;
     try {
-      if (taklit) r = { sonuc: 'katildi', groupId: 'taklit-' + kod.slice(0, 8), acsToken: 'taklit', kod: kod };
-      else r = kisa ? await window.MeetApi.kodlaKatil(kod) : await window.MeetApi.toplantiKatil(kod);
-    } catch (e) { return { mesaj: odaHataMetni(e) }; }
-    return odaSonuc(r);
+      return odaSonuc(await katil(kod));
+    } catch (e) {
+      if (!claudeAcik || !e || e.kod !== 'aydinlatma') return { mesaj: odaHataMetni(e) };
+      if (location.hash !== adres) return { iptal: true };
+      var secim = await claudeTercihiSor();
+      if (location.hash !== adres) return { iptal: true };
+      if (secim !== 'kabul' && secim !== 'ret') return { mesaj: 'Toplantıya giriş iptal edildi.' };
+      if (secim === 'ret' && kisa) return { mesaj: 'Claude tercihinizi reddetmek için düzenleyenden toplantı bağlantısını isteyin.' };
+      try {
+        if (secim === 'ret') await window.MeetApi.toplantiClaudeRet(kod);
+        if (location.hash !== adres) return { iptal: true };
+        var r = await katil(kod, secim === 'kabul' ? CLAUDE_AYDINLATMA : undefined);
+        return location.hash === adres ? odaSonuc(r) : { iptal: true };
+      }
+      catch (e2) { return { mesaj: odaHataMetni(e2) }; }
+    }
   }
    
   async function lobiOdaKatil(kod, kisa) {
@@ -1048,6 +1412,7 @@
     try {
       var kk = taklit && kisa ? ('T' + kod + 'xxxxxxxxxxxxxxxxxxxxxx').slice(0, 22) : kod;
       var s = await odaKatilIste(kk, kisa && !taklit);
+      if (s.iptal) return;
       var hedef = taklit ? kk : (s.kod || (kisa ? '' : kod));
       if (s.bilgi && KOD_RE.test(hedef)) {
         onBilgi = { kod: hedef, bilgi: s.bilgi };
@@ -1063,6 +1428,7 @@
     var s;
     if (onBilgi && onBilgi.kod === t) { s = { bilgi: onBilgi.bilgi }; onBilgi = null; }
     else { onBilgi = null; s = await odaKatilIste(t, false); }
+    if (s.iptal || odaKod !== t) return;
     if (!s.bilgi) { odaKod = ''; yokGoster('Toplantıya katılınamadı', s.mesaj, true); durumYaz('hata'); return; }
     odaBilgi = s.bilgi;
     $('b-katil').onclick = odaGir;
@@ -1075,7 +1441,7 @@
       var b = odaBilgi; odaBilgi = null;
       if (!b) {   
         var s = await odaKatilIste(odaKod, false);
-        if (!s.bilgi) { mesaj(s.mesaj); $('b-katil').disabled = false; mesgul = false; return; }
+        if (!s.bilgi) { if (!s.iptal) mesaj(s.mesaj); $('b-katil').disabled = false; mesgul = false; return; }
         b = s.bilgi;
       }
       await cagriyaGir(b);
@@ -1116,6 +1482,8 @@
   async function planAc() {
     $('p-sonuc').hidden = true; planSon = null; planSecili = new Set(); planSeciliYaz();
     $('p-baslik').value = ''; $('p-zaman').value = ''; $('p-sure').value = '60'; $('p-ara').value = ''; planHata('');
+    $('p-claude').checked = false;
+    if (misafirAcik) $('p-misafir').checked = false;
     var d = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; };
     $('p-zaman').min = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
     $('p-form').hidden = false; planKisiler = []; planKisiCiz();
@@ -1142,6 +1510,8 @@
     var baslik = $('p-baslik').value.trim();
     if (!baslik) { planHata('Toplantı başlığı yazın.'); return; }
     var o = { baslik: baslik, davetliler: Array.from(planSecili) }, ms = 0, sure = parseInt($('p-sure').value, 10) || 60;
+    if (claudeAcik && !$('p-form').hidden) o.claude = $('p-claude').checked;
+    if (misafirAcik && !taklit && !$('p-form').hidden && $('p-misafir').checked) o.misafirli = true;
     if (!simdi) {
       var v = $('p-zaman').value;
       if (!v) { planHata('Planlamak için başlangıç tarih ve saatini seçin; hemen başlatmak için "Şimdi başlat" düğmesini kullanın.'); return; }
@@ -1219,6 +1589,7 @@
     planSecili = new Set([k.id]); planSon = null; planHata('');
     $('p-baslik').value = ((k.ad || 'Kişi') + ' ile görüşme').slice(0, 120);
     $('p-sure').value = '60';
+    $('p-claude').checked = false;
     planGonder(true).then(function () {
       var h = $('p-hata');
       if (!h.hidden && h.textContent) { mesaj(h.textContent); h.textContent = ''; h.hidden = true; }
@@ -1265,6 +1636,10 @@
   async function altIs(f) { try { await f(); } catch (e) { mesaj(hataMetni(e)); } }
   function ayarAc() { acilirKapat(); $('ayar').hidden = false; cihazlariDoldur(); }
   function dugmeler() {
+    if (claudeAcik) {
+      $('p-claude-alan').hidden = false;
+      $('claude-cikar').addEventListener('click', claudeCikar);
+    }
     $('b-baslat').addEventListener('click', baslat);
     $('sohbet-sec').addEventListener('change', function () { sohbetId = this.value; });
     $('o-mik').addEventListener('click', function () { oz.mik = !oz.mik; mikUi($('o-mik'), oz.mik); });
@@ -1285,11 +1660,29 @@
     $('m-cevir').addEventListener('click', function () { acilirKapat(); altIs(kameraCevir); });
     $('b-mik').addEventListener('click', function () { if (sag) altIs(function () { return sag.mikrofon($('b-mik').getAttribute('aria-pressed') !== 'true'); }); });
     $('b-kam').addEventListener('click', function () { if (sag) altIs(function () { return sag.kamera($('b-kam').getAttribute('aria-pressed') !== 'true'); }); });
-    function altyazi() { acilirKapat(); tost('Altyazı yakında eklenecek.'); }
     function arka() { acilirKapat(); tost('Arka plan efektleri bu görüşmede kullanılamıyor.'); }
     function ekranPaylas() { acilirKapat(); if (sag) altIs(function () { return sag.ekranPaylas(!ekranAcik); }); }
     function elDegis() { acilirKapat(); if (sag) altIs(function () { return sag.elKaldir(!elAcik); }); }
-    $('b-altyazi').addEventListener('click', altyazi); $('m-altyazi').addEventListener('click', altyazi);
+    if (altyaziAcik) {
+      $('sahne').classList.add('altyazi-var');
+      $('m-altyazi').setAttribute('role', 'menuitemcheckbox');
+      altyaziDugmeCiz();
+    }
+    $('b-altyazi').addEventListener('click', altyaziDegistir);
+    $('m-altyazi').addEventListener('click', altyaziDegistir);
+    if (misafirAcik) {
+      $('misafir-form').addEventListener('submit', misafirGonder);
+      $('p-misafir-alan').hidden = taklit;
+      $('p-misafir').addEventListener('change', function () { if (this.checked) $('p-claude').checked = false; });
+      $('p-claude').addEventListener('change', function () { if (this.checked) $('p-misafir').checked = false; });
+      $('misafir-davet').addEventListener('click', misafirDavetOlustur);
+      $('misafir-kopyala').addEventListener('click', async function () {
+        var alan = $('misafir-link');
+        if (!misafirYonetim || !alan.value) return;
+        try { await navigator.clipboard.writeText(alan.value); tost('Misafir bağlantısı kopyalandı.'); }
+        catch (e) { alan.select(); tost('Bağlantıyı seçip elle kopyalayın.'); }
+      });
+    }
     $('m-arka').addEventListener('click', arka);
     if (!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function')) { $('b-ekran').hidden = true; $('m-ekran').hidden = true; }   
     if ($('paylas-durdur')) $('paylas-durdur').addEventListener('click', ekranPaylas);
@@ -1362,7 +1755,7 @@
     if (window.ResizeObserver && $('izgara-kap')) { var roZ = 0; new ResizeObserver(function () { cancelAnimationFrame(roZ); roZ = requestAnimationFrame(function () { if (!$('izgara').hidden) izgaraBoyutla($('izgara').children.length || 1); }); }).observe($('izgara-kap')); }   
     var yenidenZ = null; window.addEventListener('resize', function () { clearTimeout(yenidenZ); yenidenZ = setTimeout(function () { if ($('sahne') && !$('sahne').hidden) duzenle(); }, 150); });   
     if (mqDar && mqDar.addEventListener) mqDar.addEventListener('change', secimGuncelle);
-    window.addEventListener('beforeunload', function () { try { if (sag) sag.ayril(); } catch (e) {   } });
+    window.addEventListener('beforeunload', function () { misafirDurdur(); misafirYonetimDurdur(); try { if (sag) sag.ayril(); } catch (e) {   } });
     window.addEventListener('hashchange', function () { if ($('sahne').hidden) ac().catch(function (e) { mesaj(hataMetni(e)); }); });
      
     var lobiSonTazele = 0;

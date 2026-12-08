@@ -28,7 +28,7 @@
     'Kamerayı kapat': 'Turn off camera', 'Kamerayı aç': 'Turn on camera', 'Kamerayı çevir (ön/arka)': 'Flip camera (front/back)', 'Kamerayı çevir': 'Flip camera',
     'Arka plan ve efektler': 'Background and effects', 'Kamera': 'Camera', 'Mikrofon': 'Microphone', 'Hoparlör': 'Speaker',
     'Toplantıyı başlat': 'Start the meeting', 'Bir sohbet seçin. Sohbetin üyelerine toplantı bağlantısı mesaj olarak gider.': 'Choose a chat. The meeting link is sent to the chat members as a message.',
-    'Sohbet': 'Chat', 'Hemen katıl': 'Join now', 'Geri': 'Back', 'Görüşme kaydedilmez. Ses ve görüntü Microsoft Azure üzerinden iletilir.': 'The call is not recorded.',
+    'Sohbet': 'Chat', 'Hemen katıl': 'Join now', 'Geri': 'Back', 'Görüşme kaydedilmez. Ses ve görüntü yurt dışındaki bulut hizmeti üzerinden iletilir.': 'The call is not recorded.',
     'Görüşme kaydedilmez.': 'The call is not recorded.',
     'Toplantıdan ayrıldınız': 'You left the meeting', 'Yeniden katıl': 'Rejoin', 'Toplantı ana ekranı': 'Meeting home', 'Arama bitti': 'Call ended', 'Yeniden ara': 'Call again',
     'Görüşmenin kalitesi nasıldı?': 'How was the call quality?', 'Geri bildiriminiz için teşekkürler.': 'Thank you for your feedback.',
@@ -125,7 +125,11 @@
     return v;
   }
   function atla(n) { var e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest && e.closest(ATLA)); }
-  function duz(n) { var v = n.nodeValue, c = atla(n) ? yer(v) : cevir(v); if (c !== v) n.nodeValue = c; }
+  function duz(n) {
+    if (n.parentElement && n.parentElement.closest('[translate="no"]')) return;
+    var v = n.nodeValue, c = atla(n) ? yer(v) : cevir(v);
+    if (c !== v) n.nodeValue = c;
+  }
   function ozn(e) { var f = atla(e) ? yer : cevir; ATTR.forEach(function (a) { if (e.hasAttribute && e.hasAttribute(a)) { var v = e.getAttribute(a), c = f(v); if (c !== v) e.setAttribute(a, c); } }); }
   function tara(kok) {
     if (!kok) return;

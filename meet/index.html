@@ -30,6 +30,17 @@
       <p><a id="yok-baglanti" class="dugme birincil" href="../index.html">Uygulamaya git</a></p>
     </section>
 
+    <section id="panel-misafir" class="kutu" aria-labelledby="misafir-baslik" hidden>
+      <h2 id="misafir-baslik">Misafir olarak katıl</h2>
+      <form id="misafir-form" autocomplete="off">
+        <label class="alan">Adınız <input id="misafir-ad" type="text" maxlength="80" required></label>
+        <p id="misafir-kvkk" class="kucuk">MY Medikal, adınızı katılım isteğinizi düzenleyene ve toplantı sırasında katılımcılara göstermek için işler. Adınız ile görüşmedeki ses ve görüntünüz, toplantıya katılımı sağlamak için bulut iletişim hizmeti sağlayıcısı üzerinden yurt dışında işlenir.</p>
+        <label><input id="misafir-kabul" type="checkbox" aria-describedby="misafir-kvkk" required> KVKK kısa aydınlatma metnini okudum ve kabul ediyorum.</label>
+        <p><button id="misafir-gonder" class="birincil" type="submit">Katılma isteği gönder</button></p>
+      </form>
+      <p id="misafir-durum" role="status" tabindex="-1" hidden></p>
+    </section>
+
     <section id="panel-lobi" class="lobi" aria-label="Ana ekran" hidden>
     <div class="lobi-ic">
       <div class="lobi-sol">
@@ -65,6 +76,8 @@
           <label class="plan-etiket" for="p-ara">Davetliler <span id="p-secili" class="kucuk"></span></label>
           <input id="p-ara" class="plan-girdi" type="search" placeholder="Kişi ara" aria-label="Davetli ara">
           <ul id="p-kisiler" class="plan-liste"></ul>
+          <label id="p-claude-alan" class="claude-secim" hidden><input id="p-claude" type="checkbox"> Claude katılsın</label>
+          <label id="p-misafir-alan" class="claude-secim" hidden><input id="p-misafir" type="checkbox"> Dış misafir kabul et</label>
           <p id="p-hata" class="lobi-hata" role="alert" hidden></p>
           <div class="plan-dugmeler">
             <button id="p-planla" type="submit" class="birincil">Planla</button>
@@ -153,7 +166,21 @@
       </div>
     </section>
 
+    <dialog id="claude-kabul" class="claude-kabul" aria-labelledby="claude-baslik" aria-describedby="claude-metin claude-tercih">
+      <h2 id="claude-baslik">Claude ile toplantı notu</h2>
+      <p id="claude-metin">Toplantı notu hazırlamak için görüşme konuşmaları Microsoft tarafından yazıya dökülür ve döküm Claude (Anthropic) ile özetlenir. Döküm ve özet için yurt dışında veri işlenir. İşleme ülkesi doğrulanmadı.</p>
+      <p id="claude-tercih">Her katılımcının kabulü gerekir. Bir katılımcı reddederse Claude'un toplantıya katılım izni kaldırılır.</p>
+      <form method="dialog" class="satir">
+        <button type="submit" value="ret" autofocus>Reddet</button>
+        <button type="submit" value="kabul" class="birincil">Kabul</button>
+      </form>
+    </dialog>
+
     <section id="sahne" class="sahne" aria-label="Mumu Meet" hidden>
+      <div id="claude-bant" class="claude-bant" hidden>
+        <span id="claude-bant-metin" role="status">Claude dinliyor</span>
+        <button id="claude-cikar" type="button" hidden>Claude'u çıkar</button>
+      </div>
       <div class="sahne-govde">
         <div id="izgara-kap" class="izgara-kap">
           <div id="izgara" class="izgara" aria-label="Katılımcılar"></div>
@@ -186,6 +213,18 @@
               <p id="davet-hata" class="kucuk davet-hata" hidden>Kişiler yüklenemedi <button id="davet-yeniden" type="button" class="davet-dugme">Yeniden dene</button></p>
               <button id="davet-baglanti" class="davet-dugme davet-baglanti" type="button">Bağlantıyla davet et</button>
             </div>
+            <section id="misafir-yonetim" aria-labelledby="misafir-yonetim-baslik" hidden>
+              <h3 id="misafir-yonetim-baslik" class="liste-baslik">Dış misafirler</h3>
+              <button id="misafir-davet" class="davet-dugme" type="button">Misafir bağlantısı oluştur</button>
+              <div id="misafir-baglanti" class="baglanti" hidden>
+                <input id="misafir-link" type="text" readonly aria-label="Misafir davet bağlantısı">
+                <button id="misafir-kopyala" type="button">Kopyala</button>
+              </div>
+              <p id="misafir-yonetim-durum" class="kucuk" role="status"></p>
+              <p class="liste-baslik">Bekleyen misafirler</p>
+              <p id="misafir-yonetim-bos" class="kucuk">Bekleyen misafir yok.</p>
+              <ul id="misafir-bekleyen" class="kisi-liste"></ul>
+            </section>
             <p class="liste-baslik">Toplantıda <span id="kisi-toplam">(1)</span></p>
             <ul id="kisi-liste" class="kisi-liste"></ul>
           </div>
@@ -209,6 +248,8 @@
         </aside>
       </div>
 
+      <div class="sahne-alt">
+      <div class="altyazi-seridi"><p id="altyazi-metin" translate="no" hidden></p></div>
       <nav id="cubuk" class="cubuk" aria-label="Toplantı denetimleri">
         <div class="cubuk-sol">
           <span id="saat" class="saat">--:--</span>
@@ -219,7 +260,7 @@
           <button id="b-mik" class="yuvarlak" type="button" aria-pressed="true" aria-keyshortcuts="Alt+A" aria-label="Mikrofonu kapat" title="Mikrofonu kapat (Alt+A)"><span class="ikon" data-ikon="mik"></span><span class="et" aria-hidden="true">Sessize al</span></button>
           <button id="b-kam" class="yuvarlak" type="button" aria-pressed="false" aria-keyshortcuts="Alt+V" aria-label="Kamerayı aç" title="Kamerayı aç (Alt+V)"><span class="ikon" data-ikon="kam"></span><span class="et" aria-hidden="true">Video aç</span></button>
           <button id="b-cevir" class="yuvarlak" type="button" aria-label="Kamerayı çevir (ön/arka)" title="Kamerayı çevir (ön/arka)" hidden><span class="ikon" data-ikon="cevir"></span></button>
-          <button id="b-altyazi" class="yuvarlak ikincil" type="button" aria-label="Altyazı (yakında)" title="Altyazı (yakında)"><span class="ikon" data-ikon="altyazi"></span></button>
+          <button id="b-altyazi" class="yuvarlak ikincil" type="button" aria-label="Altyazı (yakında)" title="Altyazı (yakında)"><span class="ikon" data-ikon="altyazi"></span><span class="et" aria-hidden="true">Altyazı</span></button>
           <div class="acilir-kap">
             <button id="b-tepki" class="yuvarlak" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Tepki gönder" title="Tepki gönder"><span class="ikon" data-ikon="emoji"></span><span class="et" aria-hidden="true">Tepki</span></button>
             <div id="tepki-panel" class="acilir tepki-panel" role="menu" hidden>
@@ -245,7 +286,7 @@
               <button id="m-tamekran" type="button" class="menu-oge" role="menuitem"><span class="ikon" data-ikon="tamekran"></span>Tam ekran</button>
               <button id="m-arka" type="button" class="menu-oge" role="menuitem"><span class="ikon" data-ikon="arka"></span>Arka plan ve efektler</button>
               <button id="m-ayar" type="button" class="menu-oge" role="menuitem"><span class="ikon" data-ikon="ayar"></span>Ayarlar</button>
-              <button id="m-altyazi" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="altyazi"></span>Altyazı (yakında)</button>
+              <button id="m-altyazi" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="altyazi"></span><span id="m-altyazi-metin">Altyazı (yakında)</span></button>
               <button id="m-ekran" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="ekran"></span>Ekranı paylaş</button>
               <button id="m-el" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="el"></span>Elini kaldır</button>
               <button id="m-bilgi" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="bilgi"></span>Toplantı bilgisi</button>
@@ -268,6 +309,7 @@
           <button id="b-sohbet" class="yuvarlak" type="button" aria-pressed="false" aria-keyshortcuts="Alt+C" aria-label="Toplantı içi sohbet" title="Toplantı içi sohbet (Alt+C)"><span class="ikon" data-ikon="sohbet"></span><span id="sohbet-rozet" class="sayi-rozet yeni" hidden>1</span><span class="et" aria-hidden="true">Sohbet</span></button>
         </div>
       </nav>
+      </div>
 
       <div id="ayar" class="ortu" role="dialog" aria-modal="true" aria-labelledby="ayar-baslik" hidden>
         <div class="ayar-kutu">

@@ -80,6 +80,12 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
 
  
 .sahne { position:fixed; inset:0; z-index:10; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--s-bg); color:var(--s-metin); height:100vh; height:100dvh; }
+.sahne.claude-var { grid-template-rows:auto minmax(0,1fr) auto; }
+.claude-bant { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px; padding:8px 12px; background:var(--s-yuzey2); color:var(--s-metin); }
+.claude-bant button { background:var(--s-bg); color:var(--s-metin); }
+.claude-kabul { max-width:min(480px, calc(100% - 24px)); padding:20px; border:1px solid var(--cizgi); border-radius:14px; background:var(--yuzey); color:var(--metin); }
+.claude-kabul::backdrop { background:rgba(0,0,0,.55); }
+.claude-secim { display:flex; align-items:center; gap:8px; }
 .sahne-govde { display:flex; min-height:0; min-width:0; padding:12px 12px 0; gap:12px; }
 .izgara-kap { position:relative; flex:1; min-width:0; min-height:0; }
  
@@ -175,6 +181,8 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
 .davet-liste li[data-durum="caliyor"] .davet-durum-metin { color:var(--vurgu-acik); }
 .davet-liste li[data-durum="cevapsiz"] .davet-durum-metin, .davet-liste li[data-durum="reddetti"] .davet-durum-metin, .davet-liste li[data-durum="uyedegil"] .davet-durum-metin, .davet-liste li[data-durum="hata"] .davet-durum-metin { color:#ff8d92; }
 .davet-baglanti { margin-top:12px; width:100%; }
+#misafir-baglanti { margin-top:8px; }
+.misafir-kararlar { display:flex; flex-wrap:wrap; gap:4px; }
 .davet-hata .davet-dugme { margin-left:8px; }
 .kisi-liste .ikon { width:20px; height:20px; color:var(--s-soluk); }
 .kisi-liste .ikon.uyari { color:#ff8d92; }
@@ -400,6 +408,15 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
  
  
 #b-altyazi, #m-altyazi, #o-efekt, #m-arka, #m-spotlight { display:none !important; }
+.altyazi-var #m-altyazi { display:flex !important; }
+.altyazi-var #b-altyazi[aria-pressed="true"] { background:var(--vurgu-acik); color:#06182d; }
+.altyazi-seridi { background:var(--s-bg); text-align:center; }
+#altyazi-metin { display:inline-block; max-width:min(90%, 65ch); max-height:4.5em; margin:4px 0; padding:4px 12px;
+  overflow:hidden; overflow-wrap:anywhere; border-radius:6px; background:#171b22; color:#fff; line-height:1.4; }
+@media (min-width: 900px) and (min-height: 501px) {
+  .altyazi-var #b-altyazi { display:inline-flex !important; order:4; }
+  .altyazi-var #m-altyazi { display:none !important; }
+}
 .ust { min-height:52px; padding:6px 16px; }
 .ust-don { min-height:40px; }
 

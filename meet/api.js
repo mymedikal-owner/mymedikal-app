@@ -15,6 +15,11 @@
   var A = window.MM_AYAR || {};
   var taban = (A.mesaj && A.mesaj.url) || '';
   var MAKS_METIN = 4000;
+  var claudeAcik = A.MEET_CLAUDE_ACIK === true;
+  var misafirAcik = A.MEET_MISAFIR_ACIK === true;
+  var MISAFIR_BELIRTEC = /^[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{43}$/;
+  var misafirTaban = taban.replace(/\/+$/, '');
+  if (!/\/api$/.test(misafirTaban)) misafirTaban += '/api';
 
   function hata(kod, durum) { var e = new Error(kod); e.kod = kod; e.durum = durum || 0; return e; }
   function kodOf(d) {
@@ -26,23 +31,31 @@
     return 'gecersiz';
   }
 
-  async function cagri(yontem, yol, govde) {
-    var tok;
-    try { tok = await window.MeetKimlik.belirtecAl(); } catch (e) { throw hata('belirtec'); }
+  async function cagri(yontem, yol, govde, misafirSinyali) {
+    var secenek = {
+      method: yontem, headers: { 'Content-Type': 'application/json' },
+      body: govde ? JSON.stringify(govde) : undefined, cache: 'no-store'
+    };
+    if (misafirSinyali) {
+      secenek.signal = misafirSinyali;
+      secenek.credentials = 'omit';
+      secenek.redirect = 'error';
+    } else {
+      try { secenek.headers.Authorization = 'Bearer ' + await window.MeetKimlik.belirtecAl(); }
+      catch (e) { throw hata('belirtec'); }
+    }
     var res;
     try {
-      res = await fetch(taban + yol, {
-        method: yontem,
-        headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
-        body: govde ? JSON.stringify(govde) : undefined,
-        cache: 'no-store'
-      });
+      res = await fetch((misafirSinyali ? misafirTaban : taban) + yol, secenek);
     } catch (e) { throw hata('ag'); }
     var j = null;
     try { var t = await res.text(); j = t ? JSON.parse(t) : null; } catch (e2) { j = null; }
     if (res.status === 503 && j && j.hata === 'kapali') throw hata('kapali', 503);   
     if (res.status === 425) throw hata('erken', 425);                                
     if (res.status === 400 && j && j.hata === 'uye') throw hata('uye-grup', 400);   
+    if (claudeAcik && res.status === 400 && j && j.hata === 'aydinlatma') {
+      throw hata('aydinlatma', 400);
+    }
     if (res.status < 200 || res.status >= 300) throw hata(kodOf(res.status), res.status);
     return j;
   }
@@ -52,11 +65,13 @@
   }
    
   function kisaKodDuzelt(k) { return String(k == null ? '' : k).toUpperCase().replace(/[\s-]/g, ''); }
-  function katilSonucu(v) {
+  function katilSonucu(v, kisa) {
     if (!v || typeof v.sonuc !== 'string') throw hata('gecersiz');
     var o = { sonuc: v.sonuc };
     if (v.sonuc === 'katildi') {
-      o.groupId = s(v.groupId); if (typeof v.kod === 'string') o.kod = v.kod;
+      if (misafirAcik && v.roomId) o.roomId = s(v.roomId);
+      else o.groupId = s(v.groupId);
+      if (kisa && typeof v.kod === 'string') o.kod = v.kod;
       if (typeof v.acsToken === 'string') o.acsToken = v.acsToken;     
       if (typeof v.acsUserId === 'string') o.acsUserId = v.acsUserId;
       if (typeof v.bitis === 'string') o.bitis = v.bitis;
@@ -64,15 +79,19 @@
     return o;
   }
   function sid(x) { return encodeURIComponent(String(x)); }
-  function bilgiAl(v) {
+  function bilgiAl(v, baslat) {
     if (!v || typeof v.groupId !== 'string' || typeof v.acsToken !== 'string' || !v.groupId || !v.acsToken) throw hata('gecersiz');
-    return { groupId: v.groupId, acsToken: v.acsToken, acsUserId: v.acsUserId, bitis: v.bitis, aramaId: typeof v.aramaId === 'string' ? v.aramaId : '' };
+    return { groupId: v.groupId, acsToken: v.acsToken, acsUserId: v.acsUserId, bitis: v.bitis, aramaId: baslat ? s(v.aramaId) : '' };
   }
   function yeniId() {
     try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {   }
     return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
   }
   function s(v) { return typeof v === 'string' ? v : ''; }
+  function misafirYonet(yontem, kod, islem, govde) {
+    if (!misafirAcik) throw hata('yok');
+    return cagri(yontem, '/toplanti/' + sid(kod) + '/misafir/' + islem, govde);
+  }
   function mesajCevir(m) {
     if (!m || typeof m !== 'object') return null;
     var tur = typeof m.tur === 'string' ? m.tur : 'metin';
@@ -80,9 +99,40 @@
   }
 
   window.MeetApi = {
+    claudeAcik: claudeAcik,
+    misafirAcik: misafirAcik,
+    misafirBelirtecGecerli: function (v) { return MISAFIR_BELIRTEC.test(s(v)); },
+    misafirDavet: async function (kod) {
+      var v = await misafirYonet('POST', kod, 'davet');
+      if (!v || !MISAFIR_BELIRTEC.test(s(v.belirtec))) throw hata('gecersiz');
+      return window.MeetApi.odaBaglantisi(kod) + '/misafir/' + v.belirtec;
+    },
+    misafirHazir: async function (kod, hazir) {
+      await misafirYonet('POST', kod, 'hazir', { hazir: hazir });
+    },
+    misafirBekleyen: async function (kod) {
+      var v = await misafirYonet('GET', kod, 'bekleyen');
+      if (!v || !Array.isArray(v.bekleyen)) throw hata('gecersiz');
+      return v.bekleyen;
+    },
+    misafirKarar: async function (kod, id, islem) {
+      await misafirYonet('POST', kod, 'karar', { id: id, islem: islem });
+    },
+    misafirKatil: async function (kod, govde, sinyal) {
+      if (!misafirAcik || !sinyal) throw hata('yok');
+      var v = await cagri('POST', '/toplanti/' + sid(kod) + '/misafir/katil', govde, sinyal);
+      if (v && v.sonuc === 'bekleme') {
+        if (!govde.bilet && !/^[A-Za-z0-9_-]{32}$/.test(s(v.bilet))) throw hata('gecersiz');
+        return { sonuc: 'bekleme', bilet: s(v.bilet) };
+      }
+      if (v && govde.bilet && v.sonuc === 'katildi' && s(v.roomId) && s(v.acsToken) && s(v.acsUserId) && s(v.ad)) {
+        return { sonuc: 'katildi', roomId: v.roomId, acsToken: v.acsToken, acsUserId: v.acsUserId, ad: v.ad };
+      }
+      throw hata('gecersiz');
+    },
     sohbetler: async function () { var v = await cagri('GET', '/sohbetler'); return Array.isArray(v) ? v : []; },
     kisiler: async function () { var v = await cagri('GET', '/kisiler'); return Array.isArray(v) ? v : []; },
-    aramaBaslat: async function (sohbetId, video) { return bilgiAl(await cagri('POST', '/sohbetler/' + sid(sohbetId) + '/arama', { video: video === undefined ? true : !!video })); },
+    aramaBaslat: async function (sohbetId, video) { return bilgiAl(await cagri('POST', '/sohbetler/' + sid(sohbetId) + '/arama', { video: video === undefined ? true : !!video }), true); },
      
     aramaSon: async function (sohbetId) {
       var v = await cagri('GET', '/sohbetler/' + sid(sohbetId) + '/arama/son');
@@ -126,7 +176,8 @@
       o = o || {};
       var b = String(o.baslik == null ? '' : o.baslik).trim();
       if (!b) throw hata('gecersiz');
-      var govde = { baslik: b.slice(0, 120), claude: false };
+      var govde = { baslik: b.slice(0, 120), claude: claudeAcik && o.claude === true };
+      if (misafirAcik && o.misafirli === true) { govde.misafirli = true; govde.claude = false; }
       if (o.baslangic != null) {
         var bas = new Date(o.baslangic).getTime();
         if (isNaN(bas)) throw hata('gecersiz');
@@ -154,15 +205,42 @@
      
     odaBaglantisi: function (kod) { return new URL('./', location.href).href + '#toplanti/' + sid(kod); },
      
-    toplantiKatil: async function (kod) {
+    toplantiKatil: async function (kod, aydinlatma) {
       if (typeof kod !== 'string' || !kod) throw hata('gecersiz');
-      return katilSonucu(await cagri('POST', '/toplanti/' + sid(kod) + '/katil', {}));
+      var govde = {};
+      if (claudeAcik && aydinlatma) govde.aydinlatma = aydinlatma;
+      return katilSonucu(await cagri('POST', '/toplanti/' + sid(kod) + '/katil', govde), false);
     },
      
-    kodlaKatil: async function (kisaKod) {
+    kodlaKatil: async function (kisaKod, aydinlatma) {
       var k = kisaKodDuzelt(kisaKod);
       if (k.length !== 8) throw hata('gecersiz');
-      return katilSonucu(await cagri('POST', '/toplanti/kisa-kod/katil', { kisaKod: k }));
+      var govde = { kisaKod: k };
+      if (claudeAcik && aydinlatma) govde.aydinlatma = aydinlatma;
+      return katilSonucu(await cagri('POST', '/toplanti/kisa-kod/katil', govde), true);
+    },
+    toplantiBilgisi: async function (kod) {
+      var v = await cagri('GET', '/toplanti/' + sid(kod));
+      return {
+        claude: !!v && v.claude === true,
+        misafirli: !!v && v.misafirli === true,
+        duzenleyen: !!v && v.benDuzenleyen === true,
+        acsKimligi: s(v && v.claudeAcsUserId)
+      };
+    },
+    toplantiClaudeDurum: async function (kod) {
+      if (!claudeAcik) throw hata('yok');
+      var v = await cagri('GET', '/toplanti/' + sid(kod) + '/claude/durum');
+      if (!v || typeof v.claude_izinli !== 'boolean' || typeof v.ret_var !== 'boolean') throw hata('gecersiz');
+      return v;
+    },
+    toplantiClaudeRet: async function (kod) {
+      if (!claudeAcik) throw hata('yok');
+      await cagri('POST', '/toplanti/' + sid(kod) + '/claude/ret');
+    },
+    toplantiClaudeCikar: async function (kod) {
+      if (!claudeAcik) throw hata('yok');
+      await cagri('POST', '/toplanti/' + sid(kod) + '/claude/cikar');
     },
     
 

@@ -163,6 +163,7 @@
   function acs() {
     var ev = olayYonetici();
     var istemci = null, ajan = null, cagri = null, dm = null;
+    var altyaziOturumu = null;
     var kameralar = [], mikrofonlar = [], hoparlorler = [], izin = null, seciliKamera = null;
     var onizAkis = null, onizGorunum = null;
     var yerelAkis = null, yerelGorunum = null, yerelHam = '';
@@ -295,7 +296,7 @@
       if (uzak.has(p)) return;
       var k = { id: 'p' + (++sayac), ad: p.displayName || 'Katılımcı', ham: ham(p.identifier), gorunumler: new Map(), akislar: new Set(), bekle: new Set(), p: p };
       uzak.set(p, k);
-      ev.yay('katilimciEkle', { id: k.id, ad: k.ad });
+      ev.yay('katilimciEkle', { id: k.id, ad: k.ad, acsKimligi: k.ham });
       try { ev.yay('mikrofonDurumu', { id: k.id, acik: !p.isMuted }); } catch (e0) {   }
       p.on('videoStreamsUpdated', function (e) {
         e.added.forEach(function (s) { akisIzle(k, s); });
@@ -374,9 +375,45 @@
       } catch (e2) { ev.yay('hata', { mesaj: 'Yerel önizleme çizilemedi: ' + msg(e2) }); }
     }
     async function yerelKapat() { gorunumKapat(yerelGorunum); yerelGorunum = null; ev.yay('yerelVideo', { element: null }); }
+    function altyaziDinlemeyiBirak(o) {
+      if (altyaziOturumu !== o) return;
+      altyaziOturumu = null;
+      o.ozellik.off('CaptionsReceived', o.dinle);
+    }
+    async function altyaziDegistir(acik) {
+      if (!acik) {
+        var eski = altyaziOturumu;
+        if (eski) {
+          await eski.ozellik.stopCaptions();
+          altyaziDinlemeyiBirak(eski);
+        }
+        return true;
+      }
+      if (altyaziOturumu) return true;
+      var L = lib(), tur = L && L.Features && L.Features.Captions;
+      if (!tur || !cagri || bitti || cagri.state !== 'Connected') return false;
+      var ozellik = cagri.feature(tur)?.captions;
+      var dil = Array.from((ozellik && ozellik.supportedSpokenLanguages) || []).find(function (kod) { return kod.toLowerCase() === 'tr-tr'; });
+      if (!dil) return false;
+      var o = { ozellik: ozellik, dinle: function (v) {
+        if (altyaziOturumu !== o || !v || (v.resultType !== 'Final' && v.resultType !== 'Partial')) return;
+        var metin = typeof v.captionText === 'string' ? v.captionText.trim() : '';
+        if (metin) ev.yay('altyazi', { metin: metin });
+      } };
+      ozellik.on('CaptionsReceived', o.dinle);
+      altyaziOturumu = o;
+      try {
+        await ozellik.startCaptions({ spokenLanguage: dil });
+        return altyaziOturumu === o;
+      } catch (e) {
+        altyaziDinlemeyiBirak(o);
+        throw e;
+      }
+    }
      
     async function temizle(kapat) {
       bitti = true;
+      if (altyaziOturumu) altyaziDinlemeyiBirak(altyaziOturumu);
       dinlList.splice(0).forEach(function (d) { try { d[0].off(d[1], d[2]); } catch (e0) {   } });
       try { if (cagri && cagri.isScreenSharingOn) await cagri.stopScreenSharing(); } catch (e1) {   }
       try { if (yerelAkis && cagri) await cagri.stopVideo(yerelAkis); } catch (e2) {   }
@@ -486,7 +523,7 @@
 
       baglan: async function (p) {
         var L = lib();
-        if (!p || !p.groupId || !p.acsToken) throw new Error('groupId/acsToken yok');
+        if (!p || !(p.groupId || p.roomId) || !p.acsToken) throw new Error('Toplantı kimliği veya ACS belirteci eksik.');
         bitti = false; ayrildiYayildi = false; ozellikler = {}; ozellikKuruldu = false; sonKonusan = null; dinlList = []; izinli = null;
         ev.yay('durum', { durum: 'Connecting' });
         await istemciHazir();
@@ -505,7 +542,7 @@
         var secenek = { audioOptions: { muted: !sesAcik } };
         secenek.videoOptions = { constraints: GONDERIM };
         if (akis) secenek.videoOptions.localVideoStreams = [akis];
-        cagri = ajan.join({ groupId: p.groupId }, secenek);
+        cagri = ajan.join(p.roomId ? { roomId: p.roomId } : { groupId: p.groupId }, secenek);
         bagla(cagri, 'stateChanged', function () {
           if (!cagri) return;
           ev.yay('durum', { durum: cagri.state });
@@ -527,6 +564,7 @@
         sayiYay();
       },
 
+      altyazi: altyaziDegistir,
       mikrofon: async function (acik) {
         if (!cagri) return;
         if (acik) await cagri.unmute(); else await cagri.mute();

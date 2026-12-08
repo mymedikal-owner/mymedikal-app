@@ -26,6 +26,8 @@
   var kartlar = new Map();                                    
   var uyeler = new Map();                                     
   var gorunum = 'otomatik', sabit = '', konusan = '', yanAcik = '', elAcik = false, ekranAcik = false, bagliOldu = false;   
+  var goruntuDoldur = false;
+  try { goruntuDoldur = localStorage.getItem('mumu-meet-goruntu') === 'doldur'; } catch (e) {   }
   var lobiGirisi = false, lobiAtla = false, yeniLink = '', lobiSira = 0;
   var odaKod = '', odaBilgi = null, onBilgi = null, planSon = null, planSecili = new Set(), planKisiler = [];   
   var KOD_RE = /^[A-Za-z0-9_-]{22}$/, KISA_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/, ODA_LINK_RE = /#toplanti\/([A-Za-z0-9_-]{22})\s*$/;
@@ -1636,6 +1638,14 @@
   async function altIs(f) { try { await f(); } catch (e) { mesaj(hataMetni(e)); } }
   function ayarAc() { acilirKapat(); $('ayar').hidden = false; cihazlariDoldur(); }
   function dugmeler() {
+    var goruntuSec = $('a-goruntu');
+    goruntuSec.value = goruntuDoldur ? 'doldur' : 'sigdir';
+    document.body.classList.toggle('goruntu-doldur', goruntuDoldur);
+    goruntuSec.addEventListener('change', function () {
+      goruntuDoldur = this.value === 'doldur';
+      document.body.classList.toggle('goruntu-doldur', goruntuDoldur);
+      try { localStorage.setItem('mumu-meet-goruntu', this.value); } catch (e) {   }
+    });
     if (claudeAcik) {
       $('p-claude-alan').hidden = false;
       $('claude-cikar').addEventListener('click', claudeCikar);

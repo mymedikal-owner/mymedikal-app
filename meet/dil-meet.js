@@ -27,6 +27,7 @@
     'Katılmadan önce': 'Before joining', 'Kamera kapalı': 'Camera off', 'Mikrofonu kapat': 'Turn off microphone', 'Mikrofonu aç': 'Turn on microphone',
     'Kamerayı kapat': 'Turn off camera', 'Kamerayı aç': 'Turn on camera', 'Kamerayı çevir (ön/arka)': 'Flip camera (front/back)', 'Kamerayı çevir': 'Flip camera',
     'Arka plan ve efektler': 'Background and effects', 'Kamera': 'Camera', 'Mikrofon': 'Microphone', 'Hoparlör': 'Speaker',
+    'Görüntü': 'Video framing', 'Sığdır': 'Fit', 'Doldur': 'Fill',
     'Toplantıyı başlat': 'Start the meeting', 'Bir sohbet seçin. Sohbetin üyelerine toplantı bağlantısı mesaj olarak gider.': 'Choose a chat. The meeting link is sent to the chat members as a message.',
     'Sohbet': 'Chat', 'Hemen katıl': 'Join now', 'Geri': 'Back', 'Görüşme kaydedilmez. Ses ve görüntü yurt dışındaki bulut hizmeti üzerinden iletilir.': 'The call is not recorded.',
     'Görüşme kaydedilmez.': 'The call is not recorded.',

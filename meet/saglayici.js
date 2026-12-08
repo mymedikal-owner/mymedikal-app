@@ -237,22 +237,77 @@
     var GONDERIM = { send: { frameHeight: { max: 720 }, frameRate: { max: 30 } } };
     function gorunumKapat(g) {
       if (!g) return;
+      if (g.durdur) g.durdur();
       try { g.v.dispose(); } catch (e) {   }
       try { g.r.dispose(); } catch (e2) {   }
+    }
+    function yerelKadraj(g, kamera) {
+      var video = g.v.target.querySelector('video');
+      if (!video) return;
+      var durdu = false, zaman, algilayici;
+
+      async function yakinlastirmayiAyarla() {
+        var akis = video.srcObject;
+        var iz = akis && akis.getVideoTracks && akis.getVideoTracks()[0];
+        if (!iz) return;
+        video.removeEventListener('loadedmetadata', yakinlastirmayiAyarla);
+        try {
+          var kaps = iz.getCapabilities && iz.getCapabilities();
+          var enAz = kaps && kaps.zoom && kaps.zoom.min;
+          if (Number.isFinite(enAz) && iz.applyConstraints) await iz.applyConstraints({ advanced: [{ zoom: enAz }] });
+        } catch (e) {   }
+        if (kamera && !durdu) {
+          var ayar = iz.getSettings ? iz.getSettings() : {};
+          window.__meetKamera = { ad: kamera.name || '', genislik: ayar.width, yukseklik: ayar.height, fps: ayar.frameRate };
+        }
+      }
+
+      async function yuzuOrtala() {
+        if (durdu) return;
+        var genislik = video.clientWidth, yukseklik = video.clientHeight;
+        var olcek = Math.min(genislik / video.videoWidth, yukseklik / video.videoHeight);
+        var bosluk = genislik - video.videoWidth * olcek;
+        var konum = 50;
+        if (video.readyState >= 2 && bosluk > 0 && window.getComputedStyle(video).objectFit === 'contain') {
+          try {
+            var yuzler = await algilayici.detect(video);
+            if (yuzler.length) {
+              var yuz = yuzler[0].boundingBox;
+              var merkez = (yuz.x + yuz.width / 2) * olcek;
+              
+              konum = Math.max(0, Math.min(100, (genislik / 2 - merkez) / bosluk * 100));
+            }
+          } catch (e) { if (!durdu) video.style.objectPosition = ''; return; }
+        }
+        if (durdu) return;
+        video.style.objectPosition = konum + '% 50%';
+        zaman = setTimeout(yuzuOrtala, 400);
+      }
+
+      g.durdur = function () {
+        durdu = true;
+        clearTimeout(zaman);
+        video.removeEventListener('loadedmetadata', yakinlastirmayiAyarla);
+      };
+      video.addEventListener('loadedmetadata', yakinlastirmayiAyarla);
+      yakinlastirmayiAyarla();
+      if (typeof window.FaceDetector === 'function') {
+        try { algilayici = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); }
+        catch (e) { return; }
+        zaman = setTimeout(yuzuOrtala, 400);
+      }
     }
     async function onizlemeCiz() {
       var L = lib();
       gorunumKapat(onizGorunum); onizGorunum = null; onizAkis = null;
       if (!izin || !izin.video || !seciliKamera) { var e = new Error('Kamera bulunamadı ya da izin verilmedi'); e.kod = 'kamera-yok'; throw e; }
-      onizAkis = new L.LocalVideoStream(seciliKamera);
-      var r = new L.VideoStreamRenderer(onizAkis);
-      var v = await r.createView({ scalingMode: 'Crop', isMirrored: aynali() });
+      var kamera = seciliKamera, akis = new L.LocalVideoStream(kamera);
+      onizAkis = akis;
+      var r = new L.VideoStreamRenderer(akis);
+      var v = await r.createView({ scalingMode: 'Fit', isMirrored: aynali() });
+      if (onizAkis !== akis) { gorunumKapat({ r: r, v: v }); return; }
       onizGorunum = { r: r, v: v };
-       
-      try {
-        var ms = onizAkis.getMediaStream ? await onizAkis.getMediaStream() : null, tr = ms && ms.getVideoTracks ? ms.getVideoTracks()[0] : null, st = tr && tr.getSettings ? tr.getSettings() : null;
-        window.__meetKamera = { ad: seciliKamera.name || '', genislik: st && st.width, yukseklik: st && st.height, fps: st && st.frameRate };
-      } catch (eOl) { window.__meetKamera = { ad: seciliKamera.name || '', hata: msg(eOl) }; }
+      yerelKadraj(onizGorunum, kamera);
       ev.yay('onizlemeVideo', { element: v.target });
     }
     function onizlemeGorselKapat() { gorunumKapat(onizGorunum); onizGorunum = null; ev.yay('onizlemeVideo', { element: null }); }
@@ -368,9 +423,12 @@
       var L = lib();
       gorunumKapat(yerelGorunum); yerelGorunum = null;
       try {
-        var r = new L.VideoStreamRenderer(yerelAkis);
-        var v = await r.createView({ scalingMode: 'Crop', isMirrored: aynali() });
+        var akis = yerelAkis;
+        var r = new L.VideoStreamRenderer(akis);
+        var v = await r.createView({ scalingMode: 'Fit', isMirrored: aynali() });
+        if (bitti || yerelAkis !== akis) { gorunumKapat({ r: r, v: v }); return; }
         yerelGorunum = { r: r, v: v };
+        yerelKadraj(yerelGorunum);
         ev.yay('yerelVideo', { element: v.target });
       } catch (e2) { ev.yay('hata', { mesaj: 'Yerel önizleme çizilemedi: ' + msg(e2) }); }
     }

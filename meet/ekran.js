@@ -35,6 +35,7 @@
   var lobiBos = /[?&]bos=1(&|$)/.test(location.search);
   var saatZ = null, mesajZ = null, sohbetListe = null, adlar = {};
   var mq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
+  var mqTelefon = window.matchMedia ? window.matchMedia('(max-width: 440px)') : null;
    
   var mqDar = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null;
   var ovc = 0, videoVar = new Set(), secim = [];   
@@ -192,20 +193,6 @@
     var r = Math.ceil(n / c);
     return 'izgara c' + c + (r > 6 ? ' cok' : ' r' + r) + (n === 1 ? ' tek' : '');
   }
-   
-  function izgaraBoyutla(n) {
-    var iz = $('izgara'), kp = $('izgara-kap'); if (!iz || !kp) return;
-    var W = kp.clientWidth, H = kp.clientHeight, dik = H > W * 1.15;
-    if (mobil() || dik || W < 200 || H < 120 || n < 1) { iz.classList.remove('dengeli', 'kay'); iz.style.removeProperty('--kw'); iz.style.removeProperty('--kh'); return; }
-    var g = 10, en = 0, enW = 0;
-    for (var c = 1; c <= n; c++) {
-      var r = Math.ceil(n / c), w = Math.min((W - (c - 1) * g) / c, ((H - (r - 1) * g) / r) * 16 / 9);
-      if (w > enW) { enW = w; en = c; }
-    }
-    var kay = enW < 160; if (kay) enW = Math.min(160, W);
-    iz.style.setProperty('--kw', Math.floor(enW) + 'px'); iz.style.setProperty('--kh', Math.floor(enW * 9 / 16) + 'px');
-    iz.classList.add('dengeli'); iz.classList.toggle('kay', kay);
-  }
   function videoSiniri() {
     var ust = (mqDar && mqDar.matches) ? 4 : 16;
     return Math.max(1, ovc > 0 ? Math.min(ovc, ust) : ust);
@@ -242,11 +229,11 @@
     var kendi = $('kendi');
     if (!anaMod) {
       $('ana-mod').hidden = true; $('izgara').hidden = false;
-      var liste = uzaklar.length ? uzaklar : (kartlar.has('ben') ? ['ben'] : []);
+      var kendiYuzer = uzaklar.length > 0 || (mqTelefon && mqTelefon.matches);
+      var liste = kendiYuzer ? uzaklar : (kartlar.has('ben') ? ['ben'] : []);
       yerlestir($('izgara'), liste);
       $('izgara').className = izgaraSinif(liste.length || 1);
-      izgaraBoyutla(liste.length || 1);
-      if (uzaklar.length && kartlar.has('ben')) yerlestir(kendi, ['ben']);
+      if (kendiYuzer && kartlar.has('ben')) yerlestir(kendi, ['ben']);
     } else {
       $('izgara').hidden = true; $('ana-mod').hidden = false;
       var ana = ekranK || sabitK || (kartlar.has(konusan) && konusan !== 'ben' ? konusan : uzaklar[0]);
@@ -849,16 +836,24 @@
     if (!sag) return;
     var c; try { c = await sag.cihazlar(); } catch (e) { return; }
     var harita = { kamera: [c.kameralar, c.secili.kamera, 'Kamera yok'], mikrofon: [c.mikrofonlar, c.secili.mikrofon, 'Mikrofon yok'], hoparlor: [c.hoparlorler, c.secili.hoparlor, 'Hoparlör yok'] };
+    var gizli = !!c.kameraListesiGizli;
+    $('o-kamera-alan').hidden = $('a-kamera-alan').hidden = gizli;
+    document.body.classList.toggle('ios-kamera', gizli);
     SEL.forEach(function (p) { var h = harita[p[1]]; selDoldur($(p[0]), h[0], h[1], h[2]); });
-    var cok = (c.kameralar || []).length > 1;
-    ['o-cevir', 'b-cevir', 'm-cevir'].forEach(function (id) { var d = $(id); if (d) d.hidden = !cok; });
+    var cevrilebilir = !!c.cevrilebilir;
+    $('o-cevir').hidden = $('b-cevir').hidden = !cevrilebilir;
+    $('m-cevir').hidden = gizli || !cevrilebilir;
   }
   async function kameraCevir() {
     if (!sag || typeof sag.cevir !== 'function') return;
-    var dugmeler = ['o-cevir', 'b-cevir'].map($);
-    dugmeler.forEach(function (d) { if (d) d.disabled = true; });
-    try { await sag.cevir(); } finally { dugmeler.forEach(function (d) { if (d) d.disabled = false; }); }
-    await cihazlariDoldur();
+    var dugmeler = ['o-cevir', 'b-cevir', 'm-cevir', 'o-kam', 'b-kam'].map($);
+    dugmeler.forEach(function (d) { d.disabled = true; });
+    try {
+      if (!(await sag.cevir())) {
+        if ($('sahne').hidden) tost2('Kamera değiştirilemedi');
+        else tost('Kamera değiştirilemedi');
+      }
+    } finally { dugmeler.forEach(function (d) { d.disabled = false; }); }
   }
   function onizlemeUi() {
     mikUi($('o-mik'), oz.mik); kamUi($('o-kam'), oz.kam);
@@ -958,7 +953,7 @@
       if (!sohbetListe) { await adlariYukle(); sohbetListe = await window.MeetApi.sohbetler(); }
       var ben = window.MeetKimlik.oid();
       var s = sohbetListe.filter(function (x) { return x.id === id; })[0];
-      if (s) { toplantiAdi = etiketle(s, ben); if (oz.mod === 'katil' && !$('panel-onizleme').hidden) $('onizleme-baslik').textContent = toplantiAdi; }
+      if (s) { toplantiAdi = etiketle(s, ben); if (oz.mod === 'katil' && !$('panel-onizleme').hidden) $('onizleme-alt').textContent = toplantiAdi; }
     } catch (e) {   }
   }
 
@@ -1729,6 +1724,8 @@
     $('b-sohbet').addEventListener('click', function () { yanAc('sohbet'); });
     $('b-bilgi').addEventListener('click', function () { yanAc('bilgi'); });
     $('m-bilgi').addEventListener('click', function () { yanAc('bilgi'); });
+    $('m-kisiler').addEventListener('click', function () { yanAc('kisiler'); });
+    $('m-sohbet').addEventListener('click', function () { yanAc('sohbet'); });
     $('yan-kapat').addEventListener('click', yanKapat);
     $('msg-form').addEventListener('submit', function (e) { e.preventDefault(); mesajGonder($('msg-giris').value); });
     $('b-kopyala').addEventListener('click', async function () {
@@ -1762,7 +1759,11 @@
       if (yanAcik) yanKapat();
     });
     if (mq && mq.addEventListener) mq.addEventListener('change', duzenle);
-    if (window.ResizeObserver && $('izgara-kap')) { var roZ = 0; new ResizeObserver(function () { cancelAnimationFrame(roZ); roZ = requestAnimationFrame(function () { if (!$('izgara').hidden) izgaraBoyutla($('izgara').children.length || 1); }); }).observe($('izgara-kap')); }   
+    if (mqTelefon && mqTelefon.addEventListener) mqTelefon.addEventListener('change', duzenle);
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      var iz = $('izgara');
+      if (!iz.hidden) iz.className = izgaraSinif(iz.children.length || 1);
+    }).observe($('izgara-kap'));
     var yenidenZ = null; window.addEventListener('resize', function () { clearTimeout(yenidenZ); yenidenZ = setTimeout(function () { if ($('sahne') && !$('sahne').hidden) duzenle(); }, 150); });   
     if (mqDar && mqDar.addEventListener) mqDar.addEventListener('change', secimGuncelle);
     window.addEventListener('beforeunload', function () { misafirDurdur(); misafirYonetimDurdur(); try { if (sag) sag.ayril(); } catch (e) {   } });

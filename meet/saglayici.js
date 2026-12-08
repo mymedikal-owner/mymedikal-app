@@ -25,10 +25,16 @@
   }
   function msg(e) { return String((e && e.message) || e || 'bilinmeyen hata').slice(0, 200); }
   function acsTepki(t) { return t === 'heart' ? 'love' : t; }
+  function iosMu() {
+    var tarayici = typeof navigator === 'undefined' ? {} : navigator;
+    return /iPhone|iPad|iPod/i.test(tarayici.userAgent || '') ||
+      (tarayici.maxTouchPoints > 1 && /Mac/i.test(tarayici.platform || ''));
+  }
 
    
   function taklit() {
     var ev = olayYonetici(), bagli = false, zamanlar = [], araclar = [];
+    var ios = iosMu();
     var q = (typeof location !== 'undefined' && location.search) || '';
     var nm = /[?&]n=(\d+)/.exec(q);
     var N = nm ? Math.max(1, Math.min(12, parseInt(nm[1], 10))) : 2;
@@ -45,6 +51,12 @@
     function kamBul(id) { return KAMERALAR.filter(function (k) { return k.id === id; })[0] || KAMERALAR[0]; }
     function kamEtiket() { var t = window.MeetDil ? window.MeetDil.t : function (x) { return x; }; return t('Siz') + ' - ' + t(kamBul(secili.kamera).ad); }    
     function yerelYenile() { if (kamAcik) ev.yay('yerelVideo', { element: tuval(kamEtiket(), kamBul(secili.kamera).yon === 'on' ? 3 : 1) }); }
+    function kameraGec(id) {
+      secili.kamera = id;
+      if (ozOnizleme) ev.yay('onizlemeVideo', { element: tuval(kamEtiket(), 0) });
+      yerelYenile(); ev.yay('kameraYonu', { id: id, yon: kamBul(id).yon });
+      return true;
+    }
 
     function tuval(etiket, k, ekran) {
       var c = document.createElement('canvas'); c.width = 640; c.height = 360; c.className = 'taklit-tuval';
@@ -67,7 +79,8 @@
     }
     function listeler() {
       return {
-        kameralar: KAMERALAR.map(function (k) { return { id: k.id, ad: k.ad }; }),
+        kameralar: ios ? [] : KAMERALAR.map(function (k) { return { id: k.id, ad: k.ad }; }),
+        kameraListesiGizli: ios, cevrilebilir: true,
         mikrofonlar: [{ id: 'mik1', ad: 'Yerleşik mikrofon (taklit)' }, { id: 'mik2', ad: 'Kulaklık mikrofonu (taklit)' }],
         hoparlorler: [{ id: 'hop1', ad: 'Yerleşik hoparlör (taklit)' }, { id: 'hop2', ad: 'Kulaklık (taklit)' }],
         secili: { kamera: secili.kamera, mikrofon: secili.mikrofon, hoparlor: secili.hoparlor }
@@ -83,20 +96,17 @@
       onizlemeDurdur: async function () { ozOnizleme = false; ev.yay('onizlemeVideo', { element: null }); },
       cihazlar: async function () { return listeler(); },
       cihazSec: async function (tur, id) {
-        if (!(tur in secili)) return false;
+        if (!(tur in secili) || (ios && tur === 'kamera')) return false;
+        if (tur === 'kamera') return kameraGec(id);
         secili[tur] = id;
-        if (tur === 'kamera') {
-          if (ozOnizleme) ev.yay('onizlemeVideo', { element: tuval(kamEtiket(), 0) });
-          yerelYenile(); ev.yay('kameraYonu', { id: id, yon: kamBul(id).yon });
-        }
         return true;
       },
-      kameraListesi: async function () { return KAMERALAR.map(function (k) { return { id: k.id, ad: k.ad, yon: k.yon, secili: k.id === secili.kamera }; }); },
+      kameraListesi: async function () { return ios ? [] : KAMERALAR.map(function (k) { return { id: k.id, ad: k.ad, yon: k.yon, secili: k.id === secili.kamera }; }); },
       kameraSec: async function (id) { return this.cihazSec('kamera', id); },
       cevir: async function () {
         var simdi = kamBul(secili.kamera), hedef = simdi.yon === 'on' ? 'arka' : 'on';
         var c = KAMERALAR.filter(function (k) { return k.yon === hedef; })[0];
-        return this.cihazSec('kamera', c.id);
+        return kameraGec(c.id);
       },
 
       baglan: async function (p) {
@@ -162,6 +172,7 @@
    
   function acs() {
     var ev = olayYonetici();
+    var ios = iosMu();
     var istemci = null, ajan = null, cagri = null, dm = null;
     var altyaziOturumu = null;
     var kameralar = [], mikrofonlar = [], hoparlorler = [], izin = null, seciliKamera = null;
@@ -215,7 +226,7 @@
     }
      
     function yonBul(c) {
-      var p = c && c.cameraFacing ? c.cameraFacing : (c && c.position);
+      var p = c && (c.cameraFacing === 'front' || c.cameraFacing === 'back' ? c.cameraFacing : c.position);
       if (p === 'front' || p === 'back') return p === 'front' ? 'on' : 'arka';
       var a = String((c && c.name) || '').toLowerCase();
       if (/front|(^|\s)ön(\s|$)|facetime|user|selfie/i.test(String((c && c.name) || ''))) return 'on';
@@ -228,9 +239,18 @@
       if (!l || !l.length) return null;
       var i;
       for (i = 0; i < l.length; i++) if (yonBul(l[i]) === 'on' && !ozelLens(l[i])) return l[i];
-      for (i = 0; i < l.length; i++) if (yonBul(l[i]) === 'on') return l[i];
+      if (!ios) for (i = 0; i < l.length; i++) if (yonBul(l[i]) === 'on') return l[i];
       for (i = 0; i < l.length; i++) if (!ozelLens(l[i])) return l[i];
-      return l[0];
+      return ios ? null : l[0];
+    }
+    function cevirmeHedefi() {
+      if (!seciliKamera) return null;
+      var hedef = yonBul(seciliKamera) === 'arka' ? 'on' : 'arka';
+      var digerleri = kameralar.filter(function (c) { return c.id !== seciliKamera.id; });
+      var ayniYon = digerleri.filter(function (c) { return yonBul(c) === hedef; });
+      var normal = ayniYon.find(function (c) { return !ozelLens(c); });
+      if (ios || normal) return normal || null;
+      return ayniYon[0] || kameralar[(kameralar.indexOf(seciliKamera) + 1) % kameralar.length];
     }
     function aynali() { return yonBul(seciliKamera) !== 'arka'; }
      
@@ -304,11 +324,19 @@
       var kamera = seciliKamera, akis = new L.LocalVideoStream(kamera);
       onizAkis = akis;
       var r = new L.VideoStreamRenderer(akis);
-      var v = await r.createView({ scalingMode: 'Fit', isMirrored: aynali() });
-      if (onizAkis !== akis) { gorunumKapat({ r: r, v: v }); return; }
+      var v;
+      try { v = await r.createView({ scalingMode: 'Fit', isMirrored: aynali() }); }
+      catch (hata) {
+        gorunumKapat({ r: r });
+        if (onizAkis !== akis) return false;
+        onizAkis = null;
+        throw hata;
+      }
+      if (onizAkis !== akis) { gorunumKapat({ r: r, v: v }); return false; }
       onizGorunum = { r: r, v: v };
       yerelKadraj(onizGorunum, kamera);
       ev.yay('onizlemeVideo', { element: v.target });
+      return true;
     }
     function onizlemeGorselKapat() { gorunumKapat(onizGorunum); onizGorunum = null; ev.yay('onizlemeVideo', { element: null }); }
 
@@ -419,18 +447,24 @@
       }
     }
 
-    async function yerelCiz() {
+    async function yerelCiz(hataYukselt) {
       var L = lib();
       gorunumKapat(yerelGorunum); yerelGorunum = null;
+      var r, v;
       try {
         var akis = yerelAkis;
-        var r = new L.VideoStreamRenderer(akis);
-        var v = await r.createView({ scalingMode: 'Fit', isMirrored: aynali() });
+        r = new L.VideoStreamRenderer(akis);
+        v = await r.createView({ scalingMode: 'Fit', isMirrored: aynali() });
         if (bitti || yerelAkis !== akis) { gorunumKapat({ r: r, v: v }); return; }
         yerelGorunum = { r: r, v: v };
         yerelKadraj(yerelGorunum);
         ev.yay('yerelVideo', { element: v.target });
-      } catch (e2) { ev.yay('hata', { mesaj: 'Yerel önizleme çizilemedi: ' + msg(e2) }); }
+      } catch (hata) {
+        if (r) gorunumKapat({ r: r, v: v });
+        yerelGorunum = null;
+        if (hataYukselt) throw hata;
+        ev.yay('hata', { mesaj: 'Yerel önizleme çizilemedi: ' + msg(hata) });
+      }
     }
     async function yerelKapat() { gorunumKapat(yerelGorunum); yerelGorunum = null; ev.yay('yerelVideo', { element: null }); }
     function altyaziDinlemeyiBirak(o) {
@@ -493,33 +527,51 @@
     async function kameraGec(c) {
       var L = lib();
       var eskiCihaz = seciliKamera;
-      seciliKamera = c;
+      if (eskiCihaz && eskiCihaz.id === c.id) return true;
       if (yerelAkis && cagri) {
-        var eski = yerelAkis;
-        try { await cagri.stopVideo(eski); } catch (e0) {   }
+        var aktifCagri = cagri;
+        await aktifCagri.stopVideo(yerelAkis);
+        if (bitti || cagri !== aktifCagri) return false;
+        yerelAkis = null;
         await yerelKapat();
+        seciliKamera = c;
         try {
-          yerelAkis = new L.LocalVideoStream(c);
-          await cagri.startVideo(yerelAkis);
-          await yerelCiz();
-          ev.yay('kamera', { acik: true });
-        } catch (e1) {
+          var yeni = new L.LocalVideoStream(c);
+          await aktifCagri.startVideo(yeni);
+          if (bitti || cagri !== aktifCagri) return false;
+          yerelAkis = yeni;
+          await yerelCiz(true);
+        } catch (hata) {
+          if (bitti || cagri !== aktifCagri) throw hata;
+          if (yerelAkis) {
+            await aktifCagri.stopVideo(yerelAkis);
+            yerelAkis = null;
+          }
           seciliKamera = eskiCihaz;
           try {
-            yerelAkis = new L.LocalVideoStream(eskiCihaz);
-            await cagri.startVideo(yerelAkis);
+            var eski = new L.LocalVideoStream(eskiCihaz);
+            await aktifCagri.startVideo(eski);
+            if (bitti || cagri !== aktifCagri) return false;
+            yerelAkis = eski;
             await yerelCiz();
-            ev.yay('kamera', { acik: true });
-          } catch (e2) {
-            yerelAkis = null; await yerelKapat(); ev.yay('kamera', { acik: false });
+          } catch (geriDonusHatasi) {
+            if (!bitti && cagri === aktifCagri) ev.yay('kamera', { acik: false });
           }
-          ev.yay('kameraYonu', { id: seciliKamera ? seciliKamera.id : '', yon: yonBul(seciliKamera) });
-          throw e1;
+          throw hata;
         }
-      } else if (onizGorunum) {
-        try { await onizlemeCiz(); } catch (e3) { seciliKamera = eskiCihaz; try { await onizlemeCiz(); } catch (e4) {   } throw e3; }
+      } else {
+        seciliKamera = c;
+        if (onizGorunum) {
+          try { if (!(await onizlemeCiz())) return false; }
+          catch (hata) {
+            seciliKamera = eskiCihaz;
+            try { await onizlemeCiz(); } catch (geriDonusHatasi) { onizlemeGorselKapat(); }
+            throw hata;
+          }
+        }
       }
       ev.yay('kameraYonu', { id: c.id, yon: yonBul(c) });
+      return true;
     }
     var degisiyor = false;
     async function kilitli(f) {
@@ -546,32 +598,31 @@
         var sm = null, sh = null;
         try { sm = dm && dm.selectedMicrophone; sh = dm && dm.selectedSpeaker; } catch (e2) {   }
         return {
-          kameralar: m(kameralar), mikrofonlar: m(mikrofonlar), hoparlorler: m(hoparlorler),
+          kameralar: ios ? [] : m(kameralar), mikrofonlar: m(mikrofonlar), hoparlorler: m(hoparlorler),
+          kameraListesiGizli: ios, cevrilebilir: kameralar.length > 1 && !!cevirmeHedefi(),
           secili: { kamera: seciliKamera ? seciliKamera.id : '', mikrofon: sm ? sm.id : '', hoparlor: sh ? sh.id : '' }
         };
       },
       kameraListesi: async function () {
+        if (ios) return [];
         if (dm && !kameralar.length) { try { await listele(); } catch (e) {   } }
         return kameralar.map(function (c) { return { id: c.id, ad: c.name || c.id, yon: yonBul(c), secili: !!(seciliKamera && seciliKamera.id === c.id) }; });
       },
       kameraSec: async function (id) { return this.cihazSec('kamera', id); },
-       
       cevir: async function () {
         try {
           if (!dm || kameralar.length < 2) return false;
-          var simdi = yonBul(seciliKamera), hedef = simdi === 'on' ? 'arka' : 'on', c = null;
-          for (var i = 0; i < kameralar.length && !c; i++) if (kameralar[i].id !== seciliKamera.id && yonBul(kameralar[i]) === hedef && !ozelLens(kameralar[i])) c = kameralar[i];
-          for (var j = 0; j < kameralar.length && !c; j++) if (kameralar[j].id !== seciliKamera.id && yonBul(kameralar[j]) === hedef) c = kameralar[j];
-          if (!c) { var ix = kameralar.findIndex(function (x) { return x.id === seciliKamera.id; }); c = kameralar[(ix + 1) % kameralar.length]; }
-          return await kilitli(function () { return kameraGec(c).then(function () { return true; }); });
-        } catch (e) { ev.yay('hata', { mesaj: 'Kamera çevrilemedi: ' + msg(e) }); return false; }
+          var c = cevirmeHedefi();
+          return c ? await kilitli(function () { return kameraGec(c); }) : false;
+        } catch (e) { return false; }
       },
       cihazSec: async function (tur, id) {
         try {
           if (!dm) return false;
           if (tur === 'kamera') {
+            if (ios) return false;
             var c = kameralar.filter(function (x) { return x.id === id; })[0]; if (!c) return false;
-            return await kilitli(function () { return kameraGec(c).then(function () { return true; }); });
+            return await kilitli(function () { return kameraGec(c); });
           }
           if (tur === 'mikrofon') { var m = mikrofonlar.filter(function (x) { return x.id === id; })[0]; if (!m) return false; await dm.selectMicrophone(m); return true; }
           if (tur === 'hoparlor') { var h = hoparlorler.filter(function (x) { return x.id === id; })[0]; if (!h) return false; await dm.selectSpeaker(h); return true; }
@@ -629,7 +680,7 @@
         ev.yay('mikrofon', { acik: !!acik });
       },
 
-      kamera: async function (acik) {
+      kamera: function (acik) { return kilitli(async function () {
         var L = lib();
         if (!cagri) return;
         if (acik) {
@@ -647,7 +698,7 @@
           await yerelKapat();
           ev.yay('kamera', { acik: false });
         }
-      },
+      }); },
 
       ekranPaylas: async function (acik) {
         if (!cagri) return false;

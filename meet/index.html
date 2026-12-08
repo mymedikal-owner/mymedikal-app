@@ -117,21 +117,21 @@
           <div id="onizleme-video" class="video"></div>
           <p id="onizleme-bos" class="onizleme-bos">Kamera kapalı</p>
           <span id="onizleme-ad" class="onizleme-ad"></span>
-          <div class="onizleme-dugmeler">
-            <button id="o-mik" class="yuvarlak" type="button" aria-pressed="true" aria-label="Mikrofonu kapat" title="Mikrofonu kapat"><span class="ikon" data-ikon="mik"></span></button>
-            <button id="o-kam" class="yuvarlak" type="button" aria-pressed="true" aria-label="Kamerayı kapat" title="Kamerayı kapat"><span class="ikon" data-ikon="kam"></span></button>
-            <button id="o-cevir" class="yuvarlak" type="button" aria-label="Kamerayı çevir (ön/arka)" title="Kamerayı çevir (ön/arka)" hidden><span class="ikon" data-ikon="cevir"></span></button>
-            <button id="o-efekt" class="yuvarlak" type="button" aria-label="Arka plan ve efektler" title="Arka plan ve efektler"><span class="ikon" data-ikon="arka"></span></button>
-          </div>
+        </div>
+        <div class="onizleme-dugmeler">
+          <button id="o-mik" class="yuvarlak" type="button" aria-pressed="true" aria-label="Mikrofonu kapat" title="Mikrofonu kapat"><span class="ikon" data-ikon="mik"></span></button>
+          <button id="o-kam" class="yuvarlak" type="button" aria-pressed="true" aria-label="Kamerayı kapat" title="Kamerayı kapat"><span class="ikon" data-ikon="kam"></span></button>
+          <button id="o-cevir" class="yuvarlak" type="button" aria-label="Kamerayı çevir (ön/arka)" title="Kamerayı çevir (ön/arka)" hidden><span class="ikon" data-ikon="cevir"></span></button>
+          <button id="o-efekt" class="yuvarlak" type="button" aria-label="Arka plan ve efektler" title="Arka plan ve efektler"><span class="ikon" data-ikon="arka"></span></button>
         </div>
         <div class="cihaz-satir">
-          <label class="cihaz"><span class="ikon" data-ikon="kam"></span><span class="gizli-metin">Kamera</span><select id="o-kamera-sec" aria-label="Kamera"></select></label>
+          <label id="o-kamera-alan" class="cihaz"><span class="ikon" data-ikon="kam"></span><span class="gizli-metin">Kamera</span><select id="o-kamera-sec" aria-label="Kamera"></select></label>
           <label class="cihaz"><span class="ikon" data-ikon="mik"></span><span class="gizli-metin">Mikrofon</span><select id="o-mik-sec" aria-label="Mikrofon"></select></label>
           <label class="cihaz"><span class="ikon" data-ikon="hoparlor"></span><span class="gizli-metin">Hoparlör</span><select id="o-hop-sec" aria-label="Hoparlör"></select></label>
         </div>
       </div>
       <div class="onizleme-sag">
-        <h1 id="onizleme-baslik">Toplantıyı başlat</h1>
+        <h1 id="onizleme-baslik">Katılmaya hazır mısınız?</h1>
         <p id="onizleme-alt" class="kucuk">Bir sohbet seçin. Sohbetin üyelerine toplantı bağlantısı mesaj olarak gider.</p>
         <p id="onizleme-icerde" class="icerde" hidden></p>
         <label id="sohbet-alan" class="alan">Sohbet
@@ -139,7 +139,7 @@
         </label>
         <div class="satir">
           <button id="b-baslat" class="birincil buyuk" type="button" disabled>Toplantıyı başlat</button>
-          <button id="b-katil" class="birincil buyuk" type="button" hidden>Hemen katıl</button>
+          <button id="b-katil" class="birincil buyuk" type="button" hidden>Şimdi katıl</button>
           <button id="b-lobi" class="buyuk metin-dugme" type="button" hidden>Geri</button>
         </div>
         <p id="olgu" class="kucuk">Görüşme kaydedilmez.</p>
@@ -290,6 +290,8 @@
               <button id="m-ekran" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="ekran"></span>Ekranı paylaş</button>
               <button id="m-el" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="el"></span>Elini kaldır</button>
               <button id="m-bilgi" type="button" class="menu-oge mobil-ek" role="menuitem"><span class="ikon" data-ikon="bilgi"></span>Toplantı bilgisi</button>
+              <button id="m-kisiler" type="button" class="menu-oge sadece-dar" role="menuitem"><span class="ikon" data-ikon="kisi"></span>Katılımcılar</button>
+              <button id="m-sohbet" type="button" class="menu-oge sadece-dar" role="menuitem"><span class="ikon" data-ikon="sohbet"></span>Toplantı içi sohbet</button>
               <button id="m-cevir" type="button" class="menu-oge mobil-ek" role="menuitem" hidden><span class="ikon" data-ikon="cevir"></span>Kamerayı çevir</button>
               <div class="menu-tepki mobil-ek" role="group" aria-label="Tepki gönder">
                 <button type="button" class="emoji-dugme" data-tepki="like" data-emoji="👍" aria-label="Beğen">👍</button>
@@ -314,7 +316,7 @@
       <div id="ayar" class="ortu" role="dialog" aria-modal="true" aria-labelledby="ayar-baslik" hidden>
         <div class="ayar-kutu">
           <div class="yan-ust"><h2 id="ayar-baslik">Ayarlar</h2><button id="ayar-kapat" class="yuvarlak ince" type="button" aria-label="Kapat" title="Kapat"><span class="ikon" data-ikon="kapat"></span></button></div>
-          <label class="alan">Kamera<select id="a-kamera-sec"></select></label>
+          <label id="a-kamera-alan" class="alan">Kamera<select id="a-kamera-sec"></select></label>
           <label class="alan">Mikrofon<select id="a-mik-sec"></select></label>
           <label class="alan">Hoparlör<select id="a-hop-sec"></select></label>
           <label class="alan">Görüntü<select id="a-goruntu"><option value="sigdir">Sığdır</option><option value="doldur">Doldur</option></select></label>

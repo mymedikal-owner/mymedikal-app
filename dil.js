@@ -1100,6 +1100,11 @@
    
   var TAM_8036 = {
     'Oranlar': 'Rates',
+    'İrsaliye / kargo teslim / muayene kabul oranları: Veri yok': 'Delivery note / cargo delivered / inspection acceptance rates: No data',
+    'TL tutarları: Veri yok': 'TL amounts: No data',
+    'İptal hakkı: —': 'Cancellation allowance: —',
+    'Riskli hastane yok': 'No at-risk hospitals',
+    'Riskli, süresi geçmiş ya da teslim edilmemiş hastane yok.': 'No hospitals that are at risk, overdue or undelivered.',
     'İrsaliye / kargo teslim / muayene kabul oranları: veri eksik': 'Delivery note / cargo delivered / inspection acceptance rates: data missing',
     'Açık siparişler: veri eksik': 'Open orders: data missing',
     'Açık kalem': 'Open items',

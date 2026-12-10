@@ -91,6 +91,7 @@
       }));
     }
     var m = h('div', { sinif: 'mesaj ' + o.k }, [h('div', { sinif: 'balon' }, [o.alinti ? h('p', { sinif: 'soluk kucuk', metin: o.alinti }) : null, h('p', { metin: o.metin }), ekSatir, kaynaklar && kaynaklar.length ? h('div', { sinif: 'kaynak-satir' }, [h('span', { sinif: 'soluk kucuk', metin: Tt('Dayandığı bilgiler:') })].concat(kaynaklar.map(function (k) { return h('span', { sinif: 'kaynak-rozet' }, [gr.ikon('belge', 14), AS_KLASOR_AD[k] || k]); }))) : null])]);
+    if (o.kanal === 'whatsapp') m.firstChild.appendChild(h('small', { sinif: 'soluk kucuk', metin: 'WhatsApp' }));
     if (o.k === 'kullanici' && o.gecikmis) m.firstChild.appendChild(h('p', { sinif: 'soluk kucuk as-gecikmeli', role: 'status', metin: Tt('Gecikmeli — cevap gelince burada görünecek.') }));
     if (o.k === 'kullanici') o.dom = m;
     return m;
@@ -109,6 +110,58 @@
     if (u.dugme) u.dugme.disabled = AS.bekleyen;
     u.akis.scrollTop = u.akis.scrollHeight;
   }
+  function asGecmisAnahtari(o) { return o.k + ':' + o.soruId; }
+
+  function asGecmisKur(ui) {
+    var akis = ui.akis, sayfalar = [], sira = 0, balonlar = new Set(), appBalonlari = new Map();
+    var eski = h('button', { type: 'button', sinif: 'dugme ikincil', metin: Tt('Daha eski') });
+    var yenile = h('button', { type: 'button', sinif: 'dugme ikincil', metin: Tt('Geçmişi yenile') });
+    var dugmeler = h('div', { sinif: 'kaynak-satir' }, [eski, yenile]);
+    ui.gecmisSil = function (o) {
+      if (!o.soruId) return;
+      var anahtar = asGecmisAnahtari(o), balon = appBalonlari.get(anahtar);
+      if (balon) { balon.remove(); balonlar.delete(balon); appBalonlari.delete(anahtar); }
+    };
+    function sayfaEkle() {
+      var sayfa = sayfalar[sira++], ref = dugmeler.nextSibling;
+      var canli = new Set(AS.gecmis.filter(function (o) { return o.soruId; }).map(asGecmisAnahtari));
+      sayfa.slice().reverse().forEach(function (k) {
+        var o = { k: k.rol, metin: k.metin, kanal: k.kanal };
+        var anahtar = asGecmisAnahtari({ k: k.rol, soruId: k.kaynak });
+        if (k.kanal === 'app' && canli.has(anahtar)) return;
+        var balon = asBalon(o);
+        akis.insertBefore(balon, ref);
+        balonlar.add(balon);
+        if (k.kanal === 'app') appBalonlari.set(anahtar, balon);
+      });
+      eski.hidden = sira >= sayfalar.length;
+    }
+    eski.addEventListener('click', function () {
+      if (sira >= sayfalar.length) return;
+      var yukseklik = akis.scrollHeight, ust = akis.scrollTop;
+      sayfaEkle();
+      akis.scrollTop = ust + akis.scrollHeight - yukseklik;
+    });
+    var istek = 0;
+    async function yukle() {
+      var s = ++istek;
+      yenile.disabled = true;
+      var alinan = await window.MMVeri.sohbetGecmisi();
+      if (s !== istek || AS.ui !== ui || !akis.isConnected) return;
+      yenile.disabled = false;
+      balonlar.forEach(function (balon) { balon.remove(); });
+      balonlar.clear(); appBalonlari.clear(); dugmeler.remove();
+      sayfalar = alinan; sira = 0;
+      if (sayfalar.length) {
+        akis.insertBefore(dugmeler, akis.firstChild);
+        sayfaEkle();
+      }
+      if (ui.bos) ui.bos.hidden = balonlar.size > 0;
+      akis.scrollTop = akis.scrollHeight;
+    }
+    yenile.addEventListener('click', yukle);
+    return yukle;
+  }
   function asEkle(o, sonra) {   
     o.ts = Date.now();
     var ix = sonra ? AS.gecmis.indexOf(sonra) : -1;
@@ -116,6 +169,7 @@
     if (AS.gecmis.length > 40) AS.gecmis.shift();
     var u = AS.ui;
     if (u && u.akis.isConnected) {
+      if (u.gecmisSil) u.gecmisSil(o);
       var bosEl = u.akis.querySelector('.asistan-bos'); if (bosEl) bosEl.remove();
       var balon = asBalon(o), eylem = (o.soru && o.k === 'asistan') ? asEylemSatiri(o) : null;
       var ref = (ix >= 0 && sonra.dom && sonra.dom.parentNode === u.akis) ? sonra.dom : null;
@@ -149,7 +203,7 @@
       if (c) {
         AS.goruldu[id] = true; delete AS.yoklayan[id]; asBekleSil(id); asGecKaldir(km);
         MM.asistanSon = { metin: String(c.cevap || ''), ts: Date.now() };
-        asSonuc(id, { k: 'asistan', metin: String(c.cevap || ''), klasorler: c.klasorler, soru: soru }, km, soru); return;
+        asSonuc(id, { k: 'asistan', metin: String(c.cevap || ''), klasorler: c.klasorler, soru: soru, soruId: id }, km, soru); return;
       }
       gecen += bekle;
       if (gecen >= 1800000) { delete AS.yoklayan[id]; asBekleSil(id); asGecKaldir(km); asSonuc(id, { k: 'asistan', metin: Tt('Cevap gecikti. Yeniden sorabilir ya da iş olarak iletebilirsiniz.'), soru: soru, hata: true }, km, soru); return; }
@@ -248,9 +302,11 @@
           c.addEventListener('click', function () { giriKutu.value = Tt(ORNEK[k[0]]); giriKutu.focus(); });
           return c;
         });
-        akis.appendChild(h('div', { sinif: 'asistan-bos' }, [h('strong', { metin: Tt('Merhaba, size nasıl yardımcı olabilirim?') }), h('p', { sinif: 'soluk', metin: Tt('Aşağıya sorunuzu yazın; yanıtı yetkiniz olan bölümlerden hazırlarım.') }), chipler.length ? h('div', { sinif: 'asistan-ornekler' }, chipler) : null]));
+        ui.bos = h('div', { sinif: 'asistan-bos' }, [h('strong', { metin: Tt('Merhaba, size nasıl yardımcı olabilirim?') }), h('p', { sinif: 'soluk', metin: Tt('Aşağıya sorunuzu yazın; yanıtı yetkiniz olan bölümlerden hazırlarım.') }), chipler.length ? h('div', { sinif: 'asistan-ornekler' }, chipler) : null]);
+        akis.appendChild(ui.bos);
       }
       asUiGuncelle();
+      if (window.MMVeri.sohbetGecmisi) asGecmisKur(ui)();
     }
     function kapiAc(zorla) {
       sohbetGovde.textContent = '';

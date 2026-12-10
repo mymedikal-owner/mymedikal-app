@@ -69,13 +69,16 @@
   var ETIKET_ONB = {};   
   var SON_IYI = {};   
 
-  async function jsonGetir(url, secenek) {
+  async function jsonGetir(url, secenek, yoksaBos) {
     var r, kt = null, ac = (typeof AbortController === 'function') ? new AbortController() : null;
     secenek = Object.assign({}, secenek || {});
     if (ac && !secenek.signal) { secenek.signal = ac.signal; kt = setTimeout(function () { ac.abort(); }, istekSiniri()); }   
     try { r = await fetch(url, secenek); } catch (e) { throw hata('ag', (e && e.name === 'AbortError') ? 'İstek zaman aşımına uğradı, tekrar deneyin' : 'Bağlantı yok, tekrar deneyin'); }
     finally { if (kt) clearTimeout(kt); }
-    if (r.status === 404) throw hata('bulunamadi', String(url).split('?')[0].replace(/^https?:\/\/[^/]+/, '') + ' (404)');
+    if (r.status === 404) {
+      if (yoksaBos) return null;
+      throw hata('bulunamadi', String(url).split('?')[0].replace(/^https?:\/\/[^/]+/, '') + ' (404)');
+    }
     if (r.status === 401 || r.status === 403) { var eh = hata('giris_gerekli', 'Yetki yok (' + r.status + ')'); eh.http = r.status; throw eh; }   
     if (!r.ok) throw hata('ag', 'Sunucu cevabı ' + r.status);
     try { return await r.json(); } catch (e) { throw hata('bicim', 'Veri okunamadı'); }
@@ -567,6 +570,29 @@
     } catch (e) { return false; }
   }
   
+  async function sohbetGecmisi() {
+    if (!sohbetAcik().acik) return [];
+    var oid = sohbetOid(), hedef = String(A().sohbetDriveId || '').trim();
+    var adres = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(hedef) + '/root:/' + oid + '/gecmis.json';
+    try {
+      var token = await sohbetJetonu();
+      if (oid !== sohbetOid()) return [];
+      var bilgi = await jsonGetir(adres, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }, true);
+      var indir = bilgi && bilgi['@microsoft.graph.downloadUrl'];
+      if (!indir || oid !== sohbetOid()) return [];
+      var j = await jsonGetir(indir, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }, true);
+      if (!j || oid !== sohbetOid() || j.oid !== oid || j.surum !== 1 || !Array.isArray(j.sayfalar)) return [];
+      var an = Date.now() / 1000, sinir = an - 60 * 86400;
+      return j.sayfalar.filter(function (s) { return Array.isArray(s) && s.length <= 40; }).map(function (s) {
+        return s.filter(function (k) {
+          return k && (k.kanal === 'app' || k.kanal === 'whatsapp') && (k.rol === 'kullanici' || k.rol === 'asistan')
+            && typeof k.metin === 'string' && k.metin && typeof k.kaynak === 'string'
+            && typeof k.t === 'number' && k.t > sinir;
+        });
+      }).filter(function (s) { return s.length; });
+    } catch (e) { return []; }
+  }
+  
   async function sohbetCevap(id) {
     var ac = sohbetAcik(), hedef = String(A().sohbetDriveId || '').trim();
     if (!ac.acik || !/^[0-9a-f]{8}$/.test(String(id))) return null;
@@ -791,6 +817,7 @@
     sohbetEkHazirla: sohbetEkHazirla,
     sohbetEkSil: sohbetEkSil,
     sohbetCevap: sohbetCevap,
+    sohbetGecmisi: sohbetGecmisi,
     yuklemeIsle: yuklemeIsle,
     yuklemeKuyruk: yuklemeKuyruk,
     yuklemeDurum: yuklemeDurum,

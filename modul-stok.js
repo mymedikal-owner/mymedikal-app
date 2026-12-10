@@ -254,7 +254,13 @@
       var sayiSatir = h('div', { sinif: 'soluk kucuk' }, [h('span', { metin: G.say(n) + (u ? T(' ürün', ' products') : (EN ? ' lines' : ' satır')) }), xl]);
       if (xl) { sayiSatir.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px'; xl.style.cssText = 'min-height:44px;padding:0 12px;font-size:12px'; }
       liste.appendChild(sayiSatir);
-      var sira = (u || f).slice().sort(function (a, b) { var x = u ? a.enKalan : a.kalan, y = u ? b.enKalan : b.kalan; return (x == null ? 1e9 : x) - (y == null ? 1e9 : y); });
+      
+      var sira = (u || f).slice().sort(function (a, b) {
+        var k = String(a.kod || '').localeCompare(String(b.kod || ''), 'tr', { numeric: true });
+        if (k) return k;
+        var x = u ? a.enKalan : a.kalan, y = u ? b.enKalan : b.kalan, s = (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
+        return s || String(a.sirket || '').localeCompare(String(b.sirket || ''));
+      });
       liste.appendChild(stokTablo(sira.slice(0, st.n), u));
       if (n > st.n) liste.appendChild(h('button', { sinif: 'dugme ikincil', type: 'button', metin: T('Daha fazla göster', 'Show more'), onclick: function () { st.n += ADIM; listeCiz(); } }));
     }

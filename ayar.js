@@ -38,6 +38,7 @@ window.MM_AYAR = {
   ozelErisim: {
     muhasebe: ['d8af0072-3f43-4aef-8573-f421731dd012'],          
     finans: ['2db77edc-f848-478c-b40b-c36ba47dd665'],            
+    'finans-odeme': ['aa9b4e5b-ec57-4512-8fd7-098a336214dc'],   
     dmo: ['b7029bca-d5e5-43d4-9188-dfca28869099'],               
     'dmo-nakliyat': ['b7029bca-d5e5-43d4-9188-dfca28869099'],    
     'dmo-fiyat': ['41050f21-0cfe-47b7-a19f-70e760498f08'],       
@@ -99,7 +100,7 @@ window.MM_AYAR = {
   rolAdlari: { calisan: 'Çalışan', yonetim: 'Yönetim', fabrika: 'Fabrika', satis: 'Satış', finans: 'Finans', muhasebe: 'Muhasebe', kalite: 'Kalite', 'eldiven-finans': 'Eldiven finans' },
   mesaj: { url: 'https://mymesaj-api-p4nhi4.azurewebsites.net/api', apiKapsam: 'api://3f6676f2-d721-4c84-b98e-750eded44dad/mesaj.kullan' },   
   demo: false,         
-  surum: '80.165',  
+  surum: '80.166',  
   
   
   acikModuller: ['ana', 'makineler', 'eldiven', 'siparis', 'kalite', 'nakliye', 'muhasebe', 'finans', 'dmo', 'dmo-nakliyat', 'stok', 'sikayet', 'sterilizasyon', 'uretim-plan', 'ges', 'ihale', 'kalite-yukle', 'asistan', 'toplanti', 'mesaj'],

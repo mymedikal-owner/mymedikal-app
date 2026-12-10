@@ -140,6 +140,9 @@ tr.hz-gecmis td { color: var(--sari-yazi); }
   .hz-bsatir .tablo { width: 100%; table-layout: fixed; }
   .hz-bsatir .tablo th, .hz-bsatir .tablo td { white-space: normal; overflow-wrap: anywhere; padding: 4px var(--b2); }
   .hz-bsatir .tablo th:first-child { width: 19%; }
+   
+  .hz-bsatir .tablo { min-width: 1120px; }
+  .hz-bsatir .tablo td:not(:first-child) { overflow-wrap: normal; word-break: keep-all; }
   .hz-bsatir .th-dugme { min-width: 44px; min-height: 44px; white-space: normal; }
 }
  
@@ -189,6 +192,17 @@ td:not(.sag) .hz-dvz { align-items: flex-start; }
 .hz-ac-satir.yakin, .hz-ac-satir.yakin .ad { color: var(--turuncu); font-weight: 650; }
  
 .hz-xl-ust { display: flex; justify-content: flex-end; margin: 0 0 var(--b2, 8px); }
+ 
+.ce-govde { display: grid; gap: var(--b3, 12px); }
+.ce-yuzler { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--b3, 12px); }
+.ce-yuz { display: grid; place-items: center; gap: 6px; width: 100%; min-height: 120px; padding: 10px; border: 1px dashed var(--cizgi, #888); border-radius: var(--r-t, 8px); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ce-yuz-kap .ce-yuz { border-radius: var(--r-m, 12px); }
+.ce-onizle { max-width: 100%; max-height: 180px; border-radius: 6px; }
+.ce-alanlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--b2, 8px); }
+.ce-alan { min-height: 44px; padding: 0 12px; border: 1px solid var(--cizgi, #888); border-radius: var(--r-t, 8px); background: transparent; color: inherit; font: inherit; }
+.ce-alt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2, 8px); }
+.ce-kaydet { min-height: 44px; padding: 0 16px; }
+.ce-kaydet:disabled { opacity: .5; }
  
 .hz-kirmizi-uyari { margin: 0 0 var(--b3, 12px); } .hz-kirmizi-uyari ul { margin: 6px 0 0; padding-left: 18px; } .hz-kirmizi-uyari li { margin: 2px 0; }
 .hz-etiket { display: inline-block; font-size: var(--t-xs); font-weight: 650; padding: 2px 8px; border-radius: var(--r-t); background: var(--vurgu-zemin); color: var(--vurgu); border: 1px solid var(--vurgu); margin-left: 6px; white-space: nowrap; }

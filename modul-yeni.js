@@ -472,8 +472,11 @@
        
       return ' · Kredi listesiyle fark ' + mn(u.fark_tl);
     }
-    var HZ_SEKME =[['ozet', 'Özet'], ['krediler', 'Krediler'], ['takvim', 'Ödeme takvimi'], ['cekler', 'Çekler'], ['dmo', 'DMO alacakları'], ['teminat', 'Teminat'], ['banka', 'Bankalar'], ['limit', 'Limitler'], ['doviz', 'Döviz'], ['kartlar', 'Kredi kartları'], ['kira', 'Kira artışı'], ['sozlesme', 'Sözleşmeler'], ['sunum', 'Banka sunumu']];
-    var hzSek = new URLSearchParams(location.search).get('fsekme') || 'ozet', hzCek = 'verilen', hzTur = '', hzCekK = false, hzAy = null, hzDetay = null;
+    var HZ_SEKME =[['ozet', 'Özet'], ['krediler', 'Krediler'], ['takvim', 'Ödeme takvimi'], ['odeme', 'Aylık ödemeler'], ['cekler', 'Çekler'], ['dmo', 'DMO alacakları'], ['teminat', 'Teminat'], ['banka', 'Bankalar'], ['limit', 'Limitler'], ['doviz', 'Döviz'], ['kartlar', 'Kredi kartları'], ['kira', 'Kira artışı'], ['sozlesme', 'Sözleşmeler'], ['sunum', 'Banka sunumu']];
+    var hzSek = new URLSearchParams(location.search).get('fsekme') || 'ozet', hzCek = 'verilen', hzTur = '', hzCekK = false, hzAy = null, hzDetay = null, hzOdemeAy = null, hzCekSuz = '';
+     
+    function odemeGorur() { return !!(window.MMVeri && window.MMVeri.ozelErisim && window.MMVeri.ozelErisim('finans-odeme')); }
+    function hzSekmeler() { return HZ_SEKME.filter(function (s) { return s[0] !== 'odeme' || odemeGorur(); }); }
     function f1(n) { return n == null ? '—' : n.toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
     function pbS(pb) { return pb === 'USD' ? '$' : (pb === 'EUR' ? '€' : (!pb || pb === 'TL' ? '₺' : pb)); }    
     function dvz(n, pb) { if (n == null) return '—'; return pbS(pb) + ' ' + (Math.abs(n) >= 1e6 ? f1(n / 1e6) + ' mn' : Math.round(n).toLocaleString(LOC)); }
@@ -483,7 +486,8 @@
       return bicim && n !== 0 ? bicim(n) : tut(n, pb);
     }
     function bakiyeTarihMetni(tarih) {
-      return tarih ? tarih.slice(8, 10) + '.' + tarih.slice(5, 7) + (tarih.length >= 16 ? ' ' + tarih.slice(11, 16) : '') : null;
+       
+      return tarih ? tarih.slice(8, 10) + '.' + tarih.slice(5, 7) + '.' + tarih.slice(0, 4) + (tarih.length >= 16 ? ' ' + tarih.slice(11, 16) : '') : null;
     }
      
     function dvzHucre(n, pb, tlK) {
@@ -599,7 +603,7 @@
       }
       var sek = h('div', { sinif: 'hz-sekme' }), kut = h('div', { sinif: 'ust-bosluk', 'aria-live': 'polite' });
       var serit;
-      function sekCiz() { sek.textContent = ''; sek.appendChild(gr.sekmeler(HZ_SEKME, hzSek, function (id) { hzSek = id; sekCiz(); tabCiz(); }, { ad: 'Hazine görünümleri', goster: matchMedia('(max-width: 599px)').matches ? 3 : 4 })); }
+      function sekCiz() { sek.textContent = ''; sek.appendChild(gr.sekmeler(hzSekmeler(), hzSek, function (id) { hzSek = id; sekCiz(); tabCiz(); }, { ad: 'Hazine görünümleri', goster: matchMedia('(max-width: 599px)').matches ? 3 : 4 })); }
       function tabCiz() {
         var banka = hzSek === 'banka';
         if (!serit || banka !== kok.classList.contains('hz-bsatir-etkin')) {
@@ -610,7 +614,7 @@
         }
         kok.classList.toggle('hz-bsatir-etkin', banka);
         kut.textContent = '';
-        var f = { ozet: ozetTab, krediler: krediTab, takvim: takvimTab, cekler: cekTab, dmo: dmoTab, teminat: teminatTab, banka: bankaTab, limit: limitTab, doviz: dovizTab, kartlar: kartTab, kira: kiraTab, sozlesme: sozlesmeTab, sunum: function () { var k = h('div'); if (MM.bankaSunum) MM.bankaSunum.ciz(k); return k; } }[hzSek] || ozetTab;
+        var f = { ozet: ozetTab, krediler: krediTab, takvim: takvimTab, odeme: odemeGorur() ? odemeTab : ozetTab, cekler: cekTab, dmo: dmoTab, teminat: teminatTab, banka: bankaTab, limit: limitTab, doviz: dovizTab, kartlar: kartTab, kira: kiraTab, sozlesme: sozlesmeTab, sunum: function () { var k = h('div'); if (MM.bankaSunum) MM.bankaSunum.ciz(k); return k; } }[hzSek] || ozetTab;
         kut.appendChild(f());
       }
       kok.appendChild(sek); kok.appendChild(kut); sekCiz(); tabCiz();
@@ -728,11 +732,86 @@
         return h('div', { sinif: 'ust-bosluk' }, [matchMedia('(max-width: 599px)').matches ? acilir('Kredi önerisi', (o.satirlar || []).length, onKart) : onKart]);    
       }
        
+      function odemeTab() {
+        var k = h('div'), T = MM.t || String, ka2 = v.kredi_odeme_aylik, krAylar = (ka2 && ka2.aylar) || [], verilen = ((cek.verilen && cek.verilen.liste) || []).filter(function (x) { return x && x.hatir !== true; });   
+        k.appendChild(kaynakSatir(NA, (ka2 && ka2.kaynak && ka2.kaynak.tarih_itibariyle) || (cek.kaynak && cek.kaynak.tarih_itibariyle)));
+        var simdi = new Date(), ilkAy = simdi.getFullYear() + '-' + ('0' + (simdi.getMonth() + 1)).slice(-2), ayKume = {};
+        krAylar.forEach(function (a) { ayKume[a.ay] = 1; });
+        verilen.forEach(function (x) { if (x.vade) ayKume[String(x.vade).slice(0, 7)] = 1; });
+        var aylar = Object.keys(ayKume).filter(function (a) { return a >= ilkAy; }).sort();
+        if (!aylar.length) { k.appendChild(gr.bos({ tur: 'bekle', baslik: 'Ödeme planı verisi yok', metin: 'Kredi taksiti ve verilen çek kaydı bulunamadı.' })); return k; }
+        if (!hzOdemeAy || aylar.indexOf(hzOdemeAy) < 0) hzOdemeAy = aylar[0];
+        var ay = hzOdemeAy, satirlar = [];
+        var krAy = krAylar.filter(function (a) { return a.ay === ay; })[0];
+        ((krAy && krAy.banka) || []).forEach(function (b) {
+          var tarihler = (kr.liste || []).filter(function (x) { return nz(x.banka) === nz(b.banka) && x.sonraki_taksit && String(x.sonraki_taksit.tarih || '').slice(0, 7) === ay; })
+            .map(function (x) { return x.sonraki_taksit.tarih; }).sort();
+          satirlar.push({ tarih: tarihler[0] || null, tur: 'Kredi taksiti', ad: b.banka, tutar: b.toplam_tl == null ? null : b.toplam_tl, logo: b.logo });
+        });
+        verilen.filter(function (x) { return x.vade && String(x.vade).slice(0, 7) === ay; }).forEach(function (x) {
+          satirlar.push({ tarih: x.vade, tur: 'Çek', ad: x.muhatap || x.banka || null, tutar: x.tl == null ? null : x.tl });
+        });
+        satirlar.sort(function (a, b) { return String(a.tarih || '9999').localeCompare(String(b.tarih || '9999')); });
+        function topla(tur) { var s = satirlar.filter(function (r) { return r.tur === tur && r.tutar != null; }); return s.length ? s.reduce(function (t, r) { return t + r.tutar; }, 0) : null; }
+        var kre = topla('Kredi taksiti'), cekT = topla('Çek');
+        var genel = kre == null && cekT == null ? null : (kre || 0) + (cekT || 0);
+        k.appendChild(gr.cipler(aylar.map(function (a) { return [a, ayAd(a)]; }), ay, function (a) { hzOdemeAy = a; tabCiz(); }, 'Ay'));
+        k.appendChild(h('div', { sinif: 'kpi-izgara ust-bosluk' }, [
+          mini(ayAd(ay) + ' · genel ödeme', tl(genel), satirlar.length + ' kalem'),
+          mini('Kredi taksiti', tl(kre), null), mini('Çek', tl(cekT), null)]));
+        var kolonlar = [{ ad: 'Tarih', k: 'tarih', ciz: function (r) { return r.tarih ? trT(String(r.tarih).slice(0, 10)) : '—'; } },
+          { ad: 'Tür', k: 'tur' },
+          { ad: 'Banka / muhatap', k: 'ad', ciz: function (r) { return r.tur === 'Kredi taksiti' ? bankaAd(r.ad, r.logo, 's') : (r.ad || '—'); } },
+          { ad: 'Tutar', k: 'tutar', sag: true, ciz: function (r) { return tl(r.tutar); } }];
+        k.appendChild(gr.kart({ baslik: 'Aylık ödeme planı · ' + ayAd(ay), alt: 'Kredi taksiti ve verilen çek, TL karşılığı',
+          govde: tabloX('Aylık ödemeler · ' + ayAd(ay), { satirlar: satirlar, kolonlar: kolonlar, bos: 'Bu ay için kayıt yok.', sira: { k: 'tarih', yon: 'yukari' } }) }));
+        k.appendChild(h('p', { sinif: 'hz-kaynak kucuk soluk', metin: T('DBS, kredi kartı ve sabit aylık ödemeler için tutar kaydı yok; bu kalemler listede görünmez.') }));
+        return k;
+      }
+      function finansYukluMu() { return !!(window.MMVeri && typeof window.MMVeri.finansYukle === 'function'); }
+       
+      function cekEkleKarti() {
+        var V = window.MMVeri, T = MM.t || String, on = null, arka = null;
+        var ac = V && typeof V.finansYukleAcik === 'function' ? V.finansYukleAcik('cek').acik : false;
+        var msj = h('p', { sinif: 'kucuk soluk', role: 'status', 'aria-live': 'polite' });
+         
+        var tutar = h('input', { type: 'text', inputmode: 'decimal', sinif: 'ce-alan', 'aria-label': 'Tutar', placeholder: 'Tutar', autocomplete: 'off', maxlength: '14' });
+        var vade = h('input', { type: 'date', sinif: 'ce-alan', 'aria-label': 'Vade' });
+        var kaydet = h('button', { type: 'button', sinif: 'mini-dugme ce-kaydet', disabled: true }, ['Çeki kaydet']);
+        function guncelle() { kaydet.disabled = !(on && arka && ac); }
+        function yuz(ad, ayarla) {
+          var inp = h('input', { type: 'file', accept: 'image/jpeg,image/png', sinif: 'ny-gizli', tabindex: '-1', 'aria-hidden': 'true' });
+          var onizle = h('img', { sinif: 'ce-onizle', alt: ad, hidden: true });
+          var yer = h('span', { sinif: 'ce-yer soluk', metin: '—' });
+          var dugme = h('button', { type: 'button', sinif: 'ce-yuz', 'aria-label': ad + ' fotoğrafı seç', onclick: function () { inp.click(); } }, [yer, onizle, h('b', { metin: ad })]);
+          inp.addEventListener('change', function () {
+            var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+            if (onizle.src && onizle.src.indexOf('blob:') === 0) URL.revokeObjectURL(onizle.src);
+            onizle.src = URL.createObjectURL(f); onizle.hidden = false; yer.hidden = true; ayarla(f); guncelle();
+          });
+          return h('div', { sinif: 'ce-yuz-kap' }, [inp, dugme]);
+        }
+        kaydet.addEventListener('click', function () {
+          var ayri = String(vade.value || '').replace(/-/g, ''), sayi = String(tutar.value || '').replace(/[^0-9]/g, '').slice(0, 9);
+          var kimlik = (ayri || 'v') + (sayi ? '-' + sayi : ''), temel = kimlik.slice(0, 13) + '-' + Date.now().toString(36).slice(-4);    
+          kaydet.disabled = true; msj.textContent = 'Gönderiliyor…';
+          V.finansYukle({ tur: 'cek', kayit: temel + '-on', dosya: on })
+            .then(function () { return V.finansYukle({ tur: 'cek', kayit: temel + '-arka', dosya: arka }); })
+            .then(function () { msj.textContent = 'Gönderildi'; }).catch(function () { msj.textContent = 'Gönderilemedi'; guncelle(); });
+        });
+        var govde = h('div', { sinif: 'ce-govde' }, [
+          h('div', { sinif: 'ce-yuzler' }, [yuz('Ön yüz', function (f) { on = f; }), yuz('Arka yüz', function (f) { arka = f; })]),
+          h('div', { sinif: 'ce-alanlar' }, [tutar, vade]), h('div', { sinif: 'ce-alt' }, [kaydet, msj]),
+          ac ? null : h('p', { sinif: 'kucuk soluk', metin: T('Çek yükleme yetkisi tanımlandığında kaydet açılır.') })]);
+        return acilir('Çek ekle', null, gr.kart({ baslik: 'Elimdeki çekler', alt: 'Ön ve arka yüz fotoğrafı', govde: govde }));
+      }
+       
       function cekTab() {
         var k = h('div'), c = cek[hzCek], renk = hzCek === 'verilen' ? 'var(--s2)' : 'var(--s3)';
         k.appendChild(kaynakSatir(NA, cek.kaynak && cek.kaynak.tarih_itibariyle));
         if (v.cek_eski_tarih) k.appendChild(h('div', { sinif: 'bant sari', role: 'status', metin: 'Çek verisi ' + trT(String(v.cek_eski_tarih).slice(0, 10)) + ' itibarıyla' }));    
-        k.appendChild(gr.cipler([['verilen', 'Verilen çekler'], ['alinan', 'Alınan çekler']], hzCek, function (x) { hzCek = x; tabCiz(); }, 'Çek yönü'));
+        k.appendChild(gr.cipler([['verilen', 'Verilen çekler'], ['alinan', 'Alınan çekler']], hzCek, function (x) { hzCek = x; hzCekSuz = ''; tabCiz(); }, 'Çek yönü'));
+        if (hzCek === 'alinan' && finansYukluMu()) k.appendChild(cekEkleKarti());
         if (!c) { k.appendChild(gr.bos({ tur: 'bekle', baslik: 'Çek verisi yok', metin: '' })); return k; }
         var t = c.toplam || {}, g = c.vadesi_gecen || {}, o30 = c.onumuzdeki_30_gun || {};
         k.appendChild(h('div', { sinif: 'kpi-izgara ust-bosluk' }, [
@@ -775,7 +854,14 @@
         var muB = hzCek === 'verilen' ? 'Muhatap bazında (ilk 8)' : 'Keşideci bazında (ilk 8)';
         k.appendChild(h('div', { sinif: 'iki-kolon' }, [acilir(muB, mu.length, gr.kart({ baslik: muB, alt: 'TL karşılığı · çek adedi', govde: mu.length ? acilirYatay(mu, 'muhatap', 'banka') : gr.bos({ tur: 'bekle', baslik: 'Veri yok', metin: '' }) })),
           acilir('Banka bazında (ilk 8)', bz.length, gr.kart({ baslik: 'Banka bazında (ilk 8)', alt: 'TL karşılığı · çek adedi', govde: bz.length ? acilirYatay(bz, 'banka', 'muhatap') : gr.bos({ tur: 'bekle', baslik: 'Veri yok', metin: '' }) }))]));
-        k.appendChild(gr.kart({ baslik: 'Çek listesi (' + (c.liste || []).length + ')', alt: c.liste_kisaltildi ? 'Liste kısaltılmıştır' : 'Vadeye göre sıralanır', govde: tabloX('Çekler · ' + (hzCek === 'verilen' ? 'verilen' : 'alınan'), { satirlar: c.liste || [], sira: { k: 'vade', yon: 'yukari' }, bos: 'Çek yok.', satirSinif: function (r) { return r.gun != null && r.gun < 0 ? 'hz-gecmis' : ''; },
+         
+        var tumListe = c.liste || [];
+        function suzgec(r) { return hzCekSuz === 'yakin' ? (r.gun != null && r.gun >= 0 && r.gun <= 30) : (!hzCekSuz || r.durum === hzCekSuz); }
+        var gorunenListe = hzCek === 'alinan' ? tumListe.filter(suzgec) : tumListe;
+        if (hzCek === 'alinan') k.appendChild(gr.cipler([['', 'Tümü', tumListe.length], ['Portföyde', 'Portföyde', tumListe.filter(function (r) { return r.durum === 'Portföyde'; }).length],
+          ['Tahsilde', 'Tahsilde', tumListe.filter(function (r) { return r.durum === 'Tahsilde'; }).length], ['yakin', 'Vadesi yakın', tumListe.filter(function (r) { return r.gun != null && r.gun >= 0 && r.gun <= 30; }).length]],
+          hzCekSuz, function (x) { hzCekSuz = x; tabCiz(); }, 'Çek durumu'));
+        k.appendChild(gr.kart({ baslik: 'Çek listesi (' + gorunenListe.length + ')', alt: c.liste_kisaltildi ? 'Liste kısaltılmıştır' : 'Vadeye göre sıralanır', govde: tabloX('Çekler · ' + (hzCek === 'verilen' ? 'verilen' : 'alınan'), { satirlar: gorunenListe, sira: { k: 'vade', yon: 'yukari' }, bos: 'Çek yok.', satirSinif: function (r) { return r.gun != null && r.gun < 0 ? 'hz-gecmis' : ''; },
           kolonlar: [{ ad: 'Vade', k: 'vade', ciz: function (r) { return r.vade ? trT(r.vade) : '—'; } }, { ad: 'Tutar', k: 'tutar', sag: true, ciz: function (r) { return tut(r.tutar, r.pb); } }, { ad: 'TL karşılığı', k: 'tl', sag: true, ciz: function (r) { return tl(r.tl); } },
             { ad: 'Banka', k: 'banka', ciz: function (r) { return r.banka ? bankaAd(r.banka, r.logo, 's') : '—'; } }, { ad: 'Muhatap', k: 'muhatap', ciz: function (r) { return r.muhatap || '—'; } }, { ad: 'Durum', k: 'durum' }, { ad: 'Vadeye', k: 'gun', ciz: function (r) { return gunMetin(r.gun); } }] }) }));
          
@@ -902,6 +988,15 @@
           });
         }
         var listeler = { MY: sirala(myBankalar), DAY: sirala(dayBankalar) };
+         
+        ['MY', 'DAY'].forEach(function (s) {
+          listeler[s].forEach(function (e) {
+            e.kullanilabilir = e.eksik ? null : karsilik(e);
+            e.blokede = (e.eksik || e.blokeKaynaktaYok) ? null : e.bloke;
+            e.genel = (e.kullanilabilir == null || e.blokede == null) ? null : e.kullanilabilir + e.blokede;
+          });
+        });
+        function tlVeyaCizgi(n) { return n == null ? '—' : tl(n); }
         function eksi(e) { return karsilik(e) < 0 || e.tl < 0; }
         function kritik(e) { return eksi(e) || e.bos < 0; }
         function adGorunumu(e) {
@@ -950,8 +1045,10 @@
               h('span', { metin: ad }), h('b', { metin: deger }), alt ? h('small', { metin: alt }) : null]);
           }
           var satirlar = [satir('Bakiye USD', bankaPara(e.usd, 'USD')), satir('Bakiye EUR', bankaPara(e.eur, 'EUR'))];
-          satirlar.push(h('div', { sinif: 'hz-b-satir' }, [h('span', { metin: 'Bloke' }),
-            h('div', { sinif: 'hz-bloke-deger' }, [h('b', { metin: bankaPara(e.bloke) })].concat(blokeNotlari(e)))]));
+          satirlar.push(satir('Vadesiz kullanılabilir', tlVeyaCizgi(e.kullanilabilir)));
+          satirlar.push(h('div', { sinif: 'hz-b-satir' }, [h('span', { metin: 'Blokede' }),
+            h('div', { sinif: 'hz-bloke-deger' }, [h('b', { metin: tlVeyaCizgi(e.blokede) })].concat(blokeNotlari(e)))]));
+          satirlar.push(satir('Genel', tlVeyaCizgi(e.genel)));
           if (sirket === 'MY') satirlar.push(
             satir('Kredi kalan', bankaPara(e.kredi, 'TL', mn), e.krediAdedi != null ? T('{n} kredi').replace('{n}', e.krediAdedi) : null),
             satir('Teminat', bankaPara(e.teminat, 'TL', mn)), satir('Verilen çek', bankaPara(e.cek, 'TL', mn)),
@@ -981,13 +1078,15 @@
         }
         function masaTablo(liste) {
           var kolonlar = [{ ad: 'Banka', k: 'ad', ciz: adGorunumu }];
-          [['Bakiye TL', 'tl'], ['USD', 'usd', 'USD'], ['EUR', 'eur', 'EUR'], ['Bloke', 'bloke'],
+          [['Bakiye TL', 'tl'], ['USD', 'usd', 'USD'], ['EUR', 'eur', 'EUR'], ['Vadesiz kullanılabilir', 'kullanilabilir'], ['Blokede', 'blokede'], ['Genel', 'genel'],
             ['Kredi kalan', 'kredi'], ['Teminat', 'teminat'], ['Verilen çek', 'cek'], ['Boş limit', 'bos']].forEach(function (c) {
             kolonlar.push({ ad: c[0], k: c[1], sag: true, ciz: function (e) {
               if (e.eksik) return c[1] === 'tl' ? h('span', { sinif: 'soluk', metin: 'Veri yok' }) : '';
               var n = e[c[1]], metin = bankaPara(n, c[2], c[1] === 'bos' ? mn : null);
-              if (c[1] === 'bloke' && (e.blokeKaynaktaYok || e.blokeFarkli)) {
-                return h('span', { sinif: 'hz-bloke-deger' }, [metin].concat(blokeNotlari(e)));
+              if (c[1] === 'kullanilabilir' || c[1] === 'genel') return h('span', { sinif: n != null && n < 0 ? 'hz-bsatir-kritik' : '', metin: tlVeyaCizgi(n) });
+              if (c[1] === 'blokede') {
+                var bm = tlVeyaCizgi(n);
+                return (e.blokeKaynaktaYok || e.blokeFarkli) ? h('span', { sinif: 'hz-bloke-deger' }, [bm].concat(blokeNotlari(e))) : bm;
               }
               return n < 0 && (c[1] === 'tl' || c[1] === 'bos') ? h('span', { sinif: 'hz-bsatir-kritik', metin: metin }) : metin;
             } });
@@ -1008,7 +1107,7 @@
           return tablo;
         }
         var aktarimKolonlari = [['Şirket', 'sirket'], ['Banka', 'ad'], ['Bakiye (TL)', 'tl', 'TL'], ['Bakiye (USD)', 'usd', 'USD'],
-          ['Bakiye (EUR)', 'eur', 'EUR'], ['Bloke (TL)', 'bloke', 'TL'], ['Kredi kalan (TL)', 'kredi', 'TL'], ['Kredi adedi', 'krediAdedi'],
+          ['Bakiye (EUR)', 'eur', 'EUR'], ['Vadesiz kullanılabilir (TL)', 'kullanilabilir', 'TL'], ['Blokede (TL)', 'blokede', 'TL'], ['Genel (TL)', 'genel', 'TL'], ['Kredi kalan (TL)', 'kredi', 'TL'], ['Kredi adedi', 'krediAdedi'],
           ['Teminat (TL)', 'teminat', 'TL'], ['Verilen çek (TL)', 'cek', 'TL'], ['Limit (TL)', 'limit', 'TL'], ['Risk (TL)', 'risk', 'TL'], ['Boş limit (TL)', 'bos', 'TL']];
         function aktarimSatirlari(secim, csv) {
           return (secim === 'IKI' ? ['MY', 'DAY'] : [secim]).flatMap(function (sirket) {

@@ -64,18 +64,38 @@
   }
 
    
-  function rotayaGit(rota, sohbet, toplanti) {
+  
+
+  var bekleyenOlay = null, bekleZmn = null;
+  function olayAc(o) {
+    var M = window.MM && window.MM.mesaj;
+    var sohbetOk = typeof o.sohbet === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(o.sohbet);
+    if (o.mid && sohbetOk) { if (!(M && typeof M.sohbeteGit === 'function')) return false; M.sohbeteGit(o.sohbet, o.mid); return true; }
+    if (o.asistan) { location.hash = '#asistan'; return true; }
+    if (sohbetOk) { if (!(M && typeof M.sohbeteGit === 'function')) return false; M.sohbeteGit(o.sohbet, ''); return true; }
+    if (o.mesaj) location.hash = '#mesaj';
+    return true;
+  }
+  function rotayaGit(rota, sohbet, toplanti, asistan) {
     if (rota === 'fabrika') { location.hash = '#makineler'; return; }
     if (rota !== 'mesaj') return;
-    var M = window.MM && window.MM.mesaj;
-    var mid = toplanti && typeof toplanti.mid === 'string' && /^[0-9]{14}-[A-Za-z0-9-]{1,64}$/.test(toplanti.mid) ? toplanti.mid : '';   
-    if (typeof sohbet === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(sohbet) && M && typeof M.sohbeteGit === 'function') M.sohbeteGit(sohbet, mid);
-    else location.hash = '#mesaj';
+    var mid = toplanti && typeof toplanti.mid === 'string' && /^[0-9]{14}-[A-Za-z0-9-]{1,64}$/.test(toplanti.mid) ? toplanti.mid : '';
+    var o = { mid: mid, asistan: asistan === true, sohbet: sohbet, mesaj: true };
+    clearTimeout(bekleZmn); bekleyenOlay = null;
+    if (olayAc(o)) return;
+    bekleyenOlay = o;
+    var sayac = 0;
+    (function dene() {
+      if (!bekleyenOlay) return;
+      if (olayAc(bekleyenOlay)) { bekleyenOlay = null; return; }
+      if (++sayac >= 40) { var s = bekleyenOlay; bekleyenOlay = null; location.hash = s.asistan ? '#asistan' : '#mesaj'; return; }
+      bekleZmn = setTimeout(dene, 500);
+    })();
   }
 
-  try { P.addListener('bildirimAcildi', function (o) { rotayaGit(o && o.rota, o && o.sohbet, o && o.toplanti); }); } catch (e) { kodYaz('dinleyici'); }
+  try { P.addListener('bildirimAcildi', function (o) { rotayaGit(o && o.rota, o && o.sohbet, o && o.toplanti, o && o.asistan); }); } catch (e) { kodYaz('dinleyici'); }
   setTimeout(function () {
-    try { P.bekleyenRota().then(function (o) { if (o && o.rota) rotayaGit(o.rota, o.sohbet, o.toplanti); }).catch(function () { kodYaz('rota_bekleyen'); }); } catch (e) { kodYaz('rota_bekleyen'); }
+    try { P.bekleyenRota().then(function (o) { if (o && o.rota) rotayaGit(o.rota, o.sohbet, o.toplanti, o.asistan); }).catch(function () { kodYaz('rota_bekleyen'); }); } catch (e) { kodYaz('rota_bekleyen'); }
   }, 1500);
 
   

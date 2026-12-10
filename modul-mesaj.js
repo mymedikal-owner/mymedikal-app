@@ -706,6 +706,7 @@
     },
     arkaBaslat: arkaBaslat,
     rozetUygula: rozetUygula,
+    acikSohbet: function () { return (D.acikId && typeof document !== 'undefined' && !document.hidden) ? D.acikId : ''; },   
     sohbeteGit: function (id, mid) { if (typeof id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(id)) sohbeteGit(id, mid); },   
     cikis: function () {
       var i = ist, handle = D.cihazHandle; arkaSifirla(); D.cihazZaman = 0; D.cihazHandle = '';

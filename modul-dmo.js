@@ -1009,20 +1009,41 @@
      
      
     var URUN_AD_IDX = null, URUN_AD_KAYNAK = null;
+    
+
+     
+    var NAK_BARKOD_AD = null, NAK_BARKOD_ISTENDI = false;
+    function barkodAdYukle() {
+      if (NAK_BARKOD_ISTENDI || !(yuk && yuk.v && yuk.v['dmo-siparisler'])) return;
+      NAK_BARKOD_ISTENDI = true;
+      window.MMVeri.oku('dmo', 'dmo-nakliyat').then(function (r) {
+        var sat = (((r && r.veri) || {}).sevk_satirlari || {}).satirlar || [], m = {};
+        sat.forEach(function (x) { if (x && x.malzeme && x.urun_adi && !m[x.malzeme]) m[x.malzeme] = String(x.urun_adi); });
+        NAK_BARKOD_AD = m; if (canli && yuk) ciz();
+      }).catch(function () { });
+    }
     function urunTamAd(s) {
-      var as = yuk && yuk.as; if (!as || !s || !s.dmo_urun_kodu) return '';
-      if (URUN_AD_KAYNAK !== as) { URUN_AD_IDX = {}; (as.urunler || []).forEach(function (u) { if (u.urun_kodu && u.ad) URUN_AD_IDX[u.urun_kodu] = String(u.ad); }); URUN_AD_KAYNAK = as; }
-      return URUN_AD_IDX[s.dmo_urun_kodu] || '';
+      var as = yuk && yuk.as; if (!s || !s.dmo_urun_kodu) return '';
+      if (!as) return (NAK_BARKOD_AD && s.urun_barkod && NAK_BARKOD_AD[s.urun_barkod]) || '';
+      if (URUN_AD_KAYNAK !== as) {
+        URUN_AD_IDX = {};
+        (as.urunler || []).forEach(function (u) { if (u.urun_kodu && u.ad) URUN_AD_IDX[u.urun_kodu] = String(u.ad); });
+        (as.geciken_siparisler || []).concat(as.iptal_siparisler || []).forEach(function (u) { if (u && u.urun_kodu && u.urun && !URUN_AD_IDX[u.urun_kodu]) URUN_AD_IDX[u.urun_kodu] = String(u.urun); });
+        URUN_AD_KAYNAK = as;
+      }
+      return URUN_AD_IDX[s.dmo_urun_kodu] || (NAK_BARKOD_AD && s.urun_barkod && NAK_BARKOD_AD[s.urun_barkod]) || '';
     }
      
+    function urunAdKod(s) { return urunTamAd(s) || (s && s.dmo_urun_kodu ? String(s.dmo_urun_kodu) : '') || '—'; }
+     
     function siparisAdet(s) { return s && s.miktar != null && s.miktar !== '' ? say(s.miktar) + ' adet' : ''; }
-    function urunAdAdet(s) { return [urunTamAd(s), siparisAdet(s)].filter(Boolean).join(' · '); }
+    function urunAdAdet(s) { return [urunAdKod(s), siparisAdet(s)].filter(Boolean).join(' · '); }
      
     var BARKOD_KOD = null, BARKOD_KAYNAK = null;
     function muayeneUrunAd(m) {
       var sl = yuk && yuk.v && yuk.v['dmo-siparisler'] && yuk.v['dmo-siparisler'].siparisler; if (!sl || !m || !m.barkod) return '';
       if (BARKOD_KAYNAK !== sl) { BARKOD_KOD = {}; sl.forEach(function (s) { if (s.urun_barkod && s.dmo_urun_kodu) { if (BARKOD_KOD[s.urun_barkod] === undefined) BARKOD_KOD[s.urun_barkod] = s.dmo_urun_kodu; else if (BARKOD_KOD[s.urun_barkod] !== s.dmo_urun_kodu) BARKOD_KOD[s.urun_barkod] = null; } }); BARKOD_KAYNAK = sl; }
-      return BARKOD_KOD[m.barkod] ? urunTamAd({ dmo_urun_kodu: BARKOD_KOD[m.barkod] }) : '';
+      return BARKOD_KOD[m.barkod] ? urunAdKod({ dmo_urun_kodu: BARKOD_KOD[m.barkod], urun_barkod: m.barkod }) : '';
     }
     function hsDurum(s) {
       var son = (TESLIM_AD[s.teslim_durum] || 'Teslim durumu yok') + ' · son teslim ' + tarihTR(s.son_teslim) + ' · teslim ' + say(s.teslim_edilen_miktar) + ' / ' + say(s.miktar);
@@ -1037,7 +1058,7 @@
           l = kalemSirali(l);
           g.textContent = '';
           if (!l.length) { g.appendChild(G.bos({ baslik: 'Bu hastanede sipariş kalemi yok' })); return; }
-          g.appendChild(sayiSatiri(l.length + ' sipariş kalemi', ad, x.firma, [sutun('YK no', function (s) { return s.siparis_no; }), sutun('Ürün', function (s) { return urunTamAd(s); }), sutun('Sipariş adedi', function (s) { return s.miktar; }), sutun('Dosya no', function (s) { return sipNo(s); }), sutun('Risk', function (s) { return s.risk ? (RISK_AD[s.risk] || s.risk) : ''; }), sutun('Teslim durumu', function (s) { return TESLIM_AD[s.teslim_durum] || ''; }),
+          g.appendChild(sayiSatiri(l.length + ' sipariş kalemi', ad, x.firma, [sutun('YK no', function (s) { return s.siparis_no; }), sutun('Ürün', function (s) { return urunAdKod(s); }), sutun('Sipariş adedi', function (s) { return s.miktar; }), sutun('Dosya no', function (s) { return sipNo(s); }), sutun('Risk', function (s) { return s.risk ? (RISK_AD[s.risk] || s.risk) : ''; }), sutun('Teslim durumu', function (s) { return TESLIM_AD[s.teslim_durum] || ''; }),
             sutun('Son teslim', function (s) { return s.son_teslim; }), sutun('Miktar', function (s) { return s.miktar; }), sutun('Teslim edilen', function (s) { return s.teslim_edilen_miktar; })], l));
           g.appendChild(G.ilkN(l, function (s) {
             return h('div', { sinif: 'dm-hs-sat' }, [h('div', { sinif: 'dm-sp-ust' }, [h('strong', hsKimlik(s)), s.risk ? etiket(s.risk) : null]),
@@ -1307,7 +1328,7 @@
         sk.textContent = '';
         sk.appendChild(sayiSatiri(ls.length + ' sipariş kalemi (özet kartları tekil sipariş sayar; bir sipariş birden çok kalem olabilir)', 'DMO siparişler', firmaFiltre() + ' · ' + (f.risk ? (RISK_AD[f.risk] || f.risk) : 'Tüm etiketliler'),
           [sutun('Firma', function (s) { return s.firma; }), sutun('Hastane', function (s) { return s.hastane; }), sutun('İl', function (s) { return s.il; }), sutun('YK no', function (s) { return s.siparis_no; }), sutun('Sipariş no', function (s) { return sipNo(s); }),
-            sutun('Ürün', function (s) { return urunTamAd(s); }), sutun('Sipariş adedi', function (s) { return s.miktar; }),
+            sutun('Ürün', function (s) { return urunAdKod(s); }), sutun('Sipariş adedi', function (s) { return s.miktar; }),
             sutun('Risk', function (s) { return s.risk ? (RISK_AD[s.risk] || s.risk) : ''; }), sutun('Teslim durumu', function (s) { return TESLIM_AD[s.teslim_durum] || ''; }), sutun('Son teslim', function (s) { return s.son_teslim; }),
             sutun('Cezalı süre sonu', function (s) { return s.cezali_sure_sonu; }), sutun('Miktar', function (s) { return s.miktar; }), sutun('Teslim edilen', function (s) { return s.teslim_edilen_miktar; })], ls));
       }
@@ -1746,6 +1767,7 @@
       hata = null; yuk = null; IKN_IDX = null; MK_URUN = null; DH_IDX = null; ciz();
       yukle(sekme, grup ? ['dmo-siparisler', 'dmo-muayene'] : null).then(function (y) { ham = y; yuk = grup ? grupSuz(y, grup) : y; hata = null; }).catch(function (e) { hata = e; }).then(function () {
         if (canli) ciz();
+        barkodAdYukle();   
         if (canli && yuk && sekme === 'ozet' && fiyatGor() && !yuk.fy) {   
           var y0 = yuk;
           fyOku().then(function (fy) { if (canli && yuk === y0 && fy) { y0.fy = fy; ciz(); } }, function () { });

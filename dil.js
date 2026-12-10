@@ -461,6 +461,13 @@
   ]);
   PARCA_L.push.apply(PARCA_L, [
      
+    ['Ürün grubunu seçin', 'Select the product group'], ['Grubu değiştir', 'Change group'], ['Ürün grubu', 'Product group'],
+    [' sipariş grubu belirsiz: iki grupta da gösterilir', ' orders have no known group: shown in both groups'], [' sipariş · ', ' orders · '], [' ihale · ', ' tenders · '], [' hastane', ' hospitals'],
+    ['Devam edenler', 'In progress'], ['Devam eden', 'In progress'], ['Tamamlanmış', 'Completed'], ['Gecikmiş var', 'Has overdue'], ['Gecikmesiz', 'No overdue'],
+    ['Sipariş no', 'Order no.'], ['Süzgeç', 'Filter'], [' süzgeci', ' filter'], ['Uygula', 'Apply'], ['Temizle', 'Clear'], [' seçili', ' selected']
+  ]);
+  PARCA_L.push.apply(PARCA_L, [
+     
     [' kurum · ', ' institutions · '], [' limitli', ' with limit'], ['Limit kaynakta yok', 'No limit in source'], ['Doluluk ', 'Utilisation '],
     ['Limitler', 'Limits'], ['Limit verisi bekleniyor', 'Limit data pending'], ['Banka limitleri finans ekibinden alındığında banka banka burada görünecek.', 'Bank limits will appear here, bank by bank, once received from the finance team.'],
     ['Banka limit listesi', 'Bank limit list'], ['Toplam limit', 'Total limit'], ['Toplam risk (kullanılan)', 'Total risk (used)'], ['Toplam boş limit', 'Total free limit'], [' banka', ' banks'],

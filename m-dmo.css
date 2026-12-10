@@ -435,3 +435,32 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
   #icerik[data-modul="dmo"] .dm-oge-izgara > .dm-oge .dm-oge-ad { flex: 1 1 auto; min-width: 0; }
   #icerik[data-modul="dmo"] .dm-oge-izgara > .dm-oge .dm-oge-deger { flex: 0 1 auto; max-width: 55%; }
 }
+
+ 
+#icerik[data-modul="dmo"] .dm-secim-baslik { margin: var(--b3, 12px) 0; font-size: 1.15rem; }
+#icerik[data-modul="dmo"] .dm-secim { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--b3, 12px); }
+#icerik[data-modul="dmo"] .dm-secim-kart { position: relative; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-height: 96px; padding: 16px 40px 16px 16px; font: inherit; text-align: left; color: inherit; background: var(--yuzey2); border: 1px solid var(--cizgi); border-radius: var(--r-m, 12px); cursor: pointer; }
+#icerik[data-modul="dmo"] .dm-secim-kart:hover, #icerik[data-modul="dmo"] .dm-secim-kart:focus-visible { border-color: var(--vurgu); }
+#icerik[data-modul="dmo"] .dm-secim-ad { font-size: 1.3rem; }
+#icerik[data-modul="dmo"] .dm-secim-say { color: var(--yazi2); font-size: .9rem; }
+#icerik[data-modul="dmo"] .dm-secim-ok { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--vurgu); }
+#icerik[data-modul="dmo"] .dm-grup-satir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--b3, 12px); }
+#icerik[data-modul="dmo"] .dm-grup-et { color: var(--yazi2); }
+#icerik[data-modul="dmo"] .dm-grup-degis { min-height: 44px; min-width: 44px; }
+#icerik[data-modul="dmo"] .dm-xf { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--b3, 12px); }
+#icerik[data-modul="dmo"] .dm-xf-dg { min-height: 44px; min-width: 44px; }
+#icerik[data-modul="dmo"] .dm-xf-dg.etkin { background: var(--vurgu); color: var(--vurgu-yazi); }
+.dm-xf-sayfa { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.dm-xf-liste { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
+.dm-xf-sat { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; cursor: pointer; }
+.dm-xf-sat input { width: 22px; height: 22px; flex: 0 0 auto; }
+.dm-xf-ad { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.dm-xf-ara { min-height: 44px; padding: 0 10px; font: inherit; }
+.dm-xf-alt { display: flex; gap: 8px; }
+.dm-xf-alt .mini-dugme { flex: 1 1 0; min-height: 44px; }
+#icerik[data-modul="dmo"] .dm-ok-cubuk { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 4px; }
+#icerik[data-modul="dmo"] .dm-ok-iz { min-height: 6px; background: var(--yuzey3, rgba(128,128,128,.25)); border-radius: 4px; overflow: hidden; }
+#icerik[data-modul="dmo"] .dm-ok-dolgu { display: block; padding-top: 6px; background: var(--sk2, #2a9d5c); }
+#icerik[data-modul="dmo"] .dm-ok-cubuk.alt .dm-ok-dolgu { background: var(--kritik, #d64545); }
+#icerik[data-modul="dmo"] .dm-ok-iz:empty { padding-top: 6px; }
+#icerik[data-modul="dmo"] .dm-ok-de { font-size: .8rem; color: var(--yazi2); text-align: center; }

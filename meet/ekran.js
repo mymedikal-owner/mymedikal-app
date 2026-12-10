@@ -18,8 +18,7 @@
   var MISAFIR_BEKLE_MS = 5000, MISAFIR_SINIR_MS = 15000;
   
   var MISAFIR_HAZIR_MS = 20000;
-  
-  var CLAUDE_AYDINLATMA = '3';
+  var claudeDinliyorMetni = $('claude-bant-metin')?.textContent;
   var claudeOda = null, claudeYoklama = null, claudeKatilimcilar = new Map();
   var sag = null, sohbetId = '', ad = 'Katılımcı', mesgul = false, grupId = '', toplantiAdi = 'Mumu Meet';
   var oz = { mik: true, kam: true, mod: 'yeni' };          
@@ -660,7 +659,7 @@
     $('sahne').classList.toggle('claude-var', dinliyor);
     $('claude-bant').hidden = !dinliyor;
     $('claude-bant-metin').textContent = c && c.ret_var ? 'Claude reddedildi · hâlâ görüşmede'
-      : c && c.claude_izinli === false ? 'Claude devre dışı · hâlâ görüşmede' : 'Claude dinliyor';
+      : c && c.claude_izinli === false ? 'Claude devre dışı · hâlâ görüşmede' : claudeDinliyorMetni;
     $('claude-cikar').hidden = !(dinliyor && c.duzenleyen && c.claude_izinli === true);
     $('claude-cikar').disabled = !!(c && c.cikariliyor);
   }
@@ -868,6 +867,7 @@
     $('onizleme-baslik').textContent = katil ? 'Katılmaya hazır mısınız?' : 'Toplantıyı başlat';
     $('onizleme-alt').textContent = katil ? toplantiAdi : 'Bir sohbet seçin. Sohbetin üyelerine toplantı bağlantısı mesaj olarak gider.';
     $('onizleme-ad').textContent = ad;
+    $('olgu').hidden = !!(claudeAcik && odaKod);
      
     var ic = $('onizleme-icerde');
     ic.hidden = !(katil && taklit);
@@ -1394,7 +1394,8 @@
       try {
         if (secim === 'ret') await window.MeetApi.toplantiClaudeRet(kod);
         if (location.hash !== adres) return { iptal: true };
-        var r = await katil(kod, secim === 'kabul' ? CLAUDE_AYDINLATMA : undefined);
+        var surum = secim === 'kabul' ? $('claude-surum-degeri').textContent.trim() : undefined;
+        var r = await katil(kod, surum);
         return location.hash === adres ? odaSonuc(r) : { iptal: true };
       }
       catch (e2) { return { mesaj: odaHataMetni(e2) }; }

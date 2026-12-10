@@ -166,10 +166,12 @@
       </div>
     </section>
 
-    <dialog id="claude-kabul" class="claude-kabul" aria-labelledby="claude-baslik" aria-describedby="claude-metin claude-tercih">
+    <dialog id="claude-kabul" class="claude-kabul" aria-labelledby="claude-baslik" aria-describedby="claude-metin claude-ozet claude-tercih claude-surum">
       <h2 id="claude-baslik">Claude ile toplantı notu</h2>
-      <p id="claude-metin">Toplantı notu hazırlamak için görüşme konuşmaları Microsoft tarafından yazıya dökülür ve döküm Claude (Anthropic) ile özetlenir. Döküm ve özet için yurt dışında veri işlenir. İşleme ülkesi doğrulanmadı.</p>
-      <p id="claude-tercih">Her katılımcının kabulü gerekir. Bir katılımcı reddederse Claude'un toplantıya katılım izni kaldırılır.</p>
+      <p id="claude-metin">Konuşma sesi toplantı sırasında şirketin Türkiye'deki kendi sunucusunda (Mac Studio) geçici kaydedilir. Toplantı bitince ses bu sunucudaki yazılımla yazıya dökülür. Ses yazıya dökülür dökülmez ve en geç 24 saat içinde silinir. Ham metin 30 gün sonra silinir.</p>
+      <p id="claude-ozet">Özetleme için konuşmaların metni Claude (Anthropic) hizmetinde yurt dışında işlenebilir. Özet yalnız toplantıyı kuran kişiye taslak olarak gider. Taslağı kullanmadan önce doğrulayın.</p>
+      <p id="claude-tercih">Toplantı notu için her katılımcının kabulü gerekir. Her katılımcı Claude'u reddedebilir. Toplantıyı kuran kişi Claude'u çıkarabilir. Ret veya çıkarma durumunda varsa ses kaydı silinir.</p>
+      <p id="claude-surum" class="kucuk">Aydınlatma sürümü <span id="claude-surum-degeri">3</span></p>
       <form method="dialog" class="satir">
         <button type="submit" value="ret" autofocus>Reddet</button>
         <button type="submit" value="kabul" class="birincil">Kabul</button>
@@ -178,7 +180,7 @@
 
     <section id="sahne" class="sahne" aria-label="Mumu Meet" hidden>
       <div id="claude-bant" class="claude-bant" hidden>
-        <span id="claude-bant-metin" role="status">Claude dinliyor</span>
+        <span id="claude-bant-metin" role="status">Claude dinliyor — konuşmalar toplantı sonunda yazıya dökülecek</span>
         <button id="claude-cikar" type="button" hidden>Claude'u çıkar</button>
       </div>
       <div class="sahne-govde">

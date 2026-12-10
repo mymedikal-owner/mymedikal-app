@@ -607,6 +607,21 @@
     sozu.then(null, function (e) { if (e && e.message !== 'bildirim' && !BD.kod) bdYaz({ kod: bdKod(e) }); D.cihazZaman = t - CIHAZ_ARALIK + 10 * 60 * 1000;   });
   }
    
+  var SURUM_ARALIK = 3600 * 1000, SURUM_ANAHTAR = 'mm_surum_bildirim';
+  function surumBildirDene() {
+    try {
+      var i = ist; if (!i || !i.acik() || !i.surumBildir || !ben().oid) return;
+      var t = Date.now(), son = 0;
+      try { son = parseInt(window.localStorage.getItem(SURUM_ANAHTAR), 10) || 0; } catch (e0) { son = 0; }
+      if (son && t - son >= 0 && t - son < SURUM_ARALIK) return;
+      try { window.localStorage.setItem(SURUM_ANAHTAR, String(t)); } catch (e1) { if (D.surumZaman && t - D.surumZaman < SURUM_ARALIK) return; }
+      D.surumZaman = t;
+      var ios = iosKabuk(), app = ios && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      var bilgi = ios && app && typeof app.getInfo === 'function' ? Promise.resolve().then(function () { return app.getInfo(); }).then(function (b) { return b && b.build != null ? String(b.build) : null; }, function () { return null; }) : Promise.resolve(null);
+      bilgi.then(function (build) { return i.surumBildir(build, String((window.MM_AYAR && window.MM_AYAR.surum) || ''), ios ? 'ios' : 'web'); }).then(null, function () {   });
+    } catch (e) {   }
+  }
+   
   var ARAMA_ZIL_MS = 45000;   
   function aramaAcikMi(sohbet, aramaId, groupId) {   
     var i = ist; if (!i || !i.aramaSon) return Promise.reject(new Error('kapali'));
@@ -681,7 +696,8 @@
     D.abone.push(i.on('one', function () { if (D.sonPush && Date.now() - D.sonPushZmn < 120000) aramaYokla(D.sonPush); }));   
     dokunusKur();
     cihazKaydiDene();
-    if (!D.vgDinler && typeof document !== 'undefined' && document.addEventListener) { D.vgDinler = true; document.addEventListener('visibilitychange', function () { if (!document.hidden && D.basladi) { cihazKaydiDene(); cevapsizYukle(); okunduBekleyenleriKur(); } }); }   
+    surumBildirDene();
+    if (!D.vgDinler && typeof document !== 'undefined' && document.addEventListener) { D.vgDinler = true; document.addEventListener('visibilitychange', function () { if (!document.hidden && D.basladi) { cihazKaydiDene(); surumBildirDene(); cevapsizYukle(); okunduBekleyenleriKur(); } }); }   
     ['one', 'baglandi'].forEach(function (o) { D.abone.push(i.on(o, function () { D.sunucuToplam = -1; sohbetYukle().then(null, function () {   }); })); });   
     D.abone.push(i.on('sohbet', function () { sohbetYukle().then(null, function () {   }); }));   
     ['duzenle', 'silindi'].forEach(function (o) { D.abone.push(i.on(o, function () { sohbetYukle().then(null, function () {   }); })); });   

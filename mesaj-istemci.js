@@ -473,6 +473,9 @@
         if ((platform !== 'apns' && platform !== 'fcmv1') || typeof handle !== 'string' || !handle) return Promise.reject(hata('gecersiz'));
         return cagri('POST', '/cihaz', { platform: platform, handle: handle, rozet: true }).then(function () { return true; });
       },
+      surumBildir: function (build, ayarSurum, platform) {   
+        return cagri('POST', '/istemci-surum', { build: typeof build === 'string' && build ? build : null, ayar: typeof ayarSurum === 'string' ? ayarSurum : '', platform: platform === 'ios' ? 'ios' : 'web' }).then(function () { return true; });
+      },
       cihazKaydiYap: function () {
         if (typeof o.bildirimKayit !== 'function') return Promise.reject(hata('bildirim'));
         return Promise.resolve().then(o.bildirimKayit).then(function (k) { return api.cihazKaydet(k && k.platform, k && k.handle); });

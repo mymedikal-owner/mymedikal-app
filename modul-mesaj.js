@@ -616,8 +616,12 @@
       if (son && t - son >= 0 && t - son < SURUM_ARALIK) return;
       try { window.localStorage.setItem(SURUM_ANAHTAR, String(t)); } catch (e1) { if (D.surumZaman && t - D.surumZaman < SURUM_ARALIK) return; }
       D.surumZaman = t;
-      var ios = iosKabuk(), app = ios && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-      var bilgi = ios && app && typeof app.getInfo === 'function' ? Promise.resolve().then(function () { return app.getInfo(); }).then(function (b) { return b && b.build != null ? String(b.build) : null; }, function () { return null; }) : Promise.resolve(null);
+      var ios = iosKabuk(), pl = ios && window.Capacitor.Plugins, mb = pl && pl.MMBildirim, app = pl && pl.App;
+      var buildOku = function (b) { return b && b.build != null && String(b.build) !== '' ? String(b.build) : null; };
+      var appBilgi = function () { return app && typeof app.getInfo === 'function' ? Promise.resolve().then(function () { return app.getInfo(); }).then(buildOku, function () { return null; }) : Promise.resolve(null); };
+      var bilgi = !ios ? Promise.resolve(null)
+        : (mb && typeof mb.surumBilgisi === 'function' ? Promise.resolve().then(function () { return mb.surumBilgisi(); }).then(buildOku, function () { return null; }) : Promise.resolve(null))
+          .then(function (b) { return b != null ? b : appBilgi(); });
       bilgi.then(function (build) { return i.surumBildir(build, String((window.MM_AYAR && window.MM_AYAR.surum) || ''), ios ? 'ios' : 'web'); }).then(null, function () {   });
     } catch (e) {   }
   }

@@ -398,6 +398,17 @@
     if (r.status === 401 || r.status === 403) throw hata('giris_gerekli', 'Yazma yetkisi yok (' + r.status + ')');
     if (r.status === 429 || r.status >= 500) throw hata('ag', 'Sunucu meşgul (' + r.status + ')');
     if (!r.ok) throw hata('bicim', 'Reddedildi (' + r.status + ')');
+     
+    if (g.meta && typeof g.meta === 'object') {
+      try {
+        var m = {}; ['firma', 'banka', 'cekNo', 'hesapNo'].forEach(function (a) { var s = g.meta[a]; if (s != null && String(s).trim()) m[a] = String(s).trim().slice(0, 80); });
+        if (Object.keys(m).length) {
+          var yolM = FIN_TURLER[g.tur] + '/' + ad.replace(/\.[A-Za-z0-9]+$/, '') + '.json';
+          var adresM = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(String(A().finansYukleDriveId).trim()) + '/root:/' + yolM.split('/').map(encodeURIComponent).join('/') + ':/content?@microsoft.graph.conflictBehavior=rename';
+          await ham.call(window, adresM, { method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(m), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+        }
+      } catch (e) {   }
+    }
     return { ad: ad };
   }
    

@@ -456,7 +456,13 @@
     ['Teminat verisi yok', 'No collateral data'], ['Verilen teminat toplamı', 'Total collateral issued'], ['60 gün içinde vadesi dolan', 'Expiring within 60 days'], ['Vadesi geçmiş, iade bekleyen', 'Expired, awaiting return'], ['Banka bazında teminat', 'Collateral by bank'],
     ['TL karşılığı · teminat adedi', 'TL equivalent · collateral count'], ['60 gün içinde vadesi dolanlar', 'Expiring within 60 days'], ['Teminat listesi (', 'Collateral list ('], ['Vadesi geçmiş olanlar işaretli', 'Expired ones are marked'], ['Tutar (TL)', 'Amount (TL)'], ['süresiz', 'no expiry'], ['Teminat yok.', 'No collateral.'],
     ['Vadesiz kullanılabilir', 'Available (demand)'], ['Blokede', 'Blocked'], ['Genel', 'Overall'], ['Vadesiz kullanılabilir (TL)', 'Available (demand, TL)'], ['Blokede (TL)', 'Blocked (TL)'], ['Genel (TL)', 'Overall (TL)'],
-    ['Aylık ödemeler', 'Monthly payments'], ['Ödeme planı verisi yok', 'No payment plan data'], ['Kredi taksiti ve verilen çek kaydı bulunamadı.', 'No loan instalment or issued cheque record found.'],
+    ['Sabit giderler', 'Fixed expenses'], ['Sabit gider kaydı yok', 'No fixed expense record'], ['Sabit gider verisi yok', 'No fixed expense data'], ['Ödeme planı dosyası okunamadı.', 'The payment plan file could not be read.'], ['Ödeme planı dosyasında sabit gider sayfası okunamadı.', 'The fixed expense sheet in the payment plan file could not be read.'],
+    ['Bu kalemler her ayın planına, yazılı günde kendiliğinden eklenir. Gün ayın uzunluğunu aşarsa ayın son gününe konur. Yeşil kalemler tahminidir.', 'These items are added to every month\'s plan automatically on the stated day. If the day is beyond the month length, the last day of the month is used. Green items are estimates.'],
+    ['Her ödeme kendi para biriminde', 'Each payment in its own currency'], [' kalem · her ödeme kendi para biriminde', ' items · each payment in its own currency'], ['Plan dışı kayıtlar', 'Off-plan records'], ['Plan dışı kayıtlar · ', 'Off-plan records · '],
+    ['Ödeme planı dosyasında karşılığı olmayan kredi taksiti ve çek; aylık özete girmez', 'Loan instalments and cheques with no match in the payment plan file; not included in the monthly summary'], ['Plan dışı · ', 'Off-plan · '], ['Her ay · ', 'Every month · '],
+    ['Her ayın ', 'On day '], ['. günü', ' of every month'], ['tahmini', 'estimated'],
+    ['Banka adı', 'Bank name'], ['Çek no', 'Cheque no'], ['Çek hesap no', 'Cheque account no'],
+    ['Aylık ödemeler', 'Monthly payments'],['Ödeme planı verisi yok', 'No payment plan data'], ['Kredi taksiti ve verilen çek kaydı bulunamadı.', 'No loan instalment or issued cheque record found.'],
     [' · genel ödeme', ' · overall payment'], [' kalem', ' items'], ['Kredi taksiti', 'Loan instalment'], ['Aylık ödeme planı · ', 'Monthly payment plan · '], ['Kredi taksiti ve verilen çek, TL karşılığı', 'Loan instalments and issued cheques, TL equivalent'],
     ['Aylık ödemeler · ', 'Monthly payments · '], ['Bu ay için kayıt yok.', 'No records for this month.'], ['Banka / muhatap', 'Bank / counterparty'], ['Tarih', 'Date'], ['Tür', 'Type'],
     ['DBS, kredi kartı ve sabit aylık ödemeler için tutar kaydı yok; bu kalemler listede görünmez.', 'No amount records for DBS, credit cards and fixed monthly payments; these items do not appear in the list.'],
@@ -659,6 +665,15 @@
    
   var TAM_VARDIYA = { 'Vardiya': 'Shift', 'Operatör': 'Operator', 'Gündüz': 'Day', 'Gece': 'Night', 'Akşam': 'Evening' };
   Object.keys(TAM_VARDIYA).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_VARDIYA[k]; });
+   
+  var TAM_FINANS_B3 = {
+    'Kime': 'Payee', 'Euro': 'Euro', 'Bu ay için kayıt yok': 'No records for this month', 'Firma tanıtımı': 'Company profile', 'İndir': 'Download', 'Veri saati': 'Data time',
+    'Güncel değil': 'Not up to date', 'son üretim': 'last generated', 'PDF aç': 'open PDF', 'PDF indir': 'download PDF', 'PDF hazırlanıyor': 'Preparing PDF',
+    'PDF açılamadı; lütfen tekrar deneyin': 'The PDF could not be opened; please try again', 'PDF hazır; açmak için dokunun': 'PDF is ready; tap to open',
+    'Ödeme planı yükleniyor': 'Loading payment plan', 'Firma tanıtımı yükleniyor': 'Loading company profile', 'Firma tanıtımı verisi yok': 'No company profile data', 'Firma tanıtımı şu an açılamadı': 'The company profile could not be opened right now',
+    'Firma tanıtım sunumu · PDF': 'Company profile presentation · PDF', 'Banka adı': 'Bank name', 'Çek no': 'Cheque no', 'Çek hesap no': 'Cheque account no'
+  };
+  Object.keys(TAM_FINANS_B3).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_FINANS_B3[k]; });
    
   var TAM_URETIM = {
     'Üretim Planı': 'Production Plan', 'Plan': 'Plan', 'Hat yükü, açık siparişler ve sterilizasyon önerileri': 'Line load, open orders and sterilization suggestions',

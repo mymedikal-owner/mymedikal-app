@@ -127,7 +127,7 @@
   function grupAdTur(ad, tur) {
     var s = String(ad || '').toLocaleLowerCase('tr');
     if (/spanç|spanc|gazlı bez|gazli bez|batın|batin/.test(s)) return 'gazli';
-    if (/eldiven/.test(s)) return 'eldiven';
+    if (/eldiven|(^|[^a-zçğıöşü])eld([^a-zçğıöşü]|$)|nitril|lateks/.test(s)) return 'eldiven';   
     return TUR_GAZLI[tur] ? 'gazli' : (TUR_ELDIVEN[tur] ? 'eldiven' : null);
   }
   function grupSinif(y) {

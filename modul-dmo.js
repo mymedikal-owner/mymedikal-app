@@ -607,7 +607,7 @@
         var ih = null; try { ih = ihaleBul(x.firma, x.ikn); } catch (e) { ih = null; }
         return h('div', { sinif: 'dm-sd-ih' }, [
           h('strong', { sinif: 'dm-sd-ihad', metin: ih && ih.ad ? ih.ad : 'İhale adı bağlı veri yok' }),
-          h('span', { sinif: 'dm-sd-not' }, ['IKN ', h('strong', { metin: x.ikn || 'bağlı veri yok' }), ' · Son teslim ', h('strong', { metin: tarihTR(x.en_erken_son_teslim) })]),
+          h('span', { sinif: 'dm-sd-not' }, ['IKN ', h('strong', { metin: x.ikn || 'bağlı veri yok' }), ' · Dosya no ', h('strong', { metin: sipNo(x) }), ' · Son teslim ', h('strong', { metin: tarihTR(x.en_erken_son_teslim) })]),
           h('span', { sinif: 'dm-sd-not' }, ['Cezalı süre ', h('strong', { metin: kalanMetin(x.en_yakin_cezali_sure_kalan_gun) }), ' · ', ekSureDurum(x)]),
           h('span', { sinif: 'dm-sd-not' }, ['Lojistik ', h('strong', { metin: x.lojistik_firmalari && x.lojistik_firmalari.length ? x.lojistik_firmalari.join(', ') : 'bağlı veri yok' })]),
           x.uyari_metni ? h('span', { sinif: 'dm-sd-not dm-sd-uyari', metin: x.uyari_metni }) : null]);

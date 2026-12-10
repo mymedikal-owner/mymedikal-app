@@ -105,6 +105,8 @@
   function ceyrekBaslik(c) {
     var ad = c.yil + ' ' + c.ad;
     if (c.kod === 'k4' && c.tam) return ad;
+    var def = CEY.filter(function (x) { return x[0] === c.kod; })[0];
+    if (def) ad += ' (' + ayKisa(ayAnahtar(c.yil, def[2])) + '–' + ayKisa(ayAnahtar(c.yil, def[3])) + ')';   
     return c.tam ? ad : ad.replace(' (tam yıl)', '') + ', ' + ayAd(c.bitis, true) + ' sonuna kadar';
   }
   MM.s41.ceyrek = { donem: ceyrekDonem, secenekler: ceyrekSecenekler, yillar: ceyrekYillar, baslik: ceyrekBaslik };
@@ -305,7 +307,8 @@
       var r = d.p.rakamlar, sat = SATIRLAR.map(function (s) {
         var cur = r[s[1]], pre = onc ? onc[s[1]] : null, gider = s[2] === 'gider' || s[2] === 'altgider';
         if ((s[2] === 'altgider' || s[2] === 'gider') && !cur) return null;   
-        var yaz = function (v) { return v == null ? '—' : (gider ? para(-v) : para(v)); };
+        var karSatiri = s[1] === 'brut_kar' || s[1] === 'esas_faaliyet_kari' || s[1] === 'favok' || s[1] === 'vergi_oncesi_kar';   
+        var yaz = function (v) { return v == null ? '—' : (gider ? para(-v) : karSatiri ? zararli(v) : para(v)); };
         var deg = s[2] === 'altgider' && pre == null ? null : degisimHucre(cur, pre, gider ? 'asagi' : 'yukari');
         return h('tr', { sinif: s[2] }, [h('td', null, [s[0], st.sirket === 'MY' ? sapmaIsareti(an, s[1]) : null]),
           h('td', null, [h('span', { metin: yaz(cur) }), s[3] && r[s[3]] != null ? h('small', { metin: 'Marj ' + pct(r[s[3]]) }) : null]),

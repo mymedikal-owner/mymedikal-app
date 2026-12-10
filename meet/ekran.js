@@ -420,10 +420,8 @@
     var kisiOf = function (oid) { return (davetKisiler || []).filter(function (k) { return k.oid === oid; })[0]; };
     try {
       if (odaK) {   
-        if (!taklit) await window.MeetApi.toplantiDavet(odaK, oidler);
+        await toplantiDavetGonder(odaK, oidler);
         if (nesil !== davetNesil) return;
-        
-        if (!taklit) { var sm = Date.now(); davetYazSessiz(odaK, 'Toplantı', sm, sm + 3600000, '', oidler); }
         oidler.forEach(function (o) { davetKaydet(o, 'davet'); davetSecili.delete(o); });
         davetSon('davet'); tost2(oidler.length + ' kişiye davet gönderildi');
       } else {      
@@ -521,7 +519,7 @@
     if (nesil !== davetNesil) return;
     if (!yok) { davetKaydet(k.oid, 'caliyor', cagriNo); return; }
     if (odaK || (taklit && !sohbetId)) {   
-      try { if (!taklit) await window.MeetApi.toplantiDavet(odaK, [k.oid]); if (nesil !== davetNesil) return; davetKaydet(k.oid, 'davet'); return; }
+      try { await toplantiDavetGonder(odaK, [k.oid]); if (nesil !== davetNesil) return; davetKaydet(k.oid, 'davet'); return; }
       catch (e2) { if (nesil !== davetNesil) return; birak(); davetSon('hata'); tost(hataMetni(e2)); return; }
     }
     birak(); davetSon('uc_yok'); tost('Çağrı şu an gönderilemedi. Bağlantıyı paylaşın.');
@@ -1501,6 +1499,18 @@
       if (!mv || typeof mv.davetYaz !== 'function') return;
       mv.davetYaz({ kod: kod, baslik: baslik, baslangic: new Date(basMs).toISOString(), bitis: new Date(bitMs).toISOString(), kisaKod: kisaKod || '', davetliler: davetliler }).catch(function () {   });
     } catch (e5) {   }
+  }
+  async function toplantiDavetGonder(kod, davetliler) {
+    if (taklit) return;
+    await window.MeetApi.toplantiDavet(kod, davetliler);
+    
+    window.MeetApi.toplantiBilgisi(kod).then(function (oda) {
+      var bas = Date.parse(oda.baslangic), bit = Date.parse(oda.bitis);
+      if (oda.baslik && Number.isFinite(bas) && Number.isFinite(bit) && bit > bas) {
+        var onaylananlar = davetliler.filter(function (oid) { return oda.davetliler.includes(oid); });
+        davetYazSessiz(kod, oda.baslik, bas, bit, oda.kisaKod, onaylananlar);
+      }
+    }).catch(function () {   });
   }
   async function planGonder(simdi) {
     if (mesgul) return;

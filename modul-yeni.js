@@ -966,20 +966,12 @@
             });
           });
         }
-        function excelHucre(v) {
-          if (v == null) return '';
-          if (typeof v === 'number') return String(v).replace('.', ',');
-          var metin = String(v).replace(/[\r\n]+/g, ' ');
-          if (/^\s*[=+@-]/.test(metin)) metin = "'" + metin;
-          return /[;"]/.test(metin) ? '"' + metin.replace(/"/g, '""') + '"' : metin;
-        }
         function aktar(secim) {
            
           var basliklar = aktarimKolonlari.map(function (c) { return c[0]; }).concat('Kaynak', 'Tarih');
           var satirlar = [basliklar].concat(aktarimSatirlari(secim, true));
-          var metin = '\uFEFF' + satirlar.map(function (s) { return s.map(excelHucre).join(';'); }).join('\r\n') + '\r\n';
-          var ad = 'bankalar-' + (secim === 'IKI' ? 'my-day' : secim.toLowerCase()) + '.csv';
-          var dosya = new File([metin], ad, { type: 'text/csv;charset=utf-8' });
+          var ad = 'bankalar-' + (secim === 'IKI' ? 'my-day' : secim.toLowerCase()) + '.xlsx';
+          var dosya = new File([gr.xlsxBlob(satirlar, 0, true)], ad, { type: gr.XLSX_MIME });
           var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || window.Capacitor;
           if (ios && navigator.share && navigator.canShare && navigator.canShare({ files: [dosya] })) {
             navigator.share({ files: [dosya] }).catch(function () {   });

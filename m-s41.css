@@ -98,6 +98,18 @@
 .skk-liste .satir-kart-alt { font-size: var(--t-xs); }
 .stk-ust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); }
 .stk-ust > * { margin: 0; }
+ 
+.stk-tablo-kap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border: 1px solid var(--cizgi); border-radius: var(--r-s); background: var(--yuzey); }
+.stk-tablo { border-collapse: collapse; width: 100%; min-width: 900px; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.stk-tablo th, .stk-tablo td { padding: 12px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cizgi); white-space: normal; overflow-wrap: break-word; min-width: 84px; min-height: 44px; }
+.stk-tablo th { font-size: var(--t-xs); color: var(--soluk); background: var(--yuzey2); font-weight: 600; }
+.stk-tablo th.sag, .stk-tablo td.sag { text-align: right; }
+.stk-tablo td.stk-t-ad { min-width: 200px; }
+.stk-tablo .stk-t-baslik { font-weight: 650; }
+.stk-tablo tr.tikla { cursor: pointer; }
+.stk-tablo tr.tikla:hover td { background: var(--yuzey2); }
+.stk-tablo tr.stk-kritik td:first-child { box-shadow: inset 3px 0 0 var(--kirmizi); }
+.stk-tablo tbody tr:last-child td { border-bottom: 0; }
 .stk-liste .ilkn-kart-liste { display: grid; gap: var(--b2); }
 @media (min-width: 900px) { .stk-liste .ilkn-kart-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .stk-liste .satir-kart { padding: var(--b2) var(--b3); gap: 2px; }

@@ -535,7 +535,7 @@
   [['karar bekleniyor', 'decision pending'], ['Kalite kararı bekleyen miktar (ürün bazında)', 'Quantity awaiting quality decision (by product)'], ['kararı henüz verilmemiş partiler', 'batches with no decision yet'],
     ['Kalite kararı bekleyen ürün yok.', 'No products awaiting a quality decision.'], ['Ürün bazında bekleyen miktar', 'Pending quantity by product'], ['Sterilizasyon kapasitesi', 'Sterilization capacity'],
     [' · en eski parti ', ' · oldest batch '], ['Açık sipariş bilgisi henüz yayımlanmadı ya da okunamadı.', 'Open order information has not been published yet or could not be read.'],
-    ['Bu firma için görünüm bekleniyor.', 'View pending for this company.'], ['Bu ihaleye bağlanan kesinti', 'Deductions linked to this tender'], ['Bugün ihale yok', 'No tender today'],
+    ['Bu firma için görünüm bekleniyor.', 'View pending for this company.'], ['Bu firma için veri yok.', 'No data for this company.'], ['Açık sipariş bilgisi: veri yok', 'Open order information: no data'], ['Geciken sipariş bilgisi: veri yok', 'Late order information: no data'], ['Açık sipariş takibi: veri yok', 'Open order tracking: no data'], ['Ay bilgisi olan ihale yok.', 'No tender with month information.'], ['Bu ihaleye bağlanan kesinti', 'Deductions linked to this tender'], ['Bugün ihale yok', 'No tender today'],
     ['Satın alma sip. ', 'Purchase order '], ['Dönem (fatura tarihi): ', 'Period (invoice date): '], ['Ay bilgisi olan ihale yok', 'No tender with month information']].forEach(function (p) {
     if (!PARCA_L.some(function (x) { return x[0] === p[0]; })) PARCA_L.push(p);
   });

@@ -225,7 +225,10 @@
         claude: !!v && v.claude === true,
         misafirli: !!v && v.misafirli === true,
         duzenleyen: !!v && v.benDuzenleyen === true,
-        acsKimligi: s(v && v.claudeAcsUserId)
+        acsKimligi: s(v && v.claudeAcsUserId),
+        baslik: s(v && v.baslik), baslangic: s(v && v.baslangic),
+        bitis: s(v && v.bitis), kisaKod: s(v && v.kisaKod),
+        davetliler: v && Array.isArray(v.davetliler) ? v.davetliler : []
       };
     },
     toplantiClaudeDurum: async function (kod) {

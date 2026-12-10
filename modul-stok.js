@@ -148,20 +148,37 @@
       if (u.deger != null && u.deger > 0) el.appendChild(h('div', { sinif: 'alt', metin: (EN ? 'Stock value ' : 'Stok değeri ') + S.para(u.deger) }));
       return el;
     }
-    function araToplamCiz(f, urunler) {   
-      araKok.textContent = '';
-      if (!f.length) return;
-      var g = {}, sira = [];
-      f.forEach(function (o) { var t = g[o.tur]; if (!t) { t = g[o.tur] = { urun: {}, satir: 0, b: {} }; sira.push(o.tur); }
-        t.urun[o.kod + '|' + o.sirket] = 1; t.satir++;
-        var b = t.b[o.birim || ''] || (t.b[o.birim || ''] = [0, 0, 0]); b[0] += o.serbest || 0; b[1] += o.kalite || 0; b[2] += o.bloke || 0; });
-      sira.sort(function (a, b) { return Object.keys(g[b].urun).length - Object.keys(g[a].urun).length; });
-      var satirlarEl = sira.map(function (tk) {
-        var t = g[tk], br = Object.keys(t.b).map(function (k) { var b = t.b[k]; return sayiYaz(b[0], k) + ' ' + T('serbest', 'free') + ' · ' + sayiYaz(b[1], k) + ' ' + T('kalite', 'QI') + ' · ' + sayiYaz(b[2], k) + ' ' + T('bloke', 'blocked'); });
-        return h('div', { sinif: 'alt' }, [h('strong', { metin: turAd(tk) + ': ' }), Object.keys(t.urun).length + T(' ürün, ', ' products, ') + G.say(t.satir) + T(' satır', ' lines') + (br.length ? ' — ' + br.slice(0, 3).join(' | ') + (br.length > 3 ? ' …' : '') : '')]);
+     
+    function hucre(ic, sag) { return h('td', sag ? { sinif: 'sag' } : null, [ic == null || ic === '' ? '—' : ic]); }
+    function urunAdHucre(o, parcaSay) {
+      var ad = (o.planda ? '★ ' : '') + adOku(o.ad, o.kod), isr = isaretler(o);
+      var td = h('td', { sinif: 'stk-t-ad' }, [h('div', { sinif: 'stk-t-baslik', metin: ad }), h('div', { sinif: 'soluk kucuk', metin: [o.kod, parcaSay].filter(Boolean).join(' · ') })]);
+      if (isr) td.appendChild(isr);
+      return td;
+    }
+    function stokTablo(sira, u) {
+      var kolonlar = u
+        ? [T('Ürün', 'Product'), T('Şirket', 'Company'), T('Malzeme türü', 'Material type'), T('Parti sayısı', 'Batches'), T('Serbest', 'Free'), T('Kalite', 'QI'), T('Bloke', 'Blocked'), T('Birim', 'Unit'), 'SKT']
+        : [T('Ürün', 'Product'), T('Şirket', 'Company'), T('Depo', 'Warehouse'), 'Lot', 'SKT', T('Serbest', 'Free'), T('Kalite', 'QI'), T('Bloke', 'Blocked'), T('Birim', 'Unit')];
+      var sagKol = u ? { 3: 1, 4: 1, 5: 1, 6: 1 } : { 5: 1, 6: 1, 7: 1 };
+      var degerVar = sira.some(function (o) { return o.deger != null && o.deger > 0; });
+      if (degerVar) { kolonlar.push(T('Stok değeri', 'Stock value')); sagKol[kolonlar.length - 1] = 1; }
+      var tr = h('tr'); kolonlar.forEach(function (k, i) { tr.appendChild(h('th', { scope: 'col', sinif: sagKol[i] ? 'sag' : '', metin: k })); });
+      var tb = h('tbody');
+      sira.forEach(function (o) {
+        var sayi = function (n) { return sayiYaz(n).replace(/ .*$/, ''); };
+        var depo = o.depoAd ? o.depoAd + (o.depoKod ? ' (' + o.depoKod + ')' : '') : o.depoKod;
+        var h_ = u
+          ? [urunAdHucre(o, o.parti + T(' parti', ' batches')), hucre(o.sirket), hucre(turAd(o.tur)), hucre(G.say(o.parti), 1), hucre(sayi(o.serbest), 1), hucre(sayi(o.kalite), 1), hucre(sayi(o.bloke), 1), hucre(o.birim),
+            hucre(o.enKalan == null ? null : (o.enKalan < 0 ? '⚠ ' + o.gecmis + T(' parti SKT geçmiş', ' batches past expiry') : T('En yakın SKT ', 'Nearest expiry ') + o.enKalan + (EN ? ' days' : ' gün')))]
+          : [urunAdHucre(o), hucre(o.sirket), hucre(depo), hucre(o.lot), hucre(o.kalan == null ? null : sktYaz(o)), hucre(sayi(o.serbest), 1), hucre(sayi(o.kalite), 1), hucre(sayi(o.bloke), 1), hucre(o.birim)];
+        if (degerVar) h_.push(hucre(o.deger != null && o.deger > 0 ? S.para(o.deger) : null, 1));
+        var kritik = u ? (o.enKalan != null && o.gecmis) : (o.kalan != null && o.kalan < 0);
+        var satir = h('tr', u ? { sinif: kritik ? 'stk-kritik' : '' } : { sinif: 'tikla' + (kritik ? ' stk-kritik' : ''), tabIndex: 0, role: 'button', 'aria-label': adOku(o.ad, o.kod) + ' — ' + T('ayrıntı', 'details') }, h_);
+        if (!u) { var ac = function () { partiAyrinti(o).ac(); }; satir.addEventListener('click', ac); satir.addEventListener('keydown', function (e) { if (e.key === 'Enter') ac(); }); }
+        tb.appendChild(satir);
       });
-      if (degerKutu) satirlarEl.unshift(degerKutu);
-      araKok.appendChild(G.acilir(st.tur ? T('Tür kırılımı — ', 'By type — ') + turAd(st.tur) : T('Stok değeri ve tür kırılımı', 'Stock value and breakdown by type'), h('div', {}, satirlarEl)));
+      return h('div', { sinif: 'stk-tablo-kap' }, [h('table', { sinif: 'stk-tablo', 'data-disa': '1' }, [h('thead', null, [tr]), tb])]);
     }
     var TALEP_DURUM = { acik: [T('Açık', 'Open'), '#b26a00'], kismi: [T('Kısmen siparişe döndü', 'Partly ordered'), '#1565c0'], siparis: [T('Siparişe döndü', 'Ordered'), '#2e7d32'] };
     function talepCiz() {   
@@ -183,7 +200,7 @@
         { ad: T('Siparişe dönen', 'Ordered'), csv: function (r) { return r[ix.siparis_miktar]; } }, { ad: T('Birim', 'Unit'), csv: function (r) { return r[ix.birim]; } }, { ad: T('Sipariş no', 'PO no.'), csv: function (r) { return (r[ix.siparisler] || []).join(', '); } }];
       var txl = G.excelDugme(function () { return { ad: T('Satınalma talepleri', 'Purchase requisitions'), filtre: (st.talepDurum ? T('Durum: ', 'Status: ') + st.talepDurum : '') + (st.q ? ' ' + T('Arama: ', 'Search: ') + st.q : ''), kolonlar: tkol, satirlar: f }; });
       var tSat = h('div', { sinif: 'soluk kucuk ust-bosluk' }, [h('span', { metin: G.say(f.length) + T(' talep kalemi · son 180 gün (', ' requisition items · last 180 days (') + tarihYaz(tv.pencere_baslangic) + T(' sonrası) · yalnız görüntüleme', ' onward) · view only') }), txl]);
-      if (txl) { tSat.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px'; txl.style.cssText = 'min-height:28px;padding:0 8px;font-size:12px'; }
+      if (txl) { tSat.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px'; txl.style.cssText = 'min-height:44px;padding:0 12px;font-size:12px'; }
       liste.appendChild(tSat);
       if (!f.length) { liste.appendChild(G.bos({ baslik: T('Eşleşen talep yok', 'No matching requisition'), metin: T('Aramayı ya da süzgeci değiştirin.', 'Change the search or filter.') })); return; }
       function talepSatir(r) {
@@ -231,14 +248,14 @@
       var f = suz();
       if (!f.length) { araKok.textContent = ''; liste.appendChild(G.bos({ baslik: 'Eşleşen stok yok', metin: 'Aramayı ya da süzgeçleri değiştirin.' })); return; }
       var u = st.gorunum === 'urun' ? urunlereTopla(f) : null;
-      araToplamCiz(f, u);
+      araKok.textContent = '';
       var n = u ? u.length : f.length;
       var xl = G.excelDugme(function () { return stokExcel(f, u); });
       var sayiSatir = h('div', { sinif: 'soluk kucuk' }, [h('span', { metin: G.say(n) + (u ? T(' ürün', ' products') : (EN ? ' lines' : ' satır')) }), xl]);
-      if (xl) { sayiSatir.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px'; xl.style.cssText = 'min-height:28px;margin:-6px 0;padding:0 8px;font-size:12px'; }
+      if (xl) { sayiSatir.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px'; xl.style.cssText = 'min-height:44px;padding:0 12px;font-size:12px'; }
       liste.appendChild(sayiSatir);
       var sira = (u || f).slice().sort(function (a, b) { var x = u ? a.enKalan : a.kalan, y = u ? b.enKalan : b.kalan; return (x == null ? 1e9 : x) - (y == null ? 1e9 : y); });
-      liste.appendChild(G.ilkNKart(sira.slice(0, st.n), u ? urunCiz : kartCiz, { n: 4, digerAd: T('Diğer ' + Math.max(0, Math.min(n, st.n) - 4) + ' kalem', 'Other ' + Math.max(0, Math.min(n, st.n) - 4) + ' items') }));
+      liste.appendChild(stokTablo(sira.slice(0, st.n), u));
       if (n > st.n) liste.appendChild(h('button', { sinif: 'dugme ikincil', type: 'button', metin: T('Daha fazla göster', 'Show more'), onclick: function () { st.n += ADIM; listeCiz(); } }));
     }
     function kartCiz(o) {   

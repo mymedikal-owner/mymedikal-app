@@ -380,28 +380,83 @@
 
    
    
-  function csvHucre(v) {
-    var t = v == null || v === '' ? '—' : String(v).replace(/\r?\n/g, ' ');
-    if (/^[=+@]/.test(t) || /^-[^\d.,\s]/.test(t)) t = "'" + t;
-    return /[;"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  
+
+  var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var CRC_TAB = (function () { var t = [], n, k, c; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF, i; for (i = 0; i < b.length; i++) c = CRC_TAB[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function xmlKac(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function sutunHarf(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function sayiyaCevir(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    var t = v.trim();
+    if (/^-?\d{8,}$/.test(t)) return null;    
+    var en = String(window.MM_LOC || 'tr-TR').indexOf('en') === 0, n;    
+    if (en) {
+      if (/^-?(0|[1-9]\d{0,2}(,\d{3})+|[1-9]\d*)(\.\d+)?$/.test(t)) { n = parseFloat(t.replace(/,/g, '')); return isFinite(n) ? n : null; }
+      return null;
+    }
+    if (/^-?(0|[1-9]\d{0,2}(\.\d{3})+|[1-9]\d*)(,\d+)?$/.test(t) || /^-?0,\d+$/.test(t)) { n = parseFloat(t.replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : null; }
+    return null;
+  }
+  function zipYaz(dosyalar) {    
+    var enc = new TextEncoder(), parcalar = [], merkez = [], ofs = 0;
+    function u16(n) { return [n & 255, (n >>> 8) & 255]; }
+    function u32(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; }
+    dosyalar.forEach(function (d) {
+      var ad = enc.encode(d[0]), ic = enc.encode(d[1]), crc = crc32(ic);
+      var yer = [0x50, 0x4B, 3, 4].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(ic.length), u32(ic.length), u16(ad.length), u16(0));
+      parcalar.push(new Uint8Array(yer), ad, ic);
+      merkez.push(new Uint8Array([0x50, 0x4B, 1, 2].concat(u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(ic.length), u32(ic.length), u16(ad.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(ofs))), ad);
+      ofs += yer.length + ad.length + ic.length;
+    });
+    var mb = 0; merkez.forEach(function (p) { mb += p.length; });
+    var son = new Uint8Array([0x50, 0x4B, 5, 6].concat(u16(0), u16(0), u16(dosyalar.length), u16(dosyalar.length), u32(mb), u32(ofs), u16(0)));
+    var hepsi = parcalar.concat(merkez, [son]), top = 0; hepsi.forEach(function (p) { top += p.length; });
+    var cikti = new Uint8Array(top), k = 0; hepsi.forEach(function (p) { cikti.set(p, k); k += p.length; });
+    return cikti;
+  }
+   
+  function xlsxBlob(satirlar, baslikSatiri, bosHucre) {    
+    var gen = [], sat = satirlar.map(function (s, ri) {
+      var hs = s.map(function (v, ci) {
+        var ref = sutunHarf(ci) + (ri + 1), b = ri === baslikSatiri ? ' s="1"' : '', n = ri === baslikSatiri ? null : sayiyaCevir(v);
+        if (bosHucre && (v == null || v === '')) return '<c r="' + ref + '"/>';
+        var metin = v == null || v === '' ? '—' : String(v).replace(/\r?\n/g, ' ');
+        gen[ci] = Math.min(60, Math.max(gen[ci] || 8, (n != null ? String(n) : metin).length + 2));
+        if (n != null) return '<c r="' + ref + '"' + b + '><v>' + n + '</v></c>';
+        return '<c r="' + ref + '"' + b + ' t="inlineStr"><is><t xml:space="preserve">' + xmlKac(metin) + '</t></is></c>';
+      });
+      return '<row r="' + (ri + 1) + '">' + hs.join('') + '</row>';
+    });
+    var kolonlar = gen.map(function (g, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + g + '" customWidth="1"/>'; }).join('');
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    var dosyalar = [
+      ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sayfa1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
+      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>' + kolonlar + '</cols><sheetData>' + sat.join('') + '</sheetData></worksheet>']
+    ];
+    return new Blob([zipYaz(dosyalar)], { type: XLSX_MIME });
   }
   function trZaman() { try { return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(',', ''); } catch (e) { return ''; } }
   function dosyaAdi(ad) { return String(ad).toLocaleLowerCase('tr').replace(/[ç]/g, 'c').replace(/[ğ]/g, 'g').replace(/[ı]/g, 'i').replace(/[ö]/g, 'o').replace(/[ş]/g, 's').replace(/[ü]/g, 'u').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function csvMetin(r) {
-    var T = (window.MM && MM.t) || function (x) { return x; };
-    var sat = [['Rapor', r.ad], ['Süzgeç', r.filtre || 'Yok'], ['Oluşturma', trZaman()], [], r.kolonlar.map(function (c) { return c.ad; })].concat(r.satirlar);
-    return '﻿' + sat.map(function (s) { return s.map(csvHucre).join(';'); }).join('\r\n') + '\r\n';
+  function xlsxSatirlari(r) {
+    return { satirlar: [['Rapor', r.ad], ['Süzgeç', r.filtre || 'Yok'], ['Oluşturma', trZaman()], [], r.kolonlar.map(function (c) { return c.ad; })].concat(r.satirlar), baslik: 4 };
   }
   function iosMu() { return /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1) || !!window.Capacitor; }
-  function paylasabilir() { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.csv', { type: 'text/csv' })] })); } catch (e) { return false; } }
+  function paylasabilir() { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.xlsx', { type: XLSX_MIME })] })); } catch (e) { return false; } }
    
   function excelDugme(getir) {
     if (iosMu() && !paylasabilir()) return null;
     return h('button', { type: 'button', sinif: 'mini-dugme excel-dugme', 'aria-label': "Excel'e aktar", onclick: function () {
       var r = getir(), kol = r.kolonlar, rows = r.satirlar.map(function (s) { return kol.map(function (c) { var v = c.csv ? c.csv(s) : (c.ciz ? c.ciz(s) : s[c.k]); return v && typeof v === 'object' ? (v.textContent || '') : v; }); });
-      var metin = csvMetin({ ad: r.ad, filtre: r.filtre, kolonlar: kol, satirlar: rows }), ad = dosyaAdi(r.ad) + '.csv';
-      var blob = new Blob([metin], { type: 'text/csv;charset=utf-8' });
-      if (iosMu()) { try { var pz = navigator.share({ files: [new File([blob], ad, { type: 'text/csv' })], title: r.ad }); if (pz && pz.catch) pz.catch(function () {   }); } catch (e) {   } return; }
+      var xs = xlsxSatirlari({ ad: r.ad, filtre: r.filtre, kolonlar: kol, satirlar: rows }), ad = dosyaAdi(r.ad) + '.xlsx';
+      var blob = xlsxBlob(xs.satirlar, xs.baslik);
+      if (iosMu()) { try { var pz = navigator.share({ files: [new File([blob], ad, { type: XLSX_MIME })], title: r.ad }); if (pz && pz.catch) pz.catch(function () {   }); } catch (e) {   } return; }
       var u = URL.createObjectURL(blob), a = h('a', { href: u, download: ad }); document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     } }, [ikon('indir', 16), "Excel'e aktar"]);
   }
@@ -728,5 +783,5 @@
    
 
   window.MM = window.MM || {};
-  window.MM.gr = { karar: karar, satirKart: satirKart, kartIzgara: kartIzgara, ilerleme: ilerleme, acilir: acilir, ilkNKart: ilkNKart, ornekRozet: ornekRozet, tarihUyar: tarihUyar, tabloOku: tabloOku, pdfDugme: pdfDugme, disaAktarCubugu: disaAktarCubugu, kaynakEtiket: kaynakEtiket, ozetSerit: ozetSerit, segment: segment, aracCubugu: aracCubugu, sheet: sheet, ilkN: ilkN, tazelik: tazelik, excelDugme: excelDugme, veriTablo: veriTablo, h: h, s: s, say: say, kisa: kisa, ikon: ikon, ipucu: ipucu, spark: spark, delta: delta, kpi: kpi, kart: kart, duzTablo: duzTablo, cubuk: cubuk, cizgi: cizgi, yatay: yatay, pareto: pareto, lejant: lejant, iskelet: iskelet, bos: bos, tablo: tablo, cipler: cipler, sekmeler: sekmeler, sayfali: sayfali, sayfaBasi: sayfaBasi, gecis: gecis, bolumGecis: bolumGecis, IK: IK };
+  window.MM.gr = { karar: karar, satirKart: satirKart, kartIzgara: kartIzgara, ilerleme: ilerleme, acilir: acilir, ilkNKart: ilkNKart, ornekRozet: ornekRozet, tarihUyar: tarihUyar, tabloOku: tabloOku, pdfDugme: pdfDugme, disaAktarCubugu: disaAktarCubugu, kaynakEtiket: kaynakEtiket, ozetSerit: ozetSerit, segment: segment, aracCubugu: aracCubugu, sheet: sheet, ilkN: ilkN, tazelik: tazelik, excelDugme: excelDugme, xlsxBlob: xlsxBlob, XLSX_MIME: XLSX_MIME, veriTablo: veriTablo, h: h, s: s, say: say, kisa: kisa, ikon: ikon, ipucu: ipucu, spark: spark, delta: delta, kpi: kpi, kart: kart, duzTablo: duzTablo, cubuk: cubuk, cizgi: cizgi, yatay: yatay, pareto: pareto, lejant: lejant, iskelet: iskelet, bos: bos, tablo: tablo, cipler: cipler, sekmeler: sekmeler, sayfali: sayfali, sayfaBasi: sayfaBasi, gecis: gecis, bolumGecis: bolumGecis, IK: IK };
 })();

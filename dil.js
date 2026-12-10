@@ -759,7 +759,9 @@
     'Depo verisi yok': 'No warehouse data', 'Veri eski': 'Data is old', 'adet': 'units', 'Gecikmiş sevkiyat yok': 'No late shipments', 'Önceki bildirimler': 'Earlier notifications', 'Önceki gönderimler': 'Earlier submissions',
     'Makine, ürün, lot (isteğe bağlı)': 'Machine, product, lot (optional)', 'Hat verisi yok': 'No line data', 'Süresi geçen belge yok': 'No expired documents', 'Tarihi bilinmiyor': 'Date unknown',
     'eksiği olan sipariş satırı': 'order lines with shortages', 'Hat yükü verisi yok': 'No line load data', 'en yüklü hat ailesi': 'busiest line family', 'günlük iş': 'days of work', 'Hat aileleri': 'Line families', 'Kuyruk': 'Queue',
-    'Gün sonu tahmini': 'End-of-day forecast', 'Makine bazında fire': 'Waste by machine', 'Vardiya zaman şeridi': 'Shift timeline', 'Alarm geçmişi': 'Alarm history'
+    'Gün sonu tahmini': 'End-of-day forecast', 'Makine bazında fire': 'Waste by machine', 'Vardiya zaman şeridi': 'Shift timeline', 'Alarm geçmişi': 'Alarm history',
+    'Giden ürün (iade edilen)': 'Outgoing product (returned)', 'Gelen ürün (yerine gönderilen)': 'Incoming product (sent instead)', 'Fatura': 'Invoice', 'İade girişi': 'Return entry',
+    'Fatura geldi': 'Invoice received', 'Fatura gelmedi': 'Invoice not received', 'İade girişiyle yapıldı': 'Done by return entry', 'İade girişi yapılmadı': 'No return entry made'
   };
   Object.keys(TAM_P2).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_P2[k]; });
   REGEX.splice.apply(REGEX, [0, 0].concat([
@@ -768,7 +770,9 @@
     [/^(\d+) serbest süresi dolan$/, '$1 past free time'], [/^(\d+) \/ (\d+) hat çalışıyor$/, '$1 / $2 lines running'], [/^(\d+) duran \/ sorunlu hat$/, '$1 stopped / problem lines'], [/^(\d+) hatta veri yok$/, '$1 lines without data'],
     [/^(\d+) belge süresi geçti$/, function (m, n) { return n + (Number(n) === 1 ? ' document expired' : ' documents expired'); }], [/^(\d+) belge 7 gün içinde bitiyor$/, '$1 documents expire within 7 days'],
     [/^(\d+) belgenin tarihi bilinmiyor$/, '$1 documents with unknown date'], [/^(.+): ([\d.,]+) günlük iş$/, '$1: $2 days of work'], [/^(\d+) eksiği olan sipariş satırı$/, '$1 order lines with shortages'],
-    [/^(\d+) koli sterilizasyon kuyruğunda$/, '$1 boxes in sterilisation queue']
+    [/^(\d+) koli sterilizasyon kuyruğunda$/, '$1 boxes in sterilisation queue'],
+    [/^Malzeme \/ barkod bazında \((\d+) malzeme\)$/, 'By material / barcode ($1 materials)'], [/^(\S+) adet açık$/, '$1 units open'], [/^Barkod (\S+) · sipariş (\S+) · teslim (\S+)$/, 'Barcode $1 · ordered $2 · delivered $3'],
+    [/^Fatura geldi · (.+)$/, 'Invoice received · $1']
   ]));
   [['tümü', 'all'], [' · son teslim ', ' · delivery deadline '], ['Şirket: ', 'Company: '], ['Tür: ', 'Type: '], ['Müşteri: ', 'Customer: '], ['Arama: ', 'Search: '], ['Dönem: ', 'Period: '], ['Ürün grubu: ', 'Product group: '], ['İşaret: ', 'Flag: '], ['varış: ', 'arrival: '],
    ['Sıradaki varış: ', 'Next arrival: '], ['Durum: ', 'Status: '], ['Hedef tarih = kaynaktaki son teslim tarihi (ayrı bir hedef tarihi alanı yok).', 'Target date = last delivery date in the source (there is no separate target date field).']].forEach(function (p) { PARCA.push(p); });

@@ -477,7 +477,8 @@
      
     ['Ürün grubunu seçin', 'Select the product group'], ['Grubu değiştir', 'Change group'], ['Ürün grubu', 'Product group'],
     [' sipariş grubu belirsiz: iki grupta da gösterilir', ' orders have no known group: shown in both groups'], [' sipariş · ', ' orders · '], [' ihale · ', ' tenders · '], [' hastane', ' hospitals'],
-    ['Devam edenler', 'In progress'], ['Devam eden', 'In progress'], ['Tamamlanmış', 'Completed'], ['Gecikmiş var', 'Has overdue'], ['Gecikmesiz', 'No overdue'],
+    ['Eski kayıtlar (', 'Old records ('], ['Kapanmış ihaleler (', 'Closed tenders ('], ['Kapanmış ihale', 'Closed tender'], ['Güncel kayıt yok.', 'No current records.'], ['Devam eden ihale yok', 'No tender in progress'], ['Kapanmış ihaleler aşağıda katlı durur.', 'Closed tenders are folded below.'], ['İşlem gerekli', 'Action required'], [' güncel · ', ' current · '], [' eski) · ', ' old) · '], [' ihale', ' tenders'], [' kayıt', ' records'],
+    ['Devam edenler', 'In progress'],['Devam eden', 'In progress'], ['Tamamlanmış', 'Completed'], ['Gecikmiş var', 'Has overdue'], ['Gecikmesiz', 'No overdue'],
     ['Sipariş no', 'Order no.'], ['Süzgeç', 'Filter'], [' süzgeci', ' filter'], ['Uygula', 'Apply'], ['Temizle', 'Clear'], [' seçili', ' selected']
   ]);
   PARCA_L.push.apply(PARCA_L, [

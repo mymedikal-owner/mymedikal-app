@@ -464,3 +464,15 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 #icerik[data-modul="dmo"] .dm-ok-cubuk.alt .dm-ok-dolgu { background: var(--kritik, #d64545); }
 #icerik[data-modul="dmo"] .dm-ok-iz:empty { padding-top: 6px; }
 #icerik[data-modul="dmo"] .dm-ok-de { font-size: .8rem; color: var(--yazi2); text-align: center; }
+ 
+.dm-firma-baslik { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); min-width: 0; }
+.dm-katli { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m); min-width: 0; margin: var(--b2) 0; }
+.dm-katli-ozet { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); padding: var(--b3) var(--b4); min-height: 48px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.dm-katli-ozet::-webkit-details-marker { display: none; }
+.dm-katli-ozet::after { content: '›'; margin-left: auto; font-size: 20px; transition: transform .15s; }
+.dm-katli[open] > .dm-katli-ozet::after { transform: rotate(90deg); }
+.dm-katli > :not(summary) { padding: 0 var(--b3) var(--b3); }
+.dm-kapali-ic { display: grid; gap: var(--b2); min-width: 0; }
+.dm-mu-ihale { display: grid; gap: var(--b2); min-width: 0; margin: var(--b2) 0; }
+.dm-mu-baslik { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); min-height: 44px; overflow-wrap: anywhere; }
+.dm-mu-kapali { font-size: 12px; font-weight: 400; color: var(--yazi2); }

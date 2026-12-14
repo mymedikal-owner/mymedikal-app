@@ -347,7 +347,7 @@ tr.hz-vurgulu td { color: var(--turuncu); font-weight: 650; }
 .ft-dugmeler { display: flex; flex-wrap: wrap; gap: var(--b2, 8px); }
 .ft-dugme { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 var(--b3, 12px); }
 .ft-baglanti-a { color: inherit; text-decoration: underline; }
-@media (max-width: 599px) {
+@media (max-width: 899px) {    
   .op-sat.op-ust { display: none; }
   .op-sat { display: block; margin-bottom: var(--b2, 8px); border: 1px solid var(--cizgi, #8884); border-radius: var(--r-m, 12px); padding: 10px 12px; }
   .op-sat .op-h { display: flex; justify-content: space-between; gap: var(--b2, 8px); padding: 2px 0; }
@@ -355,4 +355,27 @@ tr.hz-vurgulu td { color: var(--turuncu); font-weight: 650; }
   .op-sat .op-bos { display: none; }
   .op-sat .op-tarih { font-weight: 600; }
   .op-sat .op-sag { text-align: right; }
+}
+
+
+
+
+.hz-sekme .sekme-sira { flex-wrap: wrap; overflow: visible; white-space: normal; gap: 8px; padding-bottom: 0; }
+.hz-sekme .sekme-sira > * { flex: 0 1 auto; white-space: normal; justify-content: center; text-align: center; min-height: 44px; }
+.hz-sekme .sekme-sira .daha-fazla-sekme { order: 99; }
+.hz .segment.sekme-sira { flex-wrap: wrap; overflow: visible; white-space: normal; }
+.hz .segment.sekme-sira > .segment-dugme { white-space: normal; min-height: 44px; }
+@media (max-width: 599px) {
+  .hz-sekme .sekme-sira { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; }
+  .hz-sekme .sekme-sira > * { min-width: 0; padding: 6px 6px; line-height: 1.2; }
+  .icerik .hz .ozet-serit-ana { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
+  .icerik .hz .ozet-serit-ana > .kpi { flex: initial; min-width: 0; }
+  .icerik .hz .ozet-serit-ana .kpi-baslik { white-space: normal; overflow-wrap: anywhere; }
+  .icerik .hz .ozet-serit-ana .kpi-sayi { overflow-wrap: anywhere; }
+  .icerik .hz .ozet-serit-tumu { min-height: 44px; }
+  .icerik .hz .hz-sekme + div .hz-lim-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .icerik .hz .hz-sekme + div .hz-lim-kpi > * { flex: initial; min-width: 0; }
+  .icerik .hz .hz-kredi .cip-sira, .icerik .hz #hz-ay-kirilim .cip-sira { flex-wrap: wrap; overflow: visible; }
+  .icerik .hz .hz-kredi .cip-sira > .cip, .icerik .hz #hz-ay-kirilim .cip-sira > .cip { min-height: 44px; }
+  .icerik .hz .hz-sekme + div .hz-xl-ust button { min-height: 44px; }
 }

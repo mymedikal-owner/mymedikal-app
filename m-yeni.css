@@ -371,7 +371,10 @@ tr.hz-vurgulu td { color: var(--turuncu); font-weight: 650; }
   .icerik .hz .ozet-serit-ana { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
   .icerik .hz .ozet-serit-ana > .kpi { flex: initial; min-width: 0; }
   .icerik .hz .ozet-serit-ana .kpi-baslik { white-space: normal; overflow-wrap: anywhere; }
-  .icerik .hz .ozet-serit-ana .kpi-sayi { overflow-wrap: anywhere; }
+  .icerik .hz .ozet-serit-ana .kpi-sayi { overflow-wrap: normal; }
+  .icerik .hz .ozet-serit-ana .kpi-orta { flex-wrap: wrap; }
+  .icerik .hz .ozet-serit-ana .kpi-orta > .kpi-deger { flex: 1 1 100%; min-width: 0; }
+  .icerik .hz .ozet-serit-ana .kpi-orta > .kpi-spark { flex: 1 1 100%; max-width: 100%; }
   .icerik .hz .ozet-serit-tumu { min-height: 44px; }
   .icerik .hz .hz-sekme + div .hz-lim-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
   .icerik .hz .hz-sekme + div .hz-lim-kpi > * { flex: initial; min-width: 0; }

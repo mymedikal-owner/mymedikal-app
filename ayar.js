@@ -59,11 +59,11 @@ window.MM_AYAR = {
     'siparisler-yonetim': ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f'],                                 
     kalite: ['57a91d63-95b6-48e8-adf5-59ef32841cf1', '45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f', '35375050-912e-4079-b6f4-89a2b4903810'],      
     nakliye: ['57a91d63-95b6-48e8-adf5-59ef32841cf1', '45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f', '31e23193-2bbc-45e7-8c1e-7146fe104e28'],     
-    isg: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f'],                                                   
+    isg: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f', 'bbb30243-917b-4329-bc46-896944480f4a'],                                                   
     
     stok: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f', '09e9e89a-8d68-472c-9b9f-8c012c398ee8'],   
     'dmo-teslim-gorsel': ['de1cc524-6b78-4911-a6f3-1fc488624947'],   
-    ik: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f'],
+    ik: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f', 'bbb30243-917b-4329-bc46-896944480f4a'],
     sikayet: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f', '35375050-912e-4079-b6f4-89a2b4903810'],   
     saha: ['35375050-912e-4079-b6f4-89a2b4903810'],   
     onay: ['45c58d2c-cdd9-4ddb-a08d-5a0c6d71982f'],

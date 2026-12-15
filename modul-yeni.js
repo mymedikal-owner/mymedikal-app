@@ -1448,7 +1448,7 @@
         return k;
       }
        
-      function yukleDugme(tur, kayit) {
+      function yukleDugme(tur, kayit, yuklendi) {
         var V = window.MMVeri;
         if (!V || typeof V.finansYukle !== 'function' || typeof V.finansYukleAcik !== 'function' || !V.finansYukleAcik(tur).acik) return null;
         var inp = h('input', { type: 'file', accept: 'application/pdf,image/*', sinif: 'ny-gizli', tabindex: '-1', 'aria-hidden': 'true' });
@@ -1456,7 +1456,10 @@
         inp.addEventListener('change', function () {
           var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
           msj.textContent = 'Gönderiliyor…';
-          V.finansYukle({ tur: tur, kayit: kayit || null, dosya: f }).then(function () { msj.textContent = 'Gönderildi'; }).catch(function () { msj.textContent = 'Gönderilemedi'; });
+          V.finansYukle({ tur: tur, kayit: kayit || null, dosya: f }).then(function () {
+            msj.textContent = tur === 'sozlesme' ? Tt('Yüklendi') : 'Gönderildi';
+            if (yuklendi) yuklendi();
+          }, function () { msj.textContent = 'Gönderilemedi'; });
         });
         return h('span', null, [inp, h('button', { type: 'button', sinif: 'mini-dugme', onclick: function () { inp.click(); } }, ['PDF/fotoğraf ekle']), msj, h('small', { sinif: 'kucuk soluk', metin: ' Yalnız çek ve sözleşme. Kimlik, bordro, sağlık belgesi yüklemeyin.' })]);
       }
@@ -1493,22 +1496,66 @@
       }
        
       function sozlesmeTab() {
-        var k = h('div'), d = v.sozlesmeler, L = d && d.kayitlar ? d.kayitlar : [];
-        var yd = yukleDugme('sozlesme', null); if (yd) k.appendChild(h('div', { sinif: 'hz-xl-ust' }, [yd]));
-        if (!L.length) { k.appendChild(gr.bos({ tur: 'bekle', baslik: 'Sözleşme kaydı yok', metin: 'Yüklenen sözleşmeler ve ortak sunucudaki Sözleşmeler klasörü kaydedildiğinde burada listelenir.' })); return k; }
+        var k = h('div'), d = v.sozlesmeler, istek = 0;
+        function birlestir(dosyalar) {
+          var yollar = new Set();
+          function benzersiz(r) {
+            if (!r.yol) return true;
+            if (yollar.has(r.yol)) return false;
+            yollar.add(r.yol);
+            return true;
+          }
+          
+          var kayitlar = (d && d.kayitlar || []).filter(benzersiz);
+          return dosyalar.filter(benzersiz).map(function (x) {
+            var ek = /\.pdf$/i.test(x.ad) ? ' (PDF)' : /\.(jpe?g|png|webp|gif|heic)$/i.test(x.ad) ? ' ' + Tt('(fotoğraf)') : '';
+            return { ad: Tt('Yüklenen sözleşme') + ek, tur: Tt('Yüklenen'), tarih: x.tarih, yol: x.yol };
+          }).concat(kayitlar);
+        }
+        var L = birlestir([]);
+        var yd = yukleDugme('sozlesme', null, function () { ara.value = ''; listeCiz(); oku(); });
+        if (yd) k.appendChild(h('div', { sinif: 'hz-xl-ust' }, [yd]));
         var norm = (window.MM && MM.aramaNorm) || function (x) { return String(x).toLowerCase(); };
         var kap = h('div'), ara = h('input', { type: 'search', 'aria-label': 'Sözleşme ara', placeholder: 'Ad veya tür' });
         var kol = [{ ad: 'Sözleşme', k: 'ad' }, { ad: 'Tür', k: 'tur' }, { ad: 'Tarih', k: 'tarih', ciz: function (r) { return r.tarih ? trT(String(r.tarih).slice(0, 10)) : '—'; } },
-          { ad: 'İndir', k: 'yol', ciz: function (r) { return r.yol && /^https:\/\//.test(r.yol) ? h('a', { href: r.yol, sinif: 'hz-indir', target: '_blank', rel: 'noopener noreferrer', metin: 'indir' }) : '—'; }, csv: function () { return ''; } }];
+          { ad: 'İndir', k: 'yol', ciz: function (r) {
+            if (!/^https:\/\//.test(r.yol)) return '—';
+            var bag = h('a', { href: r.yol, sinif: 'hz-indir', target: '_blank', rel: 'noopener noreferrer', metin: 'indir' });
+            Object.assign(bag.style, { display: 'inline-flex', alignItems: 'center', minHeight: '44px', minWidth: '44px' });
+            return bag;
+          }, csv: function () { return ''; } }];
+        var etiket = h('label', { sinif: 'hz-ara' }, ['Ara', ara]);
+        var uyari = h('div', { sinif: 'kucuk soluk', role: 'status' });
         function listeCiz() {
+          kap.textContent = '';
+          if (!L.length) {
+            etiket.remove();
+            kap.appendChild(gr.bos({ tur: 'bekle', baslik: 'Sözleşme kaydı yok', metin: Tt('Yüklediğiniz sözleşmeler burada listelenir.') }));
+            return;
+          }
+          if (!etiket.parentNode) k.insertBefore(etiket, kap);
           var q = norm(ara.value || '').trim();
           var sat = q ? L.filter(function (x) { return norm((x.ad || '') + ' ' + (x.tur || '')).indexOf(q) >= 0; }) : L;
-          kap.textContent = '';
           kap.appendChild(tabloX('Sözleşmeler', { filtre: q ? 'Arama: ' + ara.value : '', satirlar: sat, kolonlar: kol, bos: 'Aramaya uyan sözleşme yok.' }));
         }
+        async function oku() {
+          var V = window.MMVeri, sira = ++istek;
+          if (!V || typeof V.finansListele !== 'function') return;
+          try {
+            var dosyalar = await V.finansListele('sozlesme');
+            if (sira !== istek || !canli) return;
+            L = birlestir(dosyalar);
+            uyari.textContent = '';
+            listeCiz();
+          } catch (e) {
+            if (sira === istek && canli) uyari.textContent = Tt('Yüklenen sözleşmeler şu an okunamadı.');
+          }
+        }
         ara.addEventListener('input', listeCiz);
-        k.appendChild(h('label', { sinif: 'hz-ara' }, ['Ara', ara]));
-        k.appendChild(kap); listeCiz();
+        k.appendChild(kap);
+        k.appendChild(uyari);
+        listeCiz();
+        oku();
         return k;
       }
       return kok;

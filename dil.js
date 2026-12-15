@@ -541,6 +541,9 @@
   [['Kredi kartları', 'Credit cards'], ['Kira artışı', 'Rent increases'], ['Sözleşmeler', 'Contracts'], ['Asistan önerisi', 'Assistant suggestion'], ['Kapsam varsayımı', 'Scope assumption'], ['Öneri', 'Suggestion'],
     ['Kredi önerisi', 'Loan suggestion'], ['Kapatılabilir', 'Can be closed'], ['Yenileme/uzatma değerlendir', 'Consider renewal/extension'], ['Döviz borçları · güncel kur (TCMB)', 'FX debts · current rate (CBRT)'],
     ['Kur tarihi', 'Rate date'], ['Kur (TCMB satış)', 'Rate (CBRT selling)'], ['PDF/fotoğraf ekle', 'Add PDF/photo'], ['Kredi kartı verisi yok', 'No credit card data'], ['Kira sözleşmesi verisi yok', 'No lease data'],
+    ['Yüklenen sözleşme', 'Uploaded contract'], ['Yüklenen', 'Uploaded'], ['(fotoğraf)', '(photo)'], ['Yüklendi', 'Uploaded'],
+    ['Yüklediğiniz sözleşmeler burada listelenir.', 'Contracts you upload are listed here.'],
+    ['Yüklenen sözleşmeler şu an okunamadı.', 'Uploaded contracts could not be read right now.'],
     ['Sözleşme kaydı yok', 'No contract records'], ['Yaklaşan kira artışları', 'Upcoming rent increases'], ['Sözleşme ara', 'Search contracts'], ['Ad veya tür', 'Name or type'], ['Aramaya uyan sözleşme yok.', 'No contract matches the search.'],
     ['Teslim edilmemiş DMO siparişi · öz kaynak açığı', 'Undelivered DMO orders · equity gap'], ['DMO siparişi teslim edilmedi: kredi vadesinde öz kaynaktan ödenecek açık', 'DMO order not delivered: gap to be paid from equity at the loan maturity'],
     ['Kendiliğinden işlem yapılmaz.', 'No action is taken automatically.'], ['Ödemeye kalan gün', 'Days to payment'], ['Hesap kesim günü', 'Statement day'], ['Son ödeme günü', 'Payment due day'], ['indir', 'download']].forEach(function (p) {

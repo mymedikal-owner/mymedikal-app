@@ -411,6 +411,25 @@
     }
     return { ad: ad };
   }
+  async function finansListele(tur) {
+    if (!finansYukleAcik(tur).acik || !tur) return [];
+    var adres = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(String(A().finansYukleDriveId).trim()) +
+      '/root:/' + FIN_TURLER[tur] + ':/children?$select=name,createdDateTime,webUrl,file&$top=200';
+    if (typeof MMVeri.tokenSaglayici !== 'function') throw hata('giris_gerekli', 'Giriş yok');
+    var token = await MMVeri.tokenSaglayici();
+    if (!token) throw hata('giris_gerekli', 'Giriş yenilenmeli');
+    var ham = window.CapacitorWebFetch || window.fetch, r;
+    try { r = await ham.call(window, adres, { method: 'GET', headers: { Authorization: 'Bearer ' + token }, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }); }
+    catch (e) { throw hata('ag', 'Bağlantı yok'); }
+    if (r.status === 404) return [];
+    if (r.status === 401 || r.status === 403) throw hata('giris_gerekli', 'Okuma yetkisi yok (' + r.status + ')');
+    if (r.status === 429 || r.status >= 500) throw hata('ag', 'Sunucu meşgul (' + r.status + ')');
+    if (!r.ok) throw hata('bicim', 'Reddedildi (' + r.status + ')');
+    var veri = await r.json();
+    return veri.value.filter(function (x) { return x.file; }).map(function (x) {
+      return { ad: x.name, tarih: x.createdDateTime, yol: /^https:\/\//.test(x.webUrl) ? x.webUrl : '' };
+    }).sort(function (a, b) { return Date.parse(b.tarih) - Date.parse(a.tarih); });
+  }
    
 
    
@@ -809,6 +828,7 @@
     demoKapat: function () { DEMO = false; demoTemizle(); },
     kaliteAcik: kaliteAcik,
     finansYukle: finansYukle,
+    finansListele: finansListele,
     finansYukleAcik: finansYukleAcik,
     kaliteGorur: kaliteGorur,
     kaliteKaydet: kaliteKaydet,

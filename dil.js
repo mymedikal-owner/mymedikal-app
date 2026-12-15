@@ -541,6 +541,7 @@
   [['Kredi kartları', 'Credit cards'], ['Kira artışı', 'Rent increases'], ['Sözleşmeler', 'Contracts'], ['Asistan önerisi', 'Assistant suggestion'], ['Kapsam varsayımı', 'Scope assumption'], ['Öneri', 'Suggestion'],
     ['Kredi önerisi', 'Loan suggestion'], ['Kapatılabilir', 'Can be closed'], ['Yenileme/uzatma değerlendir', 'Consider renewal/extension'], ['Döviz borçları · güncel kur (TCMB)', 'FX debts · current rate (CBRT)'],
     ['Kur tarihi', 'Rate date'], ['Kur (TCMB satış)', 'Rate (CBRT selling)'], ['PDF/fotoğraf ekle', 'Add PDF/photo'], ['Kredi kartı verisi yok', 'No credit card data'], ['Kira sözleşmesi verisi yok', 'No lease data'],
+    ['Emin misiniz?', 'Are you sure?'], ['Görüntüle', 'View'], ['Silinemedi', 'Could not delete'], ['İşlem', 'Action'],
     ['Yüklenen sözleşme', 'Uploaded contract'], ['Yüklenen', 'Uploaded'], ['(fotoğraf)', '(photo)'], ['Yüklendi', 'Uploaded'],
     ['Yüklediğiniz sözleşmeler burada listelenir.', 'Contracts you upload are listed here.'],
     ['Yüklenen sözleşmeler şu an okunamadı.', 'Uploaded contracts could not be read right now.'],

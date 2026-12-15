@@ -385,7 +385,13 @@
     if (f.blob.size > FIN_AZAMI) throw hata('bicim', 'Dosya 15 MB sınırını aşıyor');
     var kayit = String(g.kayit || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 24) || 'kayitsiz';
     var n = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
-    var ad = FIN_TURLER[g.tur] + '-' + kayit + '-' + n + '.' + f.uzanti;   
+    var temel = FIN_TURLER[g.tur] + '-' + kayit;
+    if (g.tur === 'sozlesme') {
+      var adKoku = String(dosya.name || '').split(/[\\/]/).pop().replace(/\.[^.]*$/, '')
+        .normalize('NFC').replace(/[^\p{L}\p{Nd} ._-]/gu, '').replace(/ +/g, ' ').replace(/^[ .]+|[ .]+$/g, '');
+      temel = Array.from(adKoku).slice(0, 60).join('').replace(/[ .]+$/, '') || 'sozlesme';
+    }
+    var ad = temel + '-' + n + '.' + f.uzanti;
     var yol = FIN_TURLER[g.tur] + '/' + ad;
     if (yol.indexOf('..') >= 0 || yol.indexOf(FIN_TURLER[g.tur] + '/') !== 0) throw hata('giris_gerekli', 'Hedef klasör dışı');
     if (typeof MMVeri.tokenSaglayici !== 'function') throw hata('giris_gerekli', 'Giriş yok');
@@ -411,10 +417,41 @@
     }
     return { ad: ad };
   }
+  function finansIdGecerli(id) {
+    return typeof id === 'string' && /^[A-Za-z0-9!._-]{1,200}$/.test(id);
+  }
+  async function finansSil(tur, id) {
+    if (!finansYukleAcik(tur).acik) throw hata('ayar_bekleniyor', 'Finans işlemi kapalı');
+    if (tur !== 'sozlesme' || !finansIdGecerli(id) || id === '.' || id === '..') throw hata('bicim', 'Geçersiz sözleşme kimliği');
+    var adres = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(String(A().finansYukleDriveId).trim()) + '/items/' + encodeURIComponent(id);
+    if (typeof MMVeri.tokenSaglayici !== 'function') throw hata('giris_gerekli', 'Giriş yok');
+    var token = await MMVeri.tokenSaglayici();
+    if (!token) throw hata('giris_gerekli', 'Giriş yenilenmeli');
+    var ham = window.CapacitorWebFetch || window.fetch;
+    async function istek(yontem, ek) {
+      var r;
+      try {
+        r = await ham.call(window, adres + ek, { method: yontem, headers: { Authorization: 'Bearer ' + token },
+          credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error' });
+      } catch (e) { throw hata('ag', 'Bağlantı yok'); }
+      if (r.status === 401 || r.status === 403) throw hata('giris_gerekli', 'Erişim yetkisi yok');
+      if (r.status === 429 || r.status >= 500) throw hata('ag', 'Sunucu meşgul');
+      if (r.status !== 200 && r.status !== 404 && !(yontem === 'DELETE' && r.status === 204)) throw hata('bicim', 'İşlem reddedildi');
+      return r;
+    }
+    var yanit = await istek('GET', '?$select=id,parentReference');
+    if (yanit.status === 404) return true;
+    var oge;
+    try { oge = await yanit.json(); } catch (e) { throw hata('bicim', 'Öğe okunamadı'); }
+    var yol = oge && oge.parentReference && oge.parentReference.path;
+    if (typeof yol !== 'string' || !yol.endsWith('/root:/sozlesme')) throw hata('bicim', 'Hedef klasör dışı');
+    await istek('DELETE', '');
+    return true;
+  }
   async function finansListele(tur) {
     if (!finansYukleAcik(tur).acik || !tur) return [];
     var adres = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(String(A().finansYukleDriveId).trim()) +
-      '/root:/' + FIN_TURLER[tur] + ':/children?$select=name,createdDateTime,webUrl,file&$top=200';
+      '/root:/' + FIN_TURLER[tur] + ':/children?$select=id,name,createdDateTime,webUrl,file&$top=200';
     if (typeof MMVeri.tokenSaglayici !== 'function') throw hata('giris_gerekli', 'Giriş yok');
     var token = await MMVeri.tokenSaglayici();
     if (!token) throw hata('giris_gerekli', 'Giriş yenilenmeli');
@@ -427,7 +464,7 @@
     if (!r.ok) throw hata('bicim', 'Reddedildi (' + r.status + ')');
     var veri = await r.json();
     return veri.value.filter(function (x) { return x.file; }).map(function (x) {
-      return { ad: x.name, tarih: x.createdDateTime, yol: /^https:\/\//.test(x.webUrl) ? x.webUrl : '' };
+      return { id: finansIdGecerli(x.id) ? x.id : '', ad: x.name, tarih: x.createdDateTime, yol: /^https:\/\//.test(x.webUrl) ? x.webUrl : '' };
     }).sort(function (a, b) { return Date.parse(b.tarih) - Date.parse(a.tarih); });
   }
    
@@ -829,6 +866,7 @@
     kaliteAcik: kaliteAcik,
     finansYukle: finansYukle,
     finansListele: finansListele,
+    finansSil: finansSil,
     finansYukleAcik: finansYukleAcik,
     kaliteGorur: kaliteGorur,
     kaliteKaydet: kaliteKaydet,

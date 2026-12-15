@@ -426,7 +426,7 @@
   PARCA_L.push.apply(PARCA_L, [
      
     ['taksitli: kalan taksit · diğer: kalan anapara', 'instalment loans: remaining instalments · others: remaining principal'], [' kredi bakiyesi yok', ' loans without balance'], ['TL ve döviz ayrı satır', 'TL and FX on separate rows'], ['Banka düzeyi, kısmi', 'Bank level, partial'], ['Toplam bakiye', 'Total balance'],
-    ['Ödeme teyidi bekleyen kalem var', 'Items awaiting payment confirmation'],['Vadesi geçmiş, ödeme teyidi bekleyen kredi taksiti: ', 'Overdue loan instalments awaiting payment confirmation: '], ['Vadesi geçen verilen çek, ödeme teyidi bekleniyor: ', 'Overdue issued cheques, payment confirmation pending: '],
+    ['Ödeme teyidi bekleyen kalem var', 'Items awaiting payment confirmation'],['Vadesi geçmiş, ödeme teyidi bekleyen kredi taksiti: ', 'Overdue loan instalments awaiting payment confirmation: '], ['Vadesi geçen verilen çek, ödeme teyidi bekleniyor: ', 'Overdue issued cheques, payment confirmation pending: '], ['Kredi listesi güncellenemedi; son alınan liste gösteriliyor.', 'Loan list could not be updated; showing the last list received.'], ['Çek listesi güncellenemedi; son alınan liste gösteriliyor.', 'Cheque list could not be updated; showing the last list received.'],
     ['Banka hareketi bağlı değil: vadesi geçen kalem ödendi mi bilinmiyor; "gecikti" denmez.', 'Bank transactions are not connected: whether an overdue item was paid is unknown, so it is not called late.'],
     ['Vadesi geçmiş taksit', 'Overdue instalment'], ['ödeme teyidi bekleniyor', 'payment confirmation pending'], ['Vadesi geçmiş, ödeme teyidi bekleyen', 'Overdue, awaiting payment confirmation'],
     ['Kredi no', 'Loan no.'], ['Varlık (leasing)', 'Asset (leasing)'], ['Kalan taksitlerdeki sigorta/diğer', 'Insurance/other in remaining instalments'], ['Bakiye', 'Balance'], ['kalan toplam taksit', 'remaining total instalments'],
@@ -1145,6 +1145,12 @@
     'Açık kalem': 'Open items',
     'Dosya no': 'File no',
     'Bu dosya no ile kalem yok': 'No items with this file no',
+    'Bu dosya no / IKN ile kalem yok': 'No items with this file no / IKN',
+    'Dosya no / IKN': 'File no / IKN',
+    'Risk süzgeci': 'Risk filter',
+    'Cezalı süre geçti': 'Penalty period passed',
+    'Teslim girişi bekleyen': 'Awaiting delivery entry',
+    'Ek süre istenmeli': 'Extension should be requested',
     'Yasak sınırına yakın': 'Close to the prohibition limit',
     'Portal bilgisi eski olabilir.': 'Portal data may be out of date.',
     'Değerler güncel olmayabilir.': 'Values may not be current.',

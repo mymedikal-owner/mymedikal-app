@@ -581,7 +581,7 @@
       var uy = [], ka = kr.toplam && kr.toplam.vadesi_gecmis_acik;
       if (hz.kredi_vadesi_gecmis_acik_tl > 0) uy.push('Vadesi geçmiş, ödeme teyidi bekleyen kredi taksiti: ' + mn(hz.kredi_vadesi_gecmis_acik_tl) + (ka && ka.adet ? ' · ' + ka.adet + ' kredi' : ''));
       if (hz.cek_vadesi_gecen_cikis_tl > 0) uy.push('Vadesi geçen verilen çek, ödeme teyidi bekleniyor: ' + mn(hz.cek_vadesi_gecen_cikis_tl));
-      (Array.isArray(v.hazine_uyari) ? v.hazine_uyari : (v.hazine_uyari ? [v.hazine_uyari] : [])).forEach(function (u) { var t = typeof u === 'string' ? u : (u && (u.metin || u.mesaj)); if (t && !(v.cek_eski_tarih && /^cekler:/.test(t)) && !/Errno|No such file|Traceback|Exception|Error\b|\bhata:/i.test(t)) uy.push(t); });  
+      (Array.isArray(v.hazine_uyari) ? v.hazine_uyari : (v.hazine_uyari ? [v.hazine_uyari] : [])).forEach(function (u) { var t = typeof u === 'string' ? u : (u && (u.metin || u.mesaj)); if (t && /zorunlu başlık|kaynak düzeni değişmiş/i.test(t)) { t = /^cekler:/.test(t) ? 'Çek listesi güncellenemedi; son alınan liste gösteriliyor.' : 'Kredi listesi güncellenemedi; son alınan liste gösteriliyor.'; } if (t && uy.indexOf(t) < 0 && !(v.cek_eski_tarih && /^Çek listesi|^cekler:/.test(t)) && !/Errno|No such file|Traceback|Exception|Error\b|\bhata:/i.test(t)) uy.push(t); });    
       if (uy.length) {
         var uyNot = h('p', { sinif: 'hz-teyit-not', metin: 'Banka hareketi bağlı değil: vadesi geçen kalem ödendi mi bilinmiyor; "gecikti" denmez.' }), uyUl = h('ul', { sinif: 'hz-uyari' }, uy.map(function (t) { return h('li', { metin: t }); }));
          

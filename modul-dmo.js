@@ -620,10 +620,17 @@
           x.uyari_metni ? h('span', { sinif: 'dm-sd-not dm-sd-uyari', metin: x.uyari_metni }) : null]);
       }));
     }
+     
+    var YK_DOSYA = null, YK_DOSYA_KAYNAK = null;
+    function ykDosyaNo(firma, yk) {
+      var sl = yuk && yuk.v && yuk.v['dmo-siparisler'] && yuk.v['dmo-siparisler'].siparisler; if (!sl || yk == null || yk === '') return '—';
+      if (YK_DOSYA_KAYNAK !== sl) { YK_DOSYA = {}; sl.forEach(function (x) { if (x.siparis_no == null || x.siparis_no === '' || x.dosya_no == null || x.dosya_no === '') return; var k = x.firma + '|' + x.siparis_no, d = String(x.dosya_no); if (YK_DOSYA[k] === undefined) YK_DOSYA[k] = d; else if (YK_DOSYA[k] !== d) YK_DOSYA[k] = null; }); YK_DOSYA_KAYNAK = sl; }
+      return YK_DOSYA[firma + '|' + yk] || '—';
+    }
     function sadeGecikenSatiri(g) {
       var ayr = [sadeIhaleBilgi(g)].concat(g.satirlar.map(function (r) {
         return h('div', { sinif: 'dm-sd-kalem' }, [h('span', { sinif: 'dm-sd-urun', metin: r.urun || r.urun_kodu || 'ürün bilgisi yok' }), h('strong', { sinif: 'dm-sd-kadet', metin: say(r.kalan_adet) + ' adet' }),
-          h('span', { sinif: 'dm-sd-not', metin: 'Sipariş ' + (r.siparis_no != null && r.siparis_no !== '' ? r.siparis_no : '—') + ' · son teslim ' + tarihTR(r.son_teslim) })]);
+          h('span', { sinif: 'dm-sd-not', metin: 'Sipariş ' + (r.siparis_no != null && r.siparis_no !== '' ? r.siparis_no : '—') + ' · Dosya no ' + ykDosyaNo(r.firma, r.siparis_no) + ' · son teslim ' + tarihTR(r.son_teslim) })]);
       }));
       return h('details', { sinif: 'dm-sd-hs' }, [
         h('summary', { sinif: 'dm-sd-ozet' }, [h('span', { sinif: 'dm-sd-ad', metin: g.ad }), firmaRozet(g.firma), h('span', { sinif: 'dm-sd-adet' }, [h('strong', { metin: say(g.adet) }), h('small', { metin: g.gun + ' gün geçti' })]), h('span', { sinif: 'dm-sd-ok', 'aria-hidden': 'true', metin: '›' })]),
@@ -1376,7 +1383,9 @@
       var tum = yuk.v['dmo-siparisler'].siparisler;
       var ops = [['', 'Tüm etiketliler'], ['riskli_toplam', RISK_AD.riskli_toplam]].concat(RISK_SIRA.map(function (r) { return [r, RISK_AD[r]]; })).concat([['ek_sure_3gun', 'Ek süre için son teslime ≤3 gün'], ['acik', 'Tüm açık siparişler'], ['iptal', 'İptal edilen siparişler']]);   
       var lk = h('div', { sinif: 'dm-sp-lk' });   
-      govde.appendChild(aracKur([{ ad: 'Risk etiketi', anahtar: 'risk', secenekler: ops }, FIRMA_GRUP], { deger: f.dno || '', yerTutucu: 'Dosya no', degisti: function (q) { f.dno = String(q || '').trim(); listeCiz(); } }));
+      govde.appendChild(aracKur([{ ad: 'Risk etiketi', anahtar: 'risk', secenekler: ops }, FIRMA_GRUP], { deger: f.dno || '', yerTutucu: 'Dosya no / IKN', degisti: function (q) { f.dno = String(q || '').trim(); listeCiz(); } }));
+       
+      govde.appendChild(G.cipler([['', 'Tüm etiketliler'], ['riskli_toplam', 'Riskli'], ['cezali_surede', 'Cezalı sürede'], ['sure_gecti', 'Cezalı süre geçti'], ['teslim_alinmadi', 'Teslim girişi bekleyen'], ['son_teslim_yakin', 'Son teslim yakın'], ['ek_sure_iste', 'Ek süre istenmeli'], ['itiraz', 'İtiraz']], f.risk || '', function (d) { f.risk = d; ciz(); }, 'Risk süzgeci'));
       var liste = tum.filter(function (s) { return (!f.firma || s.firma === f.firma) && (f.risk === 'acik' ? s.siparis_durum === 'acik' : (f.risk === 'iptal' ? s.siparis_durum === 'iptal' : (f.risk ? etiketVar(s, f.risk) : !!s.risk))); });   
       liste.sort(function (a, b) { var ra = a.risk ? RISK_SIRA.indexOf(a.risk) : 9, rb = b.risk ? RISK_SIRA.indexOf(b.risk) : 9; return ra - rb || (a.cezali_sure_kalan_gun == null ? 1e9 : a.cezali_sure_kalan_gun) - (b.cezali_sure_kalan_gun == null ? 1e9 : b.cezali_sure_kalan_gun); });
       liste = kalemSirali(liste);
@@ -1391,9 +1400,9 @@
       }
       function listeCiz() {   
         lk.textContent = '';
-        var q = f.dno ? String(f.dno).toLowerCase() : '', ls = q ? liste.filter(function (s) { return String(sipNo(s)).toLowerCase().indexOf(q) >= 0; }) : liste;
+        var q = f.dno ? String(f.dno).toLowerCase() : '', ls = q ? liste.filter(function (s) { return String(sipNo(s)).toLowerCase().indexOf(q) >= 0 || String(s.ikn || '').toLowerCase().indexOf(q) >= 0; }) : liste;   
         sayiCiz(ls);
-        if (!ls.length) { lk.appendChild(G.bos({ baslik: q ? 'Bu dosya no ile kalem yok' : 'Bu görünümde kalem yok' })); return; }
+        if (!ls.length) { lk.appendChild(G.bos({ baslik: q ? 'Bu dosya no / IKN ile kalem yok' : 'Bu görünümde kalem yok' })); return; }
         lk.appendChild(G.ilkN(ls, siparisSatiri, { n: 10, sinif: 'dm-liste' }));
       }
       govde.appendChild(sk); govde.appendChild(lk); listeCiz();

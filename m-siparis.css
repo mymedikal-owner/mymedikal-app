@@ -108,7 +108,7 @@
   .icerik .sp-liste.sp-liste table.tablo-siralanir td:first-child { min-width: 0; max-width: 100%; overflow: hidden; }    
   .sp-liste .sp-kart { width: 100%; min-width: 0; }
   .sp-liste .sp-kart-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; min-width: 0; }
-  .sp-liste .sp-kart-mus { display: block; flex: 1 1 auto; min-width: 0; font-weight: 650; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sp-liste .sp-kart-mus { display: block; flex: 1 1 auto; min-width: 0; font-weight: 650; text-align: left; overflow: visible; white-space: normal; overflow-wrap: anywhere; }    
   .sp-liste .sp-kart-ust .sp-no { flex: 0 0 auto; }
   .sp-liste .sp-kart .sp-dt { text-align: right; }
 }
@@ -324,3 +324,10 @@
 .ml-kart-liste { display: grid; gap: var(--b2); min-width: 0; }
 .ml-kart-liste > .daha-fazla { min-height: 44px; }
 .sp-kart-gor { display: grid; gap: var(--b2); min-width: 0; }
+
+ 
+@media (max-width: 599px) {
+  #icerik[data-modul="siparis"] .sekme-sira { flex-wrap: wrap; overflow: visible; }
+  #icerik[data-modul="siparis"] .sekme-sira > * { flex: 1 1 auto; white-space: normal; min-height: 44px; }
+  #icerik[data-modul="siparis"] .sp-filtre input, #icerik[data-modul="siparis"] .sp-filtre select { min-width: 0; max-width: 100%; }
+}

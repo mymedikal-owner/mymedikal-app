@@ -1460,7 +1460,25 @@
         if (!V || typeof V.finansYukle !== 'function' || typeof V.finansYukleAcik !== 'function' || !V.finansYukleAcik(tur).acik) return null;
         var inp = h('input', { type: 'file', accept: 'application/pdf,image/*', sinif: 'ny-gizli', tabindex: '-1', 'aria-hidden': 'true' });
         var msj = h('span', { sinif: 'kucuk soluk', role: 'status' });
+         
+        if (tur === 'sozlesme') inp.multiple = true;
         inp.addEventListener('change', function () {
+          if (tur === 'sozlesme' && inp.files && inp.files.length > 1) {
+            var L = Array.prototype.slice.call(inp.files, 0, 10), fazla = inp.files.length - L.length, ok = 0, hatali = 0;
+            inp.value = '';
+            var sira = Promise.resolve();
+            L.forEach(function (fd, i) {
+              sira = sira.then(function () {
+                msj.textContent = 'Gönderiliyor… ' + (i + 1) + '/' + L.length;
+                return V.finansYukle({ tur: tur, kayit: kayit || null, dosya: fd }).then(function () { ok++; }, function () { hatali++; });
+              });
+            });
+            sira.then(function () {
+              msj.textContent = ok + ' dosya yüklendi' + (hatali ? ' · ' + hatali + ' dosya gönderilemedi' : '') + (fazla > 0 ? ' · ' + fazla + ' dosya alınmadı (en çok 10)' : '');
+              if (ok && yuklendi) yuklendi();
+            });
+            return;
+          }
           var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
           msj.textContent = 'Gönderiliyor…';
           V.finansYukle({ tur: tur, kayit: kayit || null, dosya: f }).then(function () {

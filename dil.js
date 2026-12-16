@@ -485,7 +485,7 @@
      
     [' kurum · ', ' institutions · '], [' limitli', ' with limit'], ['Limit kaynakta yok', 'No limit in source'], ['Doluluk ', 'Utilisation '],
     ['Limitler', 'Limits'], ['Limit verisi bekleniyor', 'Limit data pending'], ['Banka limitleri finans ekibinden alındığında banka banka burada görünecek.', 'Bank limits will appear here, bank by bank, once received from the finance team.'],
-    ['Banka limit listesi', 'Bank limit list'], ['Toplam limit', 'Total limit'], ['Toplam risk (kullanılan)', 'Total risk (used)'], ['Toplam boş limit', 'Total free limit'], [' banka', ' banks'],
+    ['Banka limit listesi', 'Bank limit list'], ['Toplam limit', 'Total limit'], ['Toplam risk (kullanılan)', 'Total risk (used)'], ['Toplam boş limit', 'Total free limit'], [' banka', ' banks'], ['Limitsiz kurum riski (yukarıdaki rakamlar hariç)', 'Risk at institutions without a limit (not in the figures above)'], [' kurum', ' institutions'], [' kurumda risk verisi yok', ' institutions without risk data'],
     [' dolu', ' used'], ['aşım', 'overrun'], ['Aşım (limit üstü risk)', 'Overrun (risk above limit)'], ['kullanılabilir', 'available'], ['Güncel olmayan limit var', 'Outdated limits'],
     [' bankanın limiti eski revizyondan; boş limit rakamı eski olabilir.', ' bank limits are from an old revision; the free-limit figure may be outdated.'],
     ['Boş limit sıralaması', 'Free limit ranking'], ['Bankalar boş limite göre · TL karşılığı', 'Banks by free limit · TL equivalent'], ['Boş limit hesaplanamadı', 'Free limit could not be calculated'], ['Kaynakta risk/limit alanı yok.', 'No risk/limit field in the source.'],

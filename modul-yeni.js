@@ -1325,6 +1325,16 @@
           gr.kpi({ baslik: 'Toplam limit', deger: mn(tLim), birim: L.length + ' kurum · ' + (T.limitli_kurum_adedi != null ? T.limitli_kurum_adedi : L.filter(function (x) { return x.limit_tl != null; }).length) + ' limitli', ikon: 'liste', durum: tLim == null ? 'yok' : null }),
           gr.kpi({ baslik: 'Toplam risk (kullanılan)', deger: mn(tRisk), birim: tLim && tRisk != null ? yuzde(100 * tRisk / tLim) + ' dolu' : '', ikon: 'cubuk', durum: tRisk == null ? 'yok' : null }),
           gr.kpi({ baslik: 'Toplam boş limit', deger: mn(tBos), birim: tBos != null && tBos < 0 ? 'aşım' : 'kullanılabilir', ikon: 'tik', durum: tBos == null ? 'yok' : (tBos < 0 ? 'kritik' : 'iyi') })]));
+         
+        (function () {  
+          var LZ = L.filter(function (x) { return x.limit_tl == null; }), BI = LZ.filter(function (x) { return x.risk_tl != null; }), nY = LZ.length - BI.length;
+          if (!LZ.length) return;
+          var tz = 0; BI.forEach(function (x) { tz += x.risk_tl; });
+          var c = ['Limitsiz kurum riski (yukarıdaki rakamlar hariç)', ': ' + (BI.length ? mn(tz) + ' · ' + BI.length : '—')];
+          if (BI.length) c.push(' kurum');
+          if (nY) c.push(' · ' + nY, ' kurumda risk verisi yok');
+          k.appendChild(h('p', { sinif: 'hz-kaynak kucuk soluk' }, c));
+        })();
         if (bayatSay) k.appendChild(h('div', { sinif: 'bant sari ust-bosluk', role: 'status' }, [h('strong', { metin: 'Güncel olmayan limit var' }), ' — ' + bayatSay + ' bankanın limiti eski revizyondan; boş limit rakamı eski olabilir.']));
         var S = L.slice().sort(function (a, b) { return (b.bos_tl == null ? -Infinity : b.bos_tl) - (a.bos_tl == null ? -Infinity : a.bos_tl); });
         var cub = S.filter(function (x) { return x.bos_tl != null; }).map(function (x) { var neg = x.bos_tl < 0; return { e: bankaAd(x.banka, x.logo, 's'), d: Math.abs(x.bos_tl), renk: neg ? 'var(--kritik)' : 'var(--s1)', etiketDeger: neg ? 'aşım ' + mn(Math.abs(x.bos_tl)) : mn(x.bos_tl), ipucu: [x.banka + ': ' + (neg ? 'aşım ' + mn(Math.abs(x.bos_tl)) : 'boş ' + mn(x.bos_tl)), 'Limit ' + mn(x.limit_tl) + ' · risk ' + mn(x.risk_tl)] }; });

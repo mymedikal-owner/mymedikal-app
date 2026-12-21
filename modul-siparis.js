@@ -269,7 +269,7 @@
       var kol = [
         { ad: 'Sipariş', k: 'no', ciz: function (o) { var a = h('a', { href: '#siparis/siparis/' + encodeURIComponent(o.no), sinif: 'sp-no', metin: o.no, onclick: function (e) { e.stopPropagation(); } }), dt = dtMetin(o); var ust = h('div', { sinif: 'sp-kart-ust' }, [o.musteri ? h('span', { sinif: 'sp-kart-mus', metin: o.musteri }) : null, a]); return h('div', { sinif: 'sp-kart' }, [ust, dt ? h('div', { sinif: 'sp-dt', metin: dt }) : null]); }, csv: function (o) { return o.no; } },
         { ad: 'YK no / Özel', k: 'turetiket', ciz: turEtiket, csv: turEtiket, deger: turEtiket },
-        { ad: 'Ürün', k: 'urunmetin', csv: urunMetin, deger: urunMetin, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: urunMetin(o) }); } },
+        { ad: 'Ürün', k: 'urunmetin', csv: urunMetin, deger: urunMetin, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir sp-urun', metin: urunMetin(o) }); } },
         { ad: 'İhale no (sipariş dosya no)', k: 'ihaleno', csv: function (o) { return ihaleNo(o); }, deger: function (o) { return ihaleNo(o); }, ciz: function (o) { return h('span', { sinif: 'sp-hucre-satir', metin: ihaleNo(o) || 'Bağlı veri yok' }); } },
         { ad: 'İhale tarihi (bağlı veri yok)', k: 'ihaletarih', csv: function () { return ''; }, deger: function () { return ''; }, ciz: function () { return h('span', { sinif: 'sp-hucre-satir', metin: '—' }); } },
         { ad: 'Durum', k: 'durum', deger: function (o) { return o.gecikme_gun ? 'a' + (1000 - o.gecikme_gun) : (o.durum === 'acik' ? 'b' : o.durum === 'tamam' ? 'c' : 'd'); }, ciz: function (o) { var a = MM.acil && MM.acil.rozet(acilNo(o), o.sirket); return a ? h('span', { sinif: 'sp-acil-hucre' }, [rozet(o), a]) : rozet(o); } },

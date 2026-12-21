@@ -389,6 +389,7 @@
       kovaYigin.appendChild(h('div', null, [h('h4', { sinif: 'ms-alt-baslik', metin: s.sirket }), G.yatay(oge, { maks: mx })]));
     });
     govde.appendChild(toplamlar);
+    govde.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Toplamlar brüttür: mahsup bekleyen tahsilat düşülmemiştir. Net tutar Finans ekranında gösterilir.' }));
     govde.appendChild(h('details', { sinif: 'acilir-bolum ms-katla' }, [
       h('summary', null, [h('span', { metin: 'Vade kovaları' }), h('span', { sinif: 'ms-katla-say', metin: y.sirketler.length + ' şirket · ' + kovaSay + ' kova' + (gecmis ? ' · ' + gecmis + ' vadesi geçmiş' : '') + (kritikKova ? ' · 180+ gün: ' + (kritikKalem ? G.say(kritikKalem) + ' kalem' : kritikKova + ' şirkette') : '') })]),
       kovaYigin]));

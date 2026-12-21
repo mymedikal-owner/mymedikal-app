@@ -331,3 +331,4 @@
   #icerik[data-modul="siparis"] .sekme-sira > * { flex: 1 1 auto; white-space: normal; min-height: 44px; }
   #icerik[data-modul="siparis"] .sp-filtre input, #icerik[data-modul="siparis"] .sp-filtre select { min-width: 0; max-width: 100%; }
 }
+@media (min-width: 900px) { .sp-hucre-satir.sp-urun { width: 170px; min-width: 170px; overflow-wrap: break-word; } }

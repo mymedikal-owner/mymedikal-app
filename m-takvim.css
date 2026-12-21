@@ -55,3 +55,4 @@
   .tq-saglik.yesil { display: none; }
   .tq-ana-sekme .cip svg { display: none; }
 }
+@media (max-width: 599px) { .tq-kpi-serit .kpi-baslik { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; } .tq-kpi-serit .kpi-ikon { display: none; } }

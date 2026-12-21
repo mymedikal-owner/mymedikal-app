@@ -16,15 +16,22 @@
   var tarihBicim = new Intl.DateTimeFormat(window.MM_LOC || 'tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   function bossa(n) { return n == null ? '—' : sayi(n); }
 
+   
+  function hatSayim(v) {
+    var r = MM.fabrika.rozetMantik(v, Date.now()), s = { cal: 0, dur: 0, yok: 0, n: r.n };
+    r.hatlar.forEach(function (x) { if (!x.taze || x.durum === 'no_data' || x.durum === 'unknown') s.yok++; else if (x.durum === 'durdu' || x.durum === 'sorunlu') s.dur++; else s.cal++; });
+    return s;
+  }
+
   function ornekMi(d) { return !!(d && ((d.kaynak && d.kaynak.durum === 'ornek') || d.ornek === true)); }
 
    
   var KPI = {};
   KPI.hatlar = function (oz) {
     if (!oz.fab) return null;
-    var d = oz.fab.v, hl = d.hatlar || [], say = function (s) { return hl.filter(function (x) { return x.durum === s; }).length; };
+    var d = oz.fab.v, hs = hatSayim(d);
     var kk = MM.ozet.kompresKarsilastir(oz.fab), dk = MM.yasDk(d.asof), eski = dk == null || dk > (window.MM_AYAR.eskiDk || 15);
-    var o = { baslik: 'Kompres hatları', ikon: 'makineler', deger: say('calisiyor') + ' / ' + hl.length, birim: 'hat çalışıyor', href: '#makineler', durum: (say('durdu') || say('no_data')) ? 'uyari' : (eski ? 'uyari' : null) };
+    var o = { baslik: 'Kompres hatları', ikon: 'makineler', deger: hs.cal + ' / ' + hs.n, birim: 'hat çalışıyor', href: '#makineler', durum: (hs.dur || hs.yok) ? 'uyari' : (eski ? 'uyari' : null) };
     o.yas = dk; o.eski = eski;
     if (kk) {
       var son = kk.l.slice(-14); o.spark = son.map(function (x) { return x.o + x.t; }); o.sparkTahmin = son.map(function (x) { return x.th > 0; });
@@ -34,7 +41,7 @@
       var n = kk.nedenHat;
       o.neden = 'Son tam gün (' + gunEt(kk.son.g) + ') ' + sayi(kk.toplamSon) + ' kompres' + (n && Math.abs(n.f) > 0 ? '; önceki güne göre en büyük fark Hat ' + n.hat + ' (' + (n.f > 0 ? '+' : '−') + sayi(Math.abs(n.f)) + ')' : '') + '.';
     }
-    o.alt = (say('no_data') ? say('no_data') + ' hatta veri yok. ' : '') + (kk && kk.tahminli ? 'Eğilimdeki ○ noktalar tahmin içeren günler.' : '');
+    o.alt = (hs.yok ? hs.yok + ' hatta veri yok. ' : '') + (kk && kk.tahminli ? 'Eğilimdeki ○ noktalar tahmin içeren günler.' : '');
     return o;
   };
   KPI.dokuma = function (oz) {
@@ -119,8 +126,8 @@
     var o, v;
     if (id === 'siparis') { if (!oz.sip) return null; o = oz.sip.o; return { sayi: String((oz.sip.v.siparisler || []).length), birim: 'sipariş', alt: 'açık ' + o.acik + (o.gecikmis ? ' · ▲ ' + o.gecikmis + ' geciken' : ' · gecikme yok'), ton: o.gecikmis ? 'kritik' : null, asof: oz.sip.v.asof }; }
     if (id === 'makineler') {
-      if (!oz.fab) return null; var d = oz.fab.v, hl = d.hatlar || [], say = function (s) { return hl.filter(function (x) { return x.durum === s; }).length; }, dur = say('durdu') + say('no_data');
-      return { sayi: say('calisiyor') + '/' + hl.length, birim: 'hat', alt: dur ? '▼ ' + dur + ' hat durdu/veri yok' : 'tüm hatlar çalışıyor', ton: dur ? 'kritik' : null, asof: d.asof };
+      if (!oz.fab) return null; var d = oz.fab.v, hs = hatSayim(d), dur = hs.dur + hs.yok;
+      return { sayi: hs.cal + '/' + hs.n, birim: 'hat', alt: dur ? '▼ ' + dur + ' hat durdu/veri yok' : 'tüm hatlar çalışıyor', ton: dur ? 'kritik' : null, asof: d.asof };
     }
     if (id === 'kalite') { if (!oz.kal) return null; o = oz.kal.o; return { sayi: String(o.gecti), birim: 'süresi geçen', alt: o.gecti ? '● belge süresi geçti' : (o.k7 ? '● ' + o.k7 + ' belge 7 günde doluyor' : 'süresi geçen yok'), ton: o.gecti ? 'uyari' : null, asof: oz.kal.v.asof }; }
     if (id === 'eldiven') { if (!oz.eld) return null; o = oz.eld.o; return { sayi: String(o.yolda), birim: 'yolda', alt: o.dolan ? '▲ ' + o.dolan + ' serbest süre doldu' : 'bu hafta ' + o.hafta + ' varış', ton: o.dolan ? 'kritik' : null, asof: oz.eld.v.asof }; }
@@ -236,7 +243,7 @@
       var rozetler = [];
       if (km.n >= 3 || acilSay) rozetler.push({ metin: acilSay + ' acil', tur: acilSay > 0 ? 'kritik' : 'iyi' });
       if (dg) rozetler.push({ metin: dg.hastane + ' hastanede DMO gecikmesi', tur: dg.hastane > 0 ? 'kritik' : 'iyi' });
-      if (oz.fab && gorur('makineler')) { var hl = oz.fab.v.hatlar || [], hc = hl.filter(function (x) { return x.durum === 'calisiyor'; }).length; rozetler.push({ metin: hc + ' / ' + hl.length + ' hat çalışıyor', tur: hc < hl.length ? 'uyari' : 'iyi' }); }
+      if (oz.fab && gorur('makineler')) { var hs = hatSayim(oz.fab.v); rozetler.push({ metin: hs.cal + ' / ' + hs.n + ' hat çalışıyor', tur: hs.cal < hs.n ? 'uyari' : 'iyi' }); }
       if (kk.nakliye) rozetler.push({ metin: kk.nakliye.sayi + ' sevkiyat çıkış bekliyor', tur: kk.nakliye.ton === 'kritik' ? 'kritik' : null });
       var kararBaslik = konuSay > 0 ? 'Bugün ' + konuSay + ' konu öncelikli' : (eksikVeri.length ? 'Bazı veriler alınamadı' : 'Bugün öncelikli konu yok');
       govde.appendChild(gr.karar(kararBaslik, eksikVeri.length ? 'Şu an alınamayan veri: ' + eksikVeri.join(', ') : null, rozetler, { ton: (acilSay > 0 || dmoSatir) ? 'kritik' : (konuSay > 0 ? 'uyari' : (eksikVeri.length ? null : 'iyi')) }));

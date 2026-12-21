@@ -22,7 +22,7 @@
     'süresi geçen': 'expired', 'yolda': 'in transit', 'hat': 'lines', 'gecikme yok': 'no delays', 'bekleyen yok': 'none pending', 'süresi geçen yok': 'none expired', 'tüm hatlar çalışıyor': 'all lines running',
      
     'İhaleler': 'Tenders', 'Açık ihaleler ve bizimle ilgili kalemler': 'Open tenders and the items relevant to us', 'Açık ihale': 'Open tenders', 'İlgili kalem': 'Relevant items',
-    '7 gün içinde son tarih': 'Due within 7 days', 'Karar bekleyen': 'Awaiting decision', 'DMO dışı': 'Non-DMO', 'İhale türleri': 'Tender types', 'İlgi filtresi': 'Relevance filter', 'Ürün grubu': 'Product group',
+    '7 gün içinde son tarih': 'Due within 7 days', 'Toplamlar brüttür: mahsup bekleyen tahsilat düşülmemiştir. Net tutar Finans ekranında gösterilir.': 'Totals are gross: unmatched collections are not deducted. The net amount is shown on the Finance screen.', 'ayrıca steril olmayan lot': 'plus non-sterile lots', 'Kurum, İKN, kalem ara': 'Institution, tender no., item', 'Karar bekleyen': 'Awaiting decision', 'DMO dışı': 'Non-DMO', 'İhale türleri': 'Tender types', 'İlgi filtresi': 'Relevance filter', 'Ürün grubu': 'Product group',
     'Yalnız ilgili': 'Relevant only', 'Tümü': 'All', 'Hepsi': 'All', 'Spanç': 'Gauze swab', 'Batın': 'Abdominal pad', 'Gazlı bez': 'Gauze roll', 'Eldiven': 'Gloves', 'Tampon': 'Tampon',
     'Karar aşamasında': 'In decision', 'Satış müdürü işlemde': 'Handled by sales manager', 'Açık': 'Open', 'son tarih bilinmiyor': 'due date unknown', 'miktar yok': 'no quantity',
     'Bir sohbet seçin': 'Select a chat', 'Soldaki listeden bir sohbet açın ya da yeni sohbet başlatın.': 'Open a chat from the list on the left or start a new one.',

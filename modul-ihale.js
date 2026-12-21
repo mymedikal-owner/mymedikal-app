@@ -243,13 +243,13 @@
       ust.appendChild(ozetKap);
        
       function ozetYaz(kayitlar) {
-        var ilgSay = 0, yedi = 0, karar = 0;
+        var ilgSay = 0, yedi = 0, karar = 0, tarihli = kayitlar.filter(function (x) { return kalanGun(x.son_tarih) != null; }).length, yok = kayitlar.length > 0 && !tarihli;
         kayitlar.forEach(function (x) { ilgSay += x.ilgili_kalem || 0; var g = kalanGun(x.son_tarih); if (g != null && g >= 0 && g <= 7) yedi++; if (x.durum === 'karar-bekleniyor') karar++; });
         ozetKap.textContent = '';
         ozetKap.appendChild(G.ozetSerit([
           { baslik: 'Açık ihale', deger: sayiYaz(kayitlar.length), ikon: 'belge' },
           { baslik: 'İlgili kalem', deger: sayiYaz(ilgSay), ikon: 'stok' },
-          { baslik: '7 gün içinde son tarih', deger: sayiYaz(yedi), ikon: 'saat', durum: yedi ? 'uyari' : null },
+          { baslik: '7 gün içinde son tarih', deger: yok ? '—' : sayiYaz(yedi), alt: yok ? 'son tarih bilinmiyor' : '', ikon: 'saat', durum: yedi ? 'uyari' : null },
           { baslik: 'Karar bekleyen', deger: sayiYaz(karar), ikon: 'uyari' }], { en: 4 }));
       }
       var sayDmo = tum.filter(function (x) { return x.bolum === 'dmo'; }).length;
@@ -276,7 +276,7 @@
       }
       var zm = null;
       var aracKutu = G.aracCubugu({
-        arama: { deger: durum.q || '', yerTutucu: 'Kurum, İKN veya kalem ara', degisti: function (q) { clearTimeout(zm); zm = setTimeout(function () { durum.q = q; listeCiz(); }, 120); } },
+        arama: { deger: durum.q || '', yerTutucu: 'Kurum, İKN, kalem ara', degisti: function (q) { clearTimeout(zm); zm = setTimeout(function () { durum.q = q; listeCiz(); }, 120); } },
         cipler: [{ id: 'ilgili', ad: 'Yalnız ilgili', secili: durum.ilgiliYalniz, degisti: function (s) { durum.ilgiliYalniz = s; listeCiz(); } }],
         tarih: { baslik: 'Son tarih', deger: durum.tarih, degisti: function () { listeCiz(); } },
         filtre: { baslik: 'Filtre', temizle: function () { durum.grup = []; listeCiz(); }, gruplar: [{ ad: 'Ürün grubu', coklu: true, secenekler: GRUPLAR, secili: durum.grup, varsayilan: 'hepsi', sec: function (arr) { durum.grup = arr; listeCiz(); } }] }

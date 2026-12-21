@@ -98,7 +98,7 @@
       var dk = MM.yasDk(v.veri_tarihi || v.uretildi), eskiMi = v.eski === true || dk == null || dk > ESKI_DK, o = v.ozet || {};
        
       var kBaslik = o.depoda_lot == null ? T('Depo verisi yok') : G.say(o.depoda_lot) + ' ' + T('lot depoda');
-      var kAlt = null;   
+      var kAlt = o.depoda_ns_lot ? T('ayrıca steril olmayan lot') + ': ' + G.say(o.depoda_ns_lot) : null;   
       var kRozet = [o.kalite_bekleyen_parti == null ? null : { metin: G.say(o.kalite_bekleyen_parti) + ' ' + T('parti kalite kararı bekliyor'), tur: o.kalite_bekleyen_parti ? 'uyari' : 'iyi' }];
       ust.appendChild(h('div', { sinif: 'st-durum-sira' }, [G.tazelik(v.veri_tarihi || v.uretildi, eskiMi ? 'eski' : 'taze'), G.ornekRozet(v)]));
       ust.appendChild(G.karar(kBaslik, kAlt, kRozet, { ton: eskiMi ? 'uyari' : (o.kalite_bekleyen_parti ? 'uyari' : 'iyi') }));

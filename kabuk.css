@@ -82,6 +82,7 @@ kbd { font: inherit; font-size: 11px; border: 1px solid var(--cizgi); border-bot
 .marka img { width: 32px; height: 32px; object-fit: contain; }
 .marka h1 { color: var(--yazi); }
 @media (max-width: 599px) { .marka h1 { display: block; font-size: 15px; } .ara-dugme .ara-metin { display: none; } .ara-dugme { flex: 0 0 auto; margin-left: auto; padding: 0 12px; } .ust-sag { margin-left: 0; } }
+@media (max-width: 599px) { .geri-dugme:not([hidden]) ~ .marka h1 { display: none; } }    
 .acilis { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #f7fafd; transition: opacity .35s; }
 .acilis.gizle { opacity: 0; pointer-events: none; }
 .acilis img { max-width: 62vw; height: auto; }

@@ -1026,6 +1026,15 @@
     'Sunum şu an açılamadı; lütfen sayfayı yenileyin': 'The presentation could not be opened right now; please refresh the page'
   };
   Object.keys(TAM_BANKA).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_BANKA[k]; });
+   
+  var TAM_80182 = { 'Düzeltmeler': 'Corrections', 'Vadesi gelmemiş': 'Not yet due', 'Vade kovaları': 'Maturity buckets', 'Gecikti': 'Overdue' };
+  Object.keys(TAM_80182).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_80182[k]; });
+  REGEX.unshift([/^Açık alacak, vade gününe göre(?: · (\S+) itibarıyla)? · MY ve DAY ayrı gösterilir$/, function (m, t) { return 'Open receivables by due date' + (t ? ' · as of ' + t : '') + ' · MY and DAY shown separately'; }],
+    [/^(MY|DAY) · toplam /, '$1 · total '],
+    [/^(Tamamlanan|Sürüyor|Bekliyor|Gecikti) (\d+)$/, function (m, a, n) { return ({ 'Tamamlanan': 'Completed', 'Sürüyor': 'In progress', 'Bekliyor': 'Pending', 'Gecikti': 'Overdue' })[a] + ' ' + n; }],
+    [/^(\d+) şirket · (\d+) kova(?: · (\d+) vadesi geçmiş)?(?: · 180\+ gün: ([\d.,]+) (kalem|şirkette))?$/, function (m, s, k, g, n, b) { return s + ' companies · ' + k + ' buckets' + (g ? ' · ' + g + ' overdue' : '') + (n ? ' · 180+ days: ' + n + (b === 'kalem' ? ' items' : ' companies') : ''); }],
+    [/Gecikmiş kapanış (\d+) adım/, 'Overdue closing steps: $1'],
+    [/^Sürüm (\d[\d.]*)$/, 'Version $1']);
   REGEX.unshift([/^— (.+)$/, function (m, r) { return '— ' + cevir(r); }],
     [/^(Hastane \/ müşteri|Sipariş|Teslimat \/ irsaliye|Konteyner|Ürün|Tedarikçi|Belge|İhale|Makine) \((\d+)\)$/, function (m, a, n) { return cevir(a) + ' (' + n + ')'; }]);
    

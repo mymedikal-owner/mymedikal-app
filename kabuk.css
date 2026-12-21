@@ -120,3 +120,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .palet-liste .palet-okunuyor { text-align: center; }
 .palet-oge .palet-tur { max-width: 45%; overflow-wrap: anywhere; text-align: right; }
 .palet-oge .palet-ad small { overflow-wrap: anywhere; }
+
+ 
+:root .marka-link { min-width: 44px; }
+:root .ana-ayr-ozet,
+:root .segment-dugme, :root button.cip, :root input.arac-arama, :root button.kpi-ana,
+:root button.mini-dugme, :root .sp-daha-dugme, :root .acilir-bolum > summary { min-height: 44px !important; }
+:root button.mini-dugme, :root button.th-dugme { min-height: 44px !important; min-width: 44px !important; }
+:root button.kpi-i { min-height: 44px !important; min-width: 44px !important; }
+:root .kirinti a { display: inline-flex; align-items: center; min-height: 44px !important; }
+:root a.sp-no { display: inline-flex; align-items: center; min-height: 44px !important; }

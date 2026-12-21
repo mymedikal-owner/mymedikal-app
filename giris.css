@@ -13,3 +13,6 @@
 body.demo-kip { --demo-serit: calc(24px + env(safe-area-inset-top)); padding-top: var(--demo-serit); }
 body.demo-kip .ust { top: var(--demo-serit); padding-top: 0; }
 @media (min-width: 600px) { body.demo-kip .menu { top: calc(var(--ust-yukseklik) + 1px + var(--demo-serit)); height: calc(100vh - var(--ust-yukseklik) - 1px - var(--demo-serit)); } }
+
+ 
+.giris-dugme { min-height: 44px; min-width: 44px; }

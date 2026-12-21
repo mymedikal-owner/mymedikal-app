@@ -377,19 +377,39 @@
   }
 
   var YAS_KOVA = [['Vadesi gelmemiş', 'var(--eksen)'], ['1–30 gün gecikmiş', 'var(--s1)'], ['31–60 gün', 'var(--s1)'], ['61–90 gün', 'var(--uyari)'], ['91–180 gün', 'var(--uyari)'], ['180+ gün', 'var(--kritik)']];
+   
+  function netEkle(basliklar, ipucu) {
+    if (!(window.MM.modulListe || []).some(function (m) { return m.id === 'finans'; })) return;
+    window.MMVeri.oku('finans', 'finans').then(function (r) {
+      var f = r && r.veri, l = f && f.alacak && f.alacak.sirketler, eklenen = 0;
+      if (!l) return;
+      basliklar.forEach(function (b) {
+        var s = b[1], k = l.filter(function (z) { return z.sirket === s.sirket; })[0];
+        if (!k || k.acik_kredi_tl == null || Math.abs(k.toplam_tl - s.toplam_tl) >= 1) return;   
+        b[0].textContent = s.sirket + ' · toplam ' + mn(s.toplam_tl) + ' · net\u00a0' + mn(k.toplam_tl - Math.abs(k.acik_kredi_tl)).replace(/ /g, '\u00a0');
+        eklenen++;
+      });
+      if (eklenen && eklenen === basliklar.length) ipucu.textContent = 'Toplam brüttür; net, mahsup bekleyen tahsilat düşülmüş tutardır (Finans ekranıyla aynı veri).';
+    }).catch(function () {   });
+  }
+
   function yaslandirmaKutusu(v) {
     var y = v.cari_yaslandirma;
     if (!y || !y.sirketler || !y.sirketler.length) return null;
     var govde = h('div', { sinif: 'yigin' }), toplamlar = h('div', null), kovaYigin = h('div', { sinif: 'yigin' }), kovaSay = 0, gecmis = 0, kritikKova = 0, kritikKalem = 0;
+    var basliklar = [];
     y.sirketler.forEach(function (s) {
       var mx = Math.max.apply(null, s.kovalar.map(function (k) { return k.tl || 0; }).concat([1]));
       var oge = s.kovalar.map(function (k, i) { var r = (YAS_KOVA.filter(function (z) { return z[0] === k.ad; })[0] || ['', 'var(--s1)'])[1]; return { e: k.ad, alt: (k.adet != null ? G.say(k.adet) + ' kalem' : null), d: k.tl, renk: r, etiketDeger: mn(k.tl) }; });
       s.kovalar.forEach(function (k) { kovaSay++; if (k.ad !== YAS_KOVA[0][0] && (k.tl || 0) > 0) gecmis++; if (k.ad === YAS_KOVA[5][0] && (k.tl || 0) > 0) { kritikKova++; kritikKalem += (k.adet || 0); } });
-      toplamlar.appendChild(h('h4', { sinif: 'ms-alt-baslik', metin: s.sirket + ' · toplam ' + mn(s.toplam_tl) }));   
+      var bas = h('h4', { sinif: 'ms-alt-baslik', metin: s.sirket + ' · toplam ' + mn(s.toplam_tl) });   
+      basliklar.push([bas, s]); toplamlar.appendChild(bas);
       kovaYigin.appendChild(h('div', null, [h('h4', { sinif: 'ms-alt-baslik', metin: s.sirket }), G.yatay(oge, { maks: mx })]));
     });
     govde.appendChild(toplamlar);
-    govde.appendChild(h('p', { sinif: 'ny-ipucu', metin: 'Toplamlar brüttür: mahsup bekleyen tahsilat düşülmemiştir. Net tutar Finans ekranında gösterilir.' }));
+    var ipucu = h('p', { sinif: 'ny-ipucu', metin: 'Toplamlar brüttür: mahsup bekleyen tahsilat düşülmemiştir. Net tutar Finans ekranında gösterilir.' });
+    govde.appendChild(ipucu);
+    netEkle(basliklar, ipucu);
     govde.appendChild(h('details', { sinif: 'acilir-bolum ms-katla' }, [
       h('summary', null, [h('span', { metin: 'Vade kovaları' }), h('span', { sinif: 'ms-katla-say', metin: y.sirketler.length + ' şirket · ' + kovaSay + ' kova' + (gecmis ? ' · ' + gecmis + ' vadesi geçmiş' : '') + (kritikKova ? ' · 180+ gün: ' + (kritikKalem ? G.say(kritikKalem) + ' kalem' : kritikKova + ' şirkette') : '') })]),
       kovaYigin]));

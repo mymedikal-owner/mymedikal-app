@@ -23,7 +23,7 @@
      
     'İhaleler': 'Tenders', 'Açık ihaleler ve bizimle ilgili kalemler': 'Open tenders and the items relevant to us', 'Açık ihale': 'Open tenders', 'İlgili kalem': 'Relevant items',
     '7 gün içinde son tarih': 'Due within 7 days', 'Toplam brüttür; net, mahsup bekleyen tahsilat düşülmüş tutardır (Finans ekranıyla aynı veri).': 'Total is gross; net is after deducting unmatched collections (same data as the Finance screen).', 'Toplamlar brüttür: mahsup bekleyen tahsilat düşülmemiştir. Net tutar Finans ekranında gösterilir.': 'Totals are gross: unmatched collections are not deducted. The net amount is shown on the Finance screen.', 'ayrıca steril olmayan lot': 'plus non-sterile lots', 'Kurum, İKN, kalem ara': 'Institution, tender no., item', 'Karar bekleyen': 'Awaiting decision', 'DMO dışı': 'Non-DMO', 'İhale türleri': 'Tender types', 'İlgi filtresi': 'Relevance filter', 'Ürün grubu': 'Product group',
-    'Yalnız ilgili': 'Relevant only', 'Tümü': 'All', 'Hepsi': 'All', 'Spanç': 'Gauze swab', 'Batın': 'Abdominal pad', 'Gazlı bez': 'Gauze roll', 'Eldiven': 'Gloves', 'Tampon': 'Tampon',
+    'Tüm sütunlar': 'All columns', 'Kısa liste': 'Short list', 'Yalnız ilgili': 'Relevant only', 'Tümü': 'All', 'Hepsi': 'All', 'Spanç': 'Gauze swab', 'Batın': 'Abdominal pad', 'Gazlı bez': 'Gauze roll', 'Eldiven': 'Gloves', 'Tampon': 'Tampon',
     'Karar aşamasında': 'In decision', 'Satış müdürü işlemde': 'Handled by sales manager', 'Açık': 'Open', 'son tarih bilinmiyor': 'due date unknown', 'miktar yok': 'no quantity',
     'Bir sohbet seçin': 'Select a chat', 'Soldaki listeden bir sohbet açın ya da yeni sohbet başlatın.': 'Open a chat from the list on the left or start a new one.',
     'Merhaba, size nasıl yardımcı olabilirim?': 'Hello, how can I help you?', 'Aşağıya sorunuzu yazın; yanıtı yetkiniz olan bölümlerden hazırlarım.': 'Type your question below; I answer from the sections you have access to.',
@@ -1035,6 +1035,67 @@
     [/^(\d+) şirket · (\d+) kova(?: · (\d+) vadesi geçmiş)?(?: · 180\+ gün: ([\d.,]+) (kalem|şirkette))?$/, function (m, s, k, g, n, b) { return s + ' companies · ' + k + ' buckets' + (g ? ' · ' + g + ' overdue' : '') + (n ? ' · 180+ days: ' + n + (b === 'kalem' ? ' items' : ' companies') : ''); }],
     [/Gecikmiş kapanış (\d+) adım/, 'Overdue closing steps: $1'],
     [/^Sürüm (\d[\d.]*)$/, 'Version $1']);
+   
+  var TAM_80183 = { 'En düşük çıktı': 'Lowest output', 'En düşük onay': 'Lowest approval', 'En çok gecikme': 'Most delayed', 'Sıralama': 'Sort by', 'Tamamlanan': 'Completed',
+    'Tamamlanan hakkında ayrıntı': 'Details: Completed', 'Önizleme: kayıt yapmaz': 'Preview: nothing is saved', 'adet/gün': 'units/day',
+    'Yönetim — MY Medikal': 'Management — MY Medikal', 'Üretim Planı — MY Medikal': 'Production Plan — MY Medikal', 'İhaleler — MY Medikal': 'Tenders — MY Medikal',
+    'Şikâyetler — MY Medikal': 'Complaints — MY Medikal', 'İK — MY Medikal': 'HR — MY Medikal', 'İSG — MY Medikal': 'OHS — MY Medikal', 'Sayfa bulunamadı — MY Medikal': 'Page not found — MY Medikal' };
+  var TAM_CEZA = {
+    'Fatura tarihi {bas} öncesi cezalar listede yok.': 'Penalties for invoices dated before {bas} are excluded.',
+    'Kesilmiş faturadan gelecek': 'Expected from issued invoices', 'Faturalanmamış temlik': 'Uninvoiced assignment',
+    'Temlikler tam dolarsa': 'If assignments are fully used', 'fazla': 'surplus',
+    'Temliklerin tam dolması kesin değildir, iptal edilen siparişler dolmaz.': 'Assignments may not be fully used. Cancelled orders will not be filled.',
+    'Kredi bağı kesinleşmeyen bankalar': 'Banks without a confirmed loan link', 'Taksitli kredi': 'Instalment loan',
+    'Temlik karşılığı kredilerin vadeleri': 'Maturities of loans secured by assigned receivables',
+    'Temlik dışı, yakın vadeli': 'Upcoming maturities unrelated to assignments',
+    'Temlikle bağı kesin değil': 'Link to assignment uncertain',
+    'Bu vadeler 60 gün toplamına ve bize kalana girmez.': 'These maturities are excluded from the 60-day total and our share.',
+    'Bankalardaki diğer krediler bu listede yok.': 'Other bank loans are not listed here.',
+    'Üretim tarihi': 'Report date', 'not': 'note',
+    'Bu veri {gun} günlük, yenilenmedi': 'This data is {gun} days old and has not been refreshed',
+    'Aktarım kaydı bulunamayan ödeme': 'Payment without a transfer record',
+    'Nedeni bilinmeyen {tutar}, diğer kesintinin içindedir.': 'Other deductions include an unexplained amount of {tutar}.',
+    'Aktarım kaydı bulunamayan ödemelerin {tutar} cezası eksiğe katılmadı.': 'Penalties of {tutar} on payments without transfer records were excluded from the shortfall.', 'Kredi no': 'Loan number', 'vadesi geçti': 'overdue',
+    'Bugün ve sonraki 60 gün': 'Today and the next 60 days', 'Diğer vadeler': 'Other maturities',
+    'Banka eksikleri': 'Bank shortfalls', 'Banka verisi alınamadı': 'Bank data could not be loaded',
+    'Banka eksikleri: veri yok': 'Bank shortfalls: no data', 'Banka': 'Bank', 'Tüm bankalar': 'All banks',
+    'Kredi için bize kalan (tahmin)': 'Loan amount we must cover (estimate)',
+    'Kredi borcu': 'Loan balance', "DMO'dan gelecek": 'Expected from DMO', 'Bilinen ceza': 'Known penalty',
+    'Bize kalan': 'Our share', 'Vade': 'Due date', 'Toplam': 'Total', 'Blokeli para düşülürse': 'After deducting blocked funds',
+    'Bu iki tutar birbirine eklenmez.': 'These two amounts must not be added together.',
+    'Gerçekleşen eksik (DMO ödedi)': 'Actual shortfall (DMO paid)', 'Fatura adedi': 'Invoice count',
+    'Fatura tutarı': 'Invoice amount', 'Gecikme cezası': 'Late-delivery penalty', 'Diğer kesinti': 'Other deduction',
+    'Bankaya eksik': 'Bank shortfall', 'Hesaba girmeyenler': 'Excluded items', 'Bağlanamayan faturalar': 'Unmatched invoices',
+    'Hesaba katılmayan sipariş': 'Order not included',
+    'Ceza listesinin başlangıcından önceki faturalardan kesilenler': 'Deductions from invoices predating the penalty list',
+    'Banka notları': 'Bank notes', 'Kredi': 'Loan', 'Kur': 'Exchange rate', 'Temlik listesi': 'Assignment list',
+    'Ödeme bazında faturalar': 'Invoices by payment', 'Ödeme günü': 'Payment date', 'Ödenen': 'Paid',
+    'Aktarım': 'Transfer', 'bankaya aktarım kaydı yok': 'No bank transfer record',
+     'Cezaları göster': 'Show penalties', 'Cezaları gizle': 'Hide penalties', 'Toplam gecikme cezası': 'Total late-delivery penalties', 'kayıt': 'records', 'veri yok': 'no data', 'DMO cezaları: veri yok': 'DMO penalties: no data',
+    'Tutarı bilinenlerin toplamı': 'Total of known amounts', 'Ceza iadeleri düşülmemiştir.': 'Penalty refunds have not been deducted.',
+    'DMO ceza verisi alınamadı': 'DMO penalty data could not be loaded', 'DMO ceza kayıtları': 'DMO penalty records', 'Fatura dönemi': 'Invoice period', 'Veri tarihi': 'Data date', 'Gecikme Cezası Cari Yıl': 'Late-delivery penalty, current year',
+    'kaydın tutarı yok': 'with no amount', 'Fatura tarihi': 'Invoice date', 'Fatura tutarı': 'Invoice amount',
+    'Sipariş no': 'Order no.', 'Fatura no': 'Invoice no.', 'Ceza': 'Penalty', 'Firma': 'Company', 'Neden': 'Reason',
+    'Diğer DMO kesintileri': 'Other DMO deductions', 'toplama dahil değil': 'excluded from the total',
+    'Ceza ve fesih kesintisi': 'Penalty and termination deductions', 'Ceza iadesi': 'Penalty refund',
+    'Listeden erken düşen (toplama dahil değil)': 'Removed early from the list (excluded from the total)',
+    'Ödeme dönemi': 'Payment period', 'Cari Yıl': 'Current year', 'Geçmiş Yıl': 'Previous year',
+    'Gecikme Cezası Geçmiş Yıl': 'Late-delivery penalty, previous year',
+    'Ödeme listesi tarihi': 'Payment list date', 'Sipariş iptalinden gelen ceza ve fesih kesintileri bu toplama dahil değildir.': 'Penalty and termination deductions from cancelled orders are not included in this total.' };
+  REGEX.unshift([/^Daha fazla göster \((\d+) kayıt daha\)$/, 'Show more ($1 remaining)']);
+  Object.keys(TAM_CEZA).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_CEZA[k]; });
+  Object.keys(TAM_80183).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = TAM_80183[k]; });
+  var SAY_80183 = function (n, tekil, cogul) { return n + ' ' + (n === '1' ? tekil : cogul); };
+  REGEX.unshift(
+    [/^(\d+) gün içinde (\d+) belge doluyor; (\d+) kaydın tarihi yok\.$/, function (m, g, b, k) { return SAY_80183(b, 'document expires', 'documents expire') + ' within ' + g + ' days; ' + SAY_80183(k, 'record has', 'records have') + ' no date.'; }],
+    [/^Tamamlanan: (\d+) sipariş — ayrıntıya git$/, function (m, n) { return 'Completed: ' + SAY_80183(n, 'order', 'orders') + ' — view details'; }],
+    [/^(\d+) geciken sipariş — En uzun (\d+) gün — dokunun: listeyi süz$/, function (m, n, g) { return SAY_80183(n, 'late order', 'late orders') + ' — Longest ' + SAY_80183(g, 'day', 'days') + ' — tap to filter the list'; }],
+    [/^(\d+) sipariş — Dokunun: (tüm listeyi göster|yalnız teslimat kaydı olanlar|yalnız fatura kaydı olanlar)$/, function (m, n, a) { return SAY_80183(n, 'order', 'orders') + ' — Tap: ' + ({ 'tüm listeyi göster': 'show the full list', 'yalnız teslimat kaydı olanlar': 'only with a delivery record', 'yalnız fatura kaydı olanlar': 'only with an invoice record' })[a]; }],
+    [/^Açık iş ([\d.,]+) (metre|adet) · günlük ort\. ([\d.,]+)$/, function (m, a, b, o) { return 'Open work ' + a + ' ' + (b === 'metre' ? 'metres' : 'units') + ' · daily avg. ' + o; }],
+    [/^(.+) toplam hedef( hakkında ayrıntı)?$/, function (m, u, a) { return (a ? 'Details: ' : '') + cevir(u) + ' total target'; }],
+    [/^Son 10 iş günü toplamı: (.*)$/, 'Last 10 working days total: $1'],
+    [/^(\d+) sipariş grubu belirsiz: iki grupta da gösterilir\.$/, function (m, n) { return SAY_80183(n, 'order with an unknown group is', 'orders with an unknown group are') + ' shown in both groups.'; }]
+  );
   REGEX.unshift([/^— (.+)$/, function (m, r) { return '— ' + cevir(r); }],
     [/^(Hastane \/ müşteri|Sipariş|Teslimat \/ irsaliye|Konteyner|Ürün|Tedarikçi|Belge|İhale|Makine) \((\d+)\)$/, function (m, a, n) { return cevir(a) + ' (' + n + ')'; }]);
    

@@ -158,6 +158,7 @@
     });
     return gec;
     function uygula(v, zamanAsimi) {
+      if (v && window.MM.gorunumUzak) window.MM.gorunumUzak(v.eski_gorunum === true);   
       var kl = (v && acikListe(v.kapali)) || [], l = v && acikListe(v.acik), ilk = ilkOkuma; ilkOkuma = false;
       var varsayilanaDon = false;
       if (BAYRAK_BEKLE && !zamanAsimi) {   

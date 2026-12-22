@@ -382,3 +382,34 @@ tr.hz-vurgulu td { color: var(--turuncu); font-weight: 650; }
   .icerik .hz .hz-kredi .cip-sira > .cip, .icerik .hz #hz-ay-kirilim .cip-sira > .cip { min-height: 44px; }
   .icerik .hz .hz-sekme + div .hz-xl-ust button { min-height: 44px; }
 }
+ 
+.dmo-ceza > .dugme { margin-bottom: var(--b3, 12px); }
+.dmo-ceza-ozet { display: grid; gap: var(--b2, 8px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin-bottom: var(--b2, 8px); }
+.dmo-ceza .dmo-ceza-ozet > .kart2 { min-width: 0; margin: 0; }
+.dmo-ceza-tl { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 599px) { .dmo-ceza-ozet { grid-template-columns: 1fr 1fr; } .dmo-ceza-ozet > .kart2:first-child { grid-column: 1 / -1; } .dmo-ceza-tl { font-size: 1.05rem; } }
+.dmo-ceza-tarih { margin: 0 0 4px; }
+.dmo-ceza-tl, .dmo-dusen, .dmo-kesinti, .dmo-ceza-tarih { overflow-wrap: anywhere; min-width: 0; }
+
+ 
+.dmo-ceza > .banka-dugme { margin-inline-start: var(--b2, 8px); }
+.dmo-ceza > .dugme { max-width: 100%; white-space: normal; }
+.banka-icerik { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--b3, 12px); overflow-wrap: anywhere; }
+.banka-icerik > .kart2, .banka-icerik .kart2-govde { min-width: 0; margin: 0; }
+.banka-icerik select { max-width: 100%; padding: 8px; color: inherit; background: inherit; border: 1px solid currentColor; border-radius: 6px; }
+.banka-icerik option { color: CanvasText; background: Canvas; }
+.banka-toplam, .banka-bloke { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 599px) {
+  .banka-icerik .tablo td { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .banka-icerik .tablo-kaydir { max-width: 100%; overflow-x: auto; }
+}
+
+.banka-ikili { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; align-items: center; padding: .75rem 0; border-top: 1px solid currentColor; }
+.banka-ikili p { margin: 0; font-variant-numeric: tabular-nums; }
+.banka-ikili strong { display: block; }
+.banka-vade .banka-toplam { padding-block: .75rem; border-bottom: 1px solid currentColor; }
+.banka-eski { padding: .75rem 1rem; border-inline-start: .25rem solid #d97706; background: rgba(217,119,6,.12); }
+.banka-vade section { margin-block: 1rem; padding-top: .75rem; border-top: 1px solid currentColor; }
+.banka-vade h4 { margin: 0; }
+.banka-vade section p { margin: .35rem 0 .75rem; }
+.banka-vade td:last-child { white-space: normal; overflow-wrap: anywhere; }

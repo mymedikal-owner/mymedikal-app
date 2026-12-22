@@ -915,6 +915,11 @@
       catch (e) { if (e && e.kod === 'bulunamadi') return null; throw e; }
       finally { SESSIZ--; }
     },
+     
+    async bayrakHam() {
+      if (kisitli() || !ozelErisim('ayar')) throw hata('giris_gerekli', 'Bu bölüm için erişiminiz yok');
+      return modAl() === 'graph' ? graphOku('ayar', 'moduller', 'ayar') : yerelOku('ayar', 'moduller');
+    },
     async okuHam(modul, dosya, graphModul) {
       var m = modAl();
       if (kisitli() || !ozelErisim(modul) || (graphModul && !ozelErisim(graphModul))) throw hata('giris_gerekli', 'Bu bölüm için erişiminiz yok');   

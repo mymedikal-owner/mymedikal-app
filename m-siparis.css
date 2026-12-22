@@ -61,7 +61,7 @@
   #icerik[data-modul="muhasebe"] .tq-kpi .kpi-baslik { flex: 1 1 100%; overflow: visible; text-overflow: clip; white-space: normal; }
   #icerik[data-modul="muhasebe"] .tq-kpi .kpi-ust .etiket { flex: 0 0 auto; }
    
-  #icerik[data-modul="muhasebe"] .tq-kpi:has(> .ms-fk) { grid-template-columns: minmax(0, 1fr); gap: var(--b2); }
+  #icerik[data-modul="muhasebe"] .tq-kpi:has(> .ms-fk) { grid-template-columns: minmax(0, 1fr); gap: var(--b2); } @supports not selector(:has(*)) { #icerik[data-modul="muhasebe"] .tq-kpi.uyum-h22:where(html.mm-eski-android, html.mm-eski-android *) {  grid-template-columns: minmax(0, 1fr); gap: var(--b2);  } } 
   #icerik[data-modul="muhasebe"] .tq-kpi > .ms-fk { min-width: 0; }
   #icerik[data-modul="muhasebe"] .tq-kpi > .ms-fk .kpi-sayi { font-size: 28px; }
 }
@@ -144,7 +144,7 @@
   #icerik[data-modul="siparis"] .ozet-serit-ana .kpi-ust { padding-right: 0; }
   #icerik[data-modul="siparis"] .ozet-serit-ana .kpi-deger small { display: none; }
   #icerik[data-modul="siparis"] .ozet-serit-ana .kpi-i { width: 24px; height: 24px; top: auto; bottom: 0; right: 0; }
-  #icerik[data-modul="dmo"] .kirinti:not(:has(a ~ a)) { display: none; }
+  #icerik[data-modul="dmo"] .kirinti:not(:has(a ~ a)) { display: none; } @supports not selector(:has(*)) { #icerik[data-modul="dmo"] .kirinti:not(:where(.uyum-h23):is(*,a ~ a)):where(html.mm-eski-android, html.mm-eski-android *) {  display: none;  } } 
   #icerik[data-modul="dmo"] .ozet-serit .kpi-ust { padding-right: 0; min-height: 0; }
   #icerik[data-modul="dmo"] .ozet-serit .kpi-ana { padding-block: 6px; }
   #icerik[data-modul="dmo"] .dm-ayr-tek { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }    
@@ -166,7 +166,7 @@
   #icerik[data-modul="nakliye"] .tq-liste .tq-kart-tel .tq-rg { grid-area: rg; justify-self: end; }
   #icerik[data-modul="nakliye"] .tq-liste .tq-kart-tel .tq-rk { grid-area: rk; justify-self: end; }
    
-  #icerik[data-modul="sikayet"] .kirinti:not(:has(a ~ a)) { display: none; }
+  #icerik[data-modul="sikayet"] .kirinti:not(:has(a ~ a)) { display: none; } @supports not selector(:has(*)) { #icerik[data-modul="sikayet"] .kirinti:not(:where(.uyum-h24):is(*,a ~ a)):where(html.mm-eski-android, html.mm-eski-android *) {  display: none;  } } 
   #icerik[data-modul="sikayet"] .kart2 { padding: 10px 12px; }
   #icerik[data-modul="sikayet"] .kart2-ust > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   #icerik[data-modul="sikayet"] .s41-satir { padding-block: 4px; }
@@ -261,7 +261,7 @@
 #icerik[data-modul="muhasebe"] .tazelik.taze-birlesik { margin-bottom: 4px; }
 #icerik[data-modul="muhasebe"] .ara-kutu { margin-bottom: 6px; }
 #icerik[data-modul="muhasebe"] .tq-kpi .kpi .kpi-ana { padding: 6px 8px; }
-#icerik[data-modul="siparis"] .kirinti:not(:has(a ~ a)) { display: none; }    
+#icerik[data-modul="siparis"] .kirinti:not(:has(a ~ a)) { display: none; } @supports not selector(:has(*)) { #icerik[data-modul="siparis"] .kirinti:not(:where(.uyum-h25):is(*,a ~ a)):where(html.mm-eski-android, html.mm-eski-android *) {  display: none;  } }     
 }
 
  

@@ -83,3 +83,286 @@
   });
   if (document.body) izle(); else document.addEventListener('DOMContentLoaded', izle);
 })();
+ 
+;(function uygula(liste) {
+  if (!document.documentElement.classList.contains('mm-eski-android') ||
+      (typeof CSS!=='undefined' && CSS.supports && CSS.supports('selector(:has(*))'))) return;
+  const isaret='data-mm-uyum-konu';
+  let bekliyor=false;
+  function tara() {
+    bekliyor=false;
+    for (const [sec,args,ad] of liste) {
+      const adaylar=new Set(document.querySelectorAll(sec));
+      for (const el of document.querySelectorAll('.'+ad)) {
+        if (!adaylar.has(el)) el.classList.remove(ad);
+      }
+      for (const el of adaylar) {
+        const eski=el.getAttribute(isaret);
+        el.setAttribute(isaret,ad);
+        try {
+          const varMi=args.some(arg=>document.querySelector('['+isaret+'="'+ad+'"] '+arg));
+          if (el.classList.contains(ad)!==varMi) el.classList.toggle(ad,varMi);
+        } finally {
+          if (eski===null) el.removeAttribute(isaret);
+          else el.setAttribute(isaret,eski);
+        }
+      }
+    }
+    gozlem.takeRecords();
+  }
+  const gozlem=new MutationObserver(()=>{
+    if (!bekliyor) {
+      bekliyor=true;
+      requestAnimationFrame(tara);
+    }
+  });
+  gozlem.observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  tara();
+})([
+  [
+    ".icerik > :not(.mk-sayfa) table.tablo-siralanir tr:not(.acik)",
+    [
+      "td[colspan]"
+    ],
+    "uyum-h1"
+  ],
+  [
+    ".sekmeler",
+    [
+      ".sekme-sira"
+    ],
+    "uyum-h2"
+  ],
+  [
+    ".icerik",
+    [
+      ".eld-harita-cerceve"
+    ],
+    "uyum-h3"
+  ],
+  [
+    "html",
+    [
+      ".ms-ekran-sohbet"
+    ],
+    "uyum-h4"
+  ],
+  [
+    "body",
+    [
+      ".ms-ekran-sohbet"
+    ],
+    "uyum-h5"
+  ],
+  [
+    "body",
+    [
+      ".asistan-sayfa"
+    ],
+    "uyum-h6"
+  ],
+  [
+    "body",
+    [
+      ".asistan-sayfa"
+    ],
+    "uyum-h7"
+  ],
+  [
+    "html",
+    [
+      ".asistan-ms"
+    ],
+    "uyum-h8"
+  ],
+  [
+    "body",
+    [
+      ".asistan-ms"
+    ],
+    "uyum-h9"
+  ],
+  [
+    ".icerik",
+    [
+      ".ms-bolme"
+    ],
+    "uyum-h10"
+  ],
+  [
+    ".icerik",
+    [
+      ".asistan-sayfa"
+    ],
+    "uyum-h11"
+  ],
+  [
+    ".ms-karsi",
+    [
+      "+ .ms-karsi"
+    ],
+    "uyum-h12"
+  ],
+  [
+    ".ms-ben",
+    [
+      "+ .ms-ben"
+    ],
+    "uyum-h13"
+  ],
+  [
+    ".ms-karsi",
+    [
+      "+ .ms-karsi"
+    ],
+    "uyum-h14"
+  ],
+  [
+    ".ms-ben",
+    [
+      "+ .ms-ben"
+    ],
+    "uyum-h15"
+  ],
+  [
+    "body",
+    [
+      ".ms-kok.ms-ekran-liste:not(.ms-sol-bolme)"
+    ],
+    "uyum-h16"
+  ],
+  [
+    ".ms-m > .ms-metin",
+    [
+      "+ .ms-meta"
+    ],
+    "uyum-h17"
+  ],
+  [
+    ".ms-ben > .ms-metin",
+    [
+      "+ .ms-meta"
+    ],
+    "uyum-h18"
+  ],
+  [
+    ".ms-m",
+    [
+      ".ms-meta .ms-etiket-duz"
+    ],
+    "uyum-h19"
+  ],
+  [
+    ".ms-m.uyum-h19.uyum-h19 > .ms-metin",
+    [
+      "+ .ms-meta"
+    ],
+    "uyum-h20"
+  ],
+  [
+    ".ms-m-emoji > .ms-metin",
+    [
+      "+ .ms-meta"
+    ],
+    "uyum-h21"
+  ],
+  [
+    "#icerik[data-modul=\"muhasebe\"] .tq-kpi",
+    [
+      "> .ms-fk"
+    ],
+    "uyum-h22"
+  ],
+  [
+    "#icerik[data-modul=\"dmo\"] .kirinti",
+    [
+      "a ~ a"
+    ],
+    "uyum-h23"
+  ],
+  [
+    "#icerik[data-modul=\"sikayet\"] .kirinti",
+    [
+      "a ~ a"
+    ],
+    "uyum-h24"
+  ],
+  [
+    "#icerik[data-modul=\"siparis\"] .kirinti",
+    [
+      "a ~ a"
+    ],
+    "uyum-h25"
+  ],
+  [
+    ".fin-ust",
+    [
+      "+ div > .hz-bsatir-etkin"
+    ],
+    "uyum-h26"
+  ],
+  [
+    ".hz-bh",
+    [
+      ".hz-kredi-banka-durum"
+    ],
+    "uyum-h27"
+  ],
+  [
+    ".icerik .hz .iki-kolon",
+    [
+      "> .hz-acilir-kart + .hz-acilir-kart"
+    ],
+    "uyum-h28"
+  ],
+  [
+    ".icerik .hz .iki-kolon",
+    [
+      "> .hz-acilir-kart + .hz-acilir-kart"
+    ],
+    "uyum-h29"
+  ],
+  [
+    ".yg #icerik[data-modul=\"dmo\"] .dm-pn-kart .dm-mk-oranlar.kucuk",
+    [
+      ".dm-mk-oran:only-child"
+    ],
+    "uyum-h30"
+  ],
+  [
+    ".yg #icerik[data-modul=\"dmo-nakliyat\"] .dn-ihale",
+    [
+      ".dn-kalan.gec"
+    ],
+    "uyum-h31"
+  ],
+  [
+    ".yg #icerik[data-modul=\"dmo-nakliyat\"] .dn-ihale",
+    [
+      ".dn-kalan.yakin"
+    ],
+    "uyum-h32"
+  ],
+  [
+    ".yg #icerik[data-modul=\"makineler\"] section.me-ek > div.me-ek:first-child > .kart2",
+    [
+      ".me-canli"
+    ],
+    "uyum-h33"
+  ],
+  [
+    ".yg #icerik[data-modul=\"makineler\"] section.me-ek > div.me-ek:first-child > .kart2",
+    [
+      ".me-canli"
+    ],
+    "uyum-h34"
+  ],
+  [
+    ".yg #icerik:is([data-modul=\"dmo\"],[data-modul=\"siparis\"],[data-modul=\"nakliye\"],[data-modul=\"dmo-nakliyat\"],[data-modul=\"makineler\"]) .kpi",
+    [
+      ".kpi-i"
+    ],
+    "uyum-h35"
+  ]
+]);
+ 

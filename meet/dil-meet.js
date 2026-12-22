@@ -1,3 +1,14 @@
+ 
+(function () {
+  try {
+    var ua = navigator.userAgent || '';
+    if (!/\bAndroid\b/i.test(ua) || /iPhone|iPad|iPod|Macintosh|Mac OS X|Windows NT/i.test(ua)) return;
+    if (typeof CSS === 'undefined' || !CSS.supports || !CSS.supports('(background: color-mix(in srgb, red 50%, blue))') ||
+        !CSS.supports('(height: 100dvh)') || !CSS.supports('selector(:has(*))')) {
+      document.documentElement.classList.add('mm-eski-android');
+    }
+  } catch (e) { }
+})();
 
 
 

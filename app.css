@@ -162,7 +162,7 @@ table.tablo { border-collapse: collapse; width: 100%; font-size: 13px; font-vari
 .eld-ayrinti-hucre { white-space: normal !important; text-align: left !important; }
 .eld-harita-kart { padding: 8px; }
 .eld-harita { width: 100%; height: auto; display: block; }
-.eld-harita .su, .eld-harita .su-ic { fill: color-mix(in srgb, var(--vurgu) 12%, var(--yuzey)); } .eld-harita .kara { fill: var(--yuzey2); stroke: var(--cizgi); stroke-width: 1; } .eld-harita .su-ic { stroke: var(--cizgi); }
+.eld-harita .su, .eld-harita .su-ic { fill: color-mix(in srgb, var(--vurgu) 12%, var(--yuzey)); } @supports not (background: color-mix(in srgb, red 50%, blue)) { .eld-harita .su:where(html.mm-eski-android, html.mm-eski-android *), .eld-harita .su-ic:where(html.mm-eski-android, html.mm-eski-android *) { fill: var(--yuzey); } }  .eld-harita .kara { fill: var(--yuzey2); stroke: var(--cizgi); stroke-width: 1; } .eld-harita .su-ic { stroke: var(--cizgi); }
 .eld-harita .kilavuz { stroke: var(--soluk); stroke-width: 1; } .eld-harita text.kume { font-weight: 600; }
 .eld-cipler { display: flex; flex-wrap: wrap; gap: 6px; } .eld-cip { border: 1px solid var(--cizgi); background: var(--yuzey); border-radius: 14px; padding: 2px 10px; font-size: 13px; } .eld-cip.risk { border-color: var(--kirmizi); color: var(--kirmizi); }
 .eld-harita .izgara { stroke: var(--cizgi); stroke-width: .5; stroke-dasharray: 3 4; opacity: .7; }
@@ -186,7 +186,7 @@ table.tablo { border-collapse: collapse; width: 100%; font-size: 13px; font-vari
 .diger-surum { padding: 6px 10px 2px; font-size: 11px; color: var(--soluk, #8a8f98); text-align: right; }
 .rol-satir { margin: 0 0 8px; font-size: 13px; color: var(--soluk, #8a8f98); }
 .diger-sheet.kayar::after { content: ''; position: sticky; bottom: -6px; display: block; height: 22px; margin: 0 -6px -6px; background: linear-gradient(to bottom, transparent, var(--yuzey) 80%); pointer-events: none; }    
-.diger-sheet { max-height: calc(100vh - var(--alt-yukseklik) - env(safe-area-inset-bottom) - 80px); max-height: calc(100dvh - var(--alt-yukseklik) - env(safe-area-inset-bottom) - 80px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.diger-sheet { max-height: calc(100vh - var(--alt-yukseklik) - env(safe-area-inset-bottom) - 80px); max-height: calc(100dvh - var(--alt-yukseklik) - env(safe-area-inset-bottom) - 80px); overflow-y: auto; -webkit-overflow-scrolling: touch; } @supports not (height: 100dvh) { .diger-sheet:where(html.mm-eski-android, html.mm-eski-android *) { max-height: calc(100vh - var(--alt-yukseklik) - env(safe-area-inset-bottom) - 80px); } } 
 .diger-sheet .menu-oge { flex-direction: row; justify-content: flex-start; gap: 12px; height: 44px; padding: 0 12px; font-size: 14.5px; border-radius: 8px; flex: none; }
 .diger-sheet .menu-oge .rozet { display: inline; margin-left: auto; font-size: 11px; color: var(--soluk); border: 1px solid var(--cizgi); border-radius: 10px; padding: 0 7px; }
 .diger-sheet .menu-oge.secili { background: var(--yuzey2); }

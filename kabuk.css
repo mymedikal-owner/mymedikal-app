@@ -1,6 +1,6 @@
  
 .sakin *, .sakin *::before, .sakin *::after { animation: none !important; transition: none !important; }
-.ust { gap: var(--b2); height: var(--ust-yukseklik); padding-top: env(safe-area-inset-top); box-sizing: content-box; padding-left: var(--b4); padding-right: var(--b4); padding-bottom: 0; background: color-mix(in srgb, var(--yuzey) 92%, transparent); backdrop-filter: saturate(1.4) blur(8px); }
+.ust { gap: var(--b2); height: var(--ust-yukseklik); padding-top: env(safe-area-inset-top); box-sizing: content-box; padding-left: var(--b4); padding-right: var(--b4); padding-bottom: 0; background: color-mix(in srgb, var(--yuzey) 92%, transparent); backdrop-filter: saturate(1.4) blur(8px); } @supports not (background: color-mix(in srgb, red 50%, blue)) { .ust:where(html.mm-eski-android, html.mm-eski-android *) { background: var(--yuzey); } } 
 .marka h1 { font-size: var(--t-l); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 .marka { margin-right: 0; flex: 0 0 auto; }
 .ust-sag { display: flex; gap: 6px; flex: 0 0 auto; margin-left: auto; align-items: center; }
@@ -108,7 +108,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .veri-tarihi { font-size: var(--t-xs); color: var(--soluk); margin: 0 0 var(--b2); }
 .veri-tarihi.eski { color: var(--sari); font-weight: 600; }
  
-.kabuk { min-height: 100vh; min-height: 100dvh; }
+.kabuk { min-height: 100vh; min-height: 100dvh; } @supports not (height: 100dvh) { .kabuk:where(html.mm-eski-android, html.mm-eski-android *) { min-height: 100vh; } } 
 .menu { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 .icerik { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 @media (min-width: 600px) { .menu { padding-left: max(8px, env(safe-area-inset-left)); padding-right: 8px; padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); } .icerik { padding-left: max(28px, env(safe-area-inset-left)); padding-right: max(28px, env(safe-area-inset-right)); } }

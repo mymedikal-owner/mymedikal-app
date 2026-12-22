@@ -88,7 +88,7 @@
 .ms-bilgi-altyazi { display: block; margin-top: 2px; font-size: 13px; color: var(--ms-saat); }
 
  
-.ms-liste { display: flex; flex-direction: column; max-height: calc(100dvh - 260px); overflow-y: auto; min-width: 0; }
+.ms-liste { display: flex; flex-direction: column; max-height: calc(100dvh - 260px); overflow-y: auto; min-width: 0; } @supports not (height: 100dvh) { .ms-liste:where(html.mm-eski-android, html.mm-eski-android *) { max-height: calc(100vh - 260px); } } 
 .ms-kisi { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; min-width: 0; min-height: 60px; padding: 6px 2px; text-align: left; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 16px; }
 .ms-kisi:active { background: var(--yuzey2, rgba(0, 0, 0, .05)); }
 .ms-kisi-ad { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -107,10 +107,10 @@ body.ms-tam .ust, body.ms-tam .menu { display: none; }
 body.ms-tam .kabuk { padding-bottom: 0; }
 body.ms-tam .icerik { padding: 0; }
 body.ms-tam .icerik::after { display: none; }
-html:has(.ms-ekran-sohbet), body:has(.ms-ekran-sohbet) { overflow: hidden; overscroll-behavior: none; }
+html:has(.ms-ekran-sohbet), body:has(.ms-ekran-sohbet) { overflow: hidden; overscroll-behavior: none; } @supports not selector(:has(*)) { html.uyum-h4:where(html.mm-eski-android, html.mm-eski-android *), body.uyum-h5:where(html.mm-eski-android, html.mm-eski-android *) {  overflow: hidden; overscroll-behavior: none;  } } 
 body.ms-tam .kabuk { min-height: 0; }
-.ms-ekran-kisi, .ms-ekran-bilgi { box-sizing: border-box; padding: calc(8px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; }
-.ms-ekran-bilgi { box-sizing: border-box; height: 100vh; height: 100dvh; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.ms-ekran-kisi, .ms-ekran-bilgi { box-sizing: border-box; padding: calc(8px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; } @supports not (height: 100dvh) { .ms-ekran-kisi:where(html.mm-eski-android, html.mm-eski-android *), .ms-ekran-bilgi:where(html.mm-eski-android, html.mm-eski-android *) { min-height: 100vh; } } 
+.ms-ekran-bilgi { box-sizing: border-box; height: 100vh; height: 100dvh; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; } @supports not (height: 100dvh) { .ms-ekran-bilgi:where(html.mm-eski-android, html.mm-eski-android *) { height: 100vh; } } 
 .ms-ekran-liste { padding-top: 0; }
 
  
@@ -159,9 +159,9 @@ body.ms-tam .kabuk { min-height: 0; }
   .asistan-sayfa.ms-ekran-sohbet { top: var(--ms-ust, 0px); bottom: auto; height: var(--ms-vh, 100vh); z-index: 7; overflow-x: clip; max-width: 100%; display: flex; flex-direction: column; }
   @supports (height: 100dvh) { .asistan-sayfa.ms-ekran-sohbet { height: var(--ms-vh, 100dvh); } }
   .asistan-sayfa .ms-sohbet-ust { padding-top: calc(6px + env(safe-area-inset-top)); }
-  body:has(.asistan-sayfa) .ust, body:has(.asistan-sayfa) .menu { visibility: hidden; }    
+  body:has(.asistan-sayfa) .ust, body:has(.asistan-sayfa) .menu { visibility: hidden; } @supports not selector(:has(*)) { body.uyum-h6 .ust:where(html.mm-eski-android, html.mm-eski-android *), body.uyum-h7 .menu:where(html.mm-eski-android, html.mm-eski-android *) {  visibility: hidden;  } }     
 }
-html:has(.asistan-ms), body:has(.asistan-ms) { background: var(--ms-sohbet-zemin); }
+html:has(.asistan-ms), body:has(.asistan-ms) { background: var(--ms-sohbet-zemin); } @supports not selector(:has(*)) { html.uyum-h8:where(html.mm-eski-android, html.mm-eski-android *), body.uyum-h9:where(html.mm-eski-android, html.mm-eski-android *) {  background: var(--ms-sohbet-zemin);  } } 
 .asistan-ms { display: flex; flex-direction: column; min-height: 0; overflow: hidden; box-sizing: border-box; }
  
 .ms-kok, .asistan-ms { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -181,7 +181,7 @@ body.ms-klavye .asistan-ms .sohbet-giris { padding-bottom: 6px; }
 .ana-talk-kart strong { font-weight: 600; }
 .ana-talk-sayi { min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: #d93025; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 @media (min-width: 600px) {
-  .asistan-sayfa.ms-ekran-sohbet { position: relative; top: auto; left: auto; right: auto; height: calc(100dvh - var(--ust-yukseklik) - 48px); z-index: auto; }
+  .asistan-sayfa.ms-ekran-sohbet { position: relative; top: auto; left: auto; right: auto; height: calc(100dvh - var(--ust-yukseklik) - 48px); z-index: auto; } @supports not (height: 100dvh) { .asistan-sayfa.ms-ekran-sohbet:where(html.mm-eski-android, html.mm-eski-android *) { height: calc(100vh - var(--ust-yukseklik) - 48px); } } 
 }
 .asistan-kaynak { flex: none; margin: 0; padding: 4px 12px; font-size: 11.5px; text-align: center; background: var(--yuzey, #fff); border-bottom: 1px solid var(--ms-ince); overflow-wrap: anywhere; }
 .asistan-ms .sohbet { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 0; min-width: 0; }
@@ -275,9 +275,9 @@ body.ms-klavye .ms-alt { padding-bottom: 6px; }
 .ms-bos-sag strong { display: block; font-size: 18px; font-weight: 500; margin-bottom: 6px; color: var(--ms-karsi-yazi); }
 .ms-bos-sag p { margin: 0; }
 @media (min-width: 600px) and (min-height: 500px) {
-  .icerik:has(.ms-bolme), .icerik:has(.asistan-sayfa) { max-width: none; }
+  .icerik:has(.ms-bolme), .icerik:has(.asistan-sayfa) { max-width: none; } @supports not selector(:has(*)) { .icerik.uyum-h10:where(html.mm-eski-android, html.mm-eski-android *), .icerik.uyum-h11:where(html.mm-eski-android, html.mm-eski-android *) {  max-width: none;  } } 
    
-  .ms-bolme { display: flex; width: 100%; height: calc(100dvh - var(--ust-yukseklik) - 48px); min-height: 420px; border: 1px solid var(--ms-ince); border-radius: 12px; overflow: hidden; background: var(--ms-sohbet-zemin); }
+  .ms-bolme { display: flex; width: 100%; height: calc(100dvh - var(--ust-yukseklik) - 48px); min-height: 420px; border: 1px solid var(--ms-ince); border-radius: 12px; overflow: hidden; background: var(--ms-sohbet-zemin); } @supports not (height: 100dvh) { .ms-bolme:where(html.mm-eski-android, html.mm-eski-android *) { height: calc(100vh - var(--ust-yukseklik) - 48px); } } 
   .ms-bolme > .ms-kok.ms-sol-bolme { order: -1; display: flex; flex: 0 0 clamp(320px, 30%, 440px); width: auto; max-width: none; margin: 0; padding: 0 14px 8px; box-sizing: border-box; overflow-y: auto; overflow-x: clip; border-right: 1px solid var(--ms-ince); background: var(--yuzey, #fff); }
   .ms-bolme > .ms-kok:not(.ms-sol-bolme) { flex: 1 1 auto; width: auto; max-width: none; margin: 0; min-width: 0; height: 100%; box-sizing: border-box; }
   .ms-bolme .ms-ekran-sohbet { position: relative; top: auto; left: auto; right: auto; bottom: auto; height: 100%; max-width: none; margin: 0; z-index: auto; }
@@ -332,7 +332,7 @@ body.ms-klavye .ms-alt { padding-bottom: 6px; }
 .ms-bahis-liste { flex: none; display: flex; flex-direction: column; max-height: 240px; overflow-y: auto; background: var(--ms-karsi-zemin); color: var(--ms-karsi-yazi); border-top: 1px solid var(--ms-ince); }
 .ms-bahis-oge { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px; text-align: left; font-size: 16px; border: 0; background: transparent; color: inherit; }
 .ms-bahis-oge:active, .ms-bahis-oge:hover { background: var(--ms-arama-zemin); }
-.ms-ilet-liste, .ms-bilgi-liste { max-height: 50vh; max-height: 50dvh; overflow-y: auto; display: flex; flex-direction: column; }
+.ms-ilet-liste, .ms-bilgi-liste { max-height: 50vh; max-height: 50dvh; overflow-y: auto; display: flex; flex-direction: column; } @supports not (height: 100dvh) { .ms-ilet-liste:where(html.mm-eski-android, html.mm-eski-android *), .ms-bilgi-liste:where(html.mm-eski-android, html.mm-eski-android *) { max-height: 50vh; } } 
 .ms-ilet-satir { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; text-align: left; font-size: 16px; border: 0; border-radius: 8px; background: transparent; color: inherit; }
 .ms-isaret-kutu { flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ms-saat); border-radius: 50%; }
 .ms-ilet-sec .ms-isaret-kutu { border-color: var(--ms-yesil); background: var(--ms-yesil); box-shadow: inset 0 0 0 3px var(--ms-karsi-zemin); }
@@ -424,19 +424,19 @@ body.ms-klavye .ms-alt { padding-bottom: 6px; }
 .ms-bolme .ms-m { max-width: min(75%, 680px); }
 .ms-karsi { border-radius: 10px 10px 10px 2px; }
 .ms-ben { border-radius: 10px 10px 2px 10px; }
-.ms-karsi:has(+ .ms-karsi) { border-bottom-left-radius: 10px; }
-.ms-ben:has(+ .ms-ben) { border-bottom-right-radius: 10px; }
+.ms-karsi:has(+ .ms-karsi) { border-bottom-left-radius: 10px; } @supports not selector(:has(*)) { .ms-karsi.uyum-h12:where(html.mm-eski-android, html.mm-eski-android *) {  border-bottom-left-radius: 10px;  } } 
+.ms-ben:has(+ .ms-ben) { border-bottom-right-radius: 10px; } @supports not selector(:has(*)) { .ms-ben.uyum-h13:where(html.mm-eski-android, html.mm-eski-android *) {  border-bottom-right-radius: 10px;  } } 
 .ms-karsi::before, .ms-ben::before { top: auto; bottom: 0; }
 .ms-karsi::before { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .ms-ben::before { clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .ms-karsi + .ms-karsi::before, .ms-ben + .ms-ben::before { display: block; }
-.ms-karsi:has(+ .ms-karsi)::before, .ms-ben:has(+ .ms-ben)::before { display: none; }
+.ms-karsi:has(+ .ms-karsi)::before, .ms-ben:has(+ .ms-ben)::before { display: none; } @supports not selector(:has(*)) { .ms-karsi.uyum-h14:where(html.mm-eski-android, html.mm-eski-android *)::before, .ms-ben.uyum-h15:where(html.mm-eski-android, html.mm-eski-android *)::before {  display: none;  } } 
 
  
  
  
 @media (max-width: 599px), (max-height: 499px) {
-  body:has(.ms-kok.ms-ekran-liste:not(.ms-sol-bolme)) .ust { display: none; }
+  body:has(.ms-kok.ms-ekran-liste:not(.ms-sol-bolme)) .ust { display: none; } @supports not selector(:has(*)) { body:where(.uyum-h16):is(*,.ms-kok.ms-ekran-liste:not(.ms-sol-bolme)) .ust:where(html.mm-eski-android, html.mm-eski-android *) {  display: none;  } } 
   .ms-kok.ms-ekran-liste:not(.ms-sol-bolme) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: calc(env(safe-area-inset-top) + 6px); }
   .ms-kok.ms-ekran-liste:not(.ms-sol-bolme) > * { grid-column: 1 / -1; }
   .ms-kok.ms-ekran-liste:not(.ms-sol-bolme) > .ms-buyuk-baslik { grid-column: 1; grid-row: 1; margin: 0; font-size: 26px; }
@@ -445,8 +445,8 @@ body.ms-klavye .ms-alt { padding-bottom: 6px; }
 }
  
 .ms-gon-dugme { color: var(--gon, inherit); }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .ms-gon-dugme { color: color-mix(in srgb, var(--gon, #ffffff) 45%, #ffffff); } }
-:root[data-tema="koyu"] .ms-gon-dugme { color: color-mix(in srgb, var(--gon, #ffffff) 45%, #ffffff); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .ms-gon-dugme { color: color-mix(in srgb, var(--gon, #ffffff) 45%, #ffffff); } @supports not (background: color-mix(in srgb, red 50%, blue)) { :root:not([data-tema="acik"]) .ms-gon-dugme:where(html.mm-eski-android, html.mm-eski-android *) { color: #ffffff; } }  }
+:root[data-tema="koyu"] .ms-gon-dugme { color: color-mix(in srgb, var(--gon, #ffffff) 45%, #ffffff); } @supports not (background: color-mix(in srgb, red 50%, blue)) { :root[data-tema="koyu"] .ms-gon-dugme:where(html.mm-eski-android, html.mm-eski-android *) { color: #ffffff; } } 
  
 .ms-kart-dosya { display: inline-flex; align-items: center; gap: 10px; min-width: 180px; background: rgba(127, 127, 127, .10); border-color: var(--ms-ince); }
 .ms-kart-dosya > svg { flex: none; color: var(--ms-yesil); }
@@ -488,9 +488,9 @@ body.ms-klavye .ms-alt { padding-bottom: 6px; }
 .ms-asagi-n { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px; background: var(--ms-yesil); color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
  
 .ms-m { touch-action: pan-y; }
-.ms-m > .ms-metin:has(+ .ms-meta)::after { content: ""; display: inline-block; width: 40px; height: 1px; }
-.ms-ben > .ms-metin:has(+ .ms-meta)::after { width: 62px; }
-.ms-m:has(.ms-meta .ms-etiket-duz) > .ms-metin:has(+ .ms-meta)::after { width: 100px; }
+.ms-m > .ms-metin:has(+ .ms-meta)::after { content: ""; display: inline-block; width: 40px; height: 1px; } @supports not selector(:has(*)) { .ms-m > .ms-metin.uyum-h17:where(html.mm-eski-android, html.mm-eski-android *)::after {  content: ""; display: inline-block; width: 40px; height: 1px;  } } 
+.ms-ben > .ms-metin:has(+ .ms-meta)::after { width: 62px; } @supports not selector(:has(*)) { .ms-ben > .ms-metin.uyum-h18:where(html.mm-eski-android, html.mm-eski-android *)::after {  width: 62px;  } } 
+.ms-m:has(.ms-meta .ms-etiket-duz) > .ms-metin:has(+ .ms-meta)::after { width: 100px; } @supports not selector(:has(*)) { .ms-m.uyum-h19.uyum-h19 > .ms-metin.uyum-h20:where(html.mm-eski-android, html.mm-eski-android *)::after {  width: 100px;  } } 
 .ms-m > .ms-metin + .ms-meta { float: right; margin: -16px 0 0 6px; position: relative; }
  
 .ms-satir-alt { align-items: center; }
@@ -501,7 +501,7 @@ body.ms-klavye .ms-alt { padding-bottom: 6px; }
 .ms-m-emoji { background: transparent; box-shadow: none; padding: 2px 4px 0; }
 .ms-m-emoji::before { display: none; }
 .ms-m-emoji > .ms-metin { font-size: 44px; line-height: 1.15; }
-.ms-m-emoji > .ms-metin:has(+ .ms-meta)::after { display: none; }
+.ms-m-emoji > .ms-metin:has(+ .ms-meta)::after { display: none; } @supports not selector(:has(*)) { .ms-m-emoji > .ms-metin.uyum-h21:where(html.mm-eski-android, html.mm-eski-android *)::after {  display: none;  } } 
 .ms-m-emoji > .ms-metin + .ms-meta { float: none; margin: 0; }
  
 .ms-alt-yazi.ms-yaziyor { color: var(--ms-yesil); font-weight: 500; }

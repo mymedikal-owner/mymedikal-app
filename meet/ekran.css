@@ -20,7 +20,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .ikon svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .ikon svg .dolu { fill:currentColor; stroke:none; }
 
-.uygulama { display:flex; flex-direction:column; height:100vh; height:100dvh; }
+.uygulama { display:flex; flex-direction:column; height:100vh; height:100dvh; } @supports not (height: 100dvh) { .uygulama:where(html.mm-eski-android, html.mm-eski-android *) { height:100vh; } } 
 .ust { display:flex; flex-wrap:nowrap; gap:12px; align-items:center; padding:8px 16px; min-height:60px; background:var(--yuzey); border-bottom:1px solid var(--cizgi); }
 .ust-marka { display:flex; align-items:center; justify-content:center; gap:8px; flex:1; min-width:0; }
 .ust-marka strong { font-size:17px; font-weight:650; white-space:nowrap; }
@@ -84,7 +84,7 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
 #b-katil:hover:not(:disabled) { background:#1765cc; }
 
  
-.sahne { position:fixed; inset:0; z-index:10; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--s-bg); color:var(--s-metin); height:100vh; height:100dvh; }
+.sahne { position:fixed; inset:0; z-index:10; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--s-bg); color:var(--s-metin); height:100vh; height:100dvh; } @supports not (height: 100dvh) { .sahne:where(html.mm-eski-android, html.mm-eski-android *) { height:100vh; } } 
 .sahne.claude-var { grid-template-rows:auto minmax(0,1fr) auto; }
 .claude-bant { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px; padding:8px 12px; background:var(--s-yuzey2); color:var(--s-metin); }
 .claude-bant button { background:var(--s-bg); color:var(--s-metin); }
@@ -310,7 +310,7 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
 .lobi-liste { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
 .lobi-bos { color:var(--soluk); padding:10px 0 4px; font-size:14px; }
 .toplanti-kart { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px; border:1px solid var(--cizgi); border-radius:16px; background:var(--bg); }
-.toplanti-kart.simdi { border-color:var(--vurgu); background:color-mix(in srgb, var(--vurgu) 9%, var(--yuzey)); }
+.toplanti-kart.simdi { border-color:var(--vurgu); background:color-mix(in srgb, var(--vurgu) 9%, var(--yuzey)); } @supports not (background: color-mix(in srgb, red 50%, blue)) { .toplanti-kart.simdi:where(html.mm-eski-android, html.mm-eski-android *) { background:var(--yuzey); } } 
 .tk-zaman { display:flex; flex-direction:column; min-width:50px; font-variant-numeric:tabular-nums; }
 .tk-saat { font-size:18px; font-weight:700; line-height:1.15; }
 .tk-gun { font-size:12px; color:var(--soluk); }
@@ -322,18 +322,18 @@ body.koyu .bant { top:50%; transform:translate(-50%,-50%); }
 .tk-alt { display:flex; align-items:center; gap:8px; min-height:24px; }
 .yigin { display:inline-flex; }
 .mini { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; border:2px solid var(--bg); margin-left:-8px; color:#fff; font-size:10px; font-weight:650; }
-.toplanti-kart.simdi .mini { border-color:color-mix(in srgb, var(--vurgu) 9%, var(--yuzey)); }
+.toplanti-kart.simdi .mini { border-color:color-mix(in srgb, var(--vurgu) 9%, var(--yuzey)); } @supports not (background: color-mix(in srgb, red 50%, blue)) { .toplanti-kart.simdi .mini:where(html.mm-eski-android, html.mm-eski-android *) { border-color:var(--yuzey); } } 
 .yigin .mini:first-child { margin-left:0; }
 .mini-ikon { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
 .mini.fazla { background:var(--cizgi); color:var(--soluk); }
-.tk-katil { min-height:44px; min-width:76px; padding:0 18px; border:0; border-radius:22px; font-weight:650; background:color-mix(in srgb, var(--vurgu) 14%, transparent); color:var(--vurgu); }
+.tk-katil { min-height:44px; min-width:76px; padding:0 18px; border:0; border-radius:22px; font-weight:650; background:color-mix(in srgb, var(--vurgu) 14%, transparent); color:var(--vurgu); } @supports not (background: color-mix(in srgb, red 50%, blue)) { .tk-katil:where(html.mm-eski-android, html.mm-eski-android *) { background:transparent; } } 
 .toplanti-kart.simdi .tk-katil { background:var(--vurgu); color:var(--vurgu-yazi); }
 .tk-katil:hover:not(:disabled) { filter:brightness(1.08); border:0; }
 .tk-katil:focus-visible { outline:3px solid var(--vurgu-acik); outline-offset:2px; }
 .bos-durum { display:flex; flex-direction:column; align-items:center; gap:8px; padding:20px 8px 8px; text-align:center; }
 .bos-cizim { width:72px; height:72px; fill:none; stroke:var(--soluk); stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
 .bos-baslik { margin:0; color:var(--soluk); font-size:15px; }
-.bos-planla { min-height:44px; padding:0 22px; border:0; border-radius:22px; font-weight:650; background:color-mix(in srgb, var(--vurgu) 14%, transparent); color:var(--vurgu); }
+.bos-planla { min-height:44px; padding:0 22px; border:0; border-radius:22px; font-weight:650; background:color-mix(in srgb, var(--vurgu) 14%, transparent); color:var(--vurgu); } @supports not (background: color-mix(in srgb, red 50%, blue)) { .bos-planla:where(html.mm-eski-android, html.mm-eski-android *) { background:transparent; } } 
 .serit-kisiler { list-style:none; margin:0 -16px; padding:2px 16px 4px; display:flex; gap:6px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 .serit-kisiler::-webkit-scrollbar { display:none; }
 .sk-oge { flex:none; scroll-snap-align:start; }
@@ -598,7 +598,7 @@ body.koyu .bant.ag { top:calc(env(safe-area-inset-top) + 12px); transform:transl
  
 @media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
   .yan { inset:auto 0 calc(var(--cubuk-yuk) + env(safe-area-inset-bottom) + 2px) 0; height:min(74dvh, 600px); border-radius:18px 18px 0 0; padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
-    box-shadow:0 -8px 28px rgba(0,0,0,.45); animation:yan-cik .2s ease-out; }
+    box-shadow:0 -8px 28px rgba(0,0,0,.45); animation:yan-cik .2s ease-out; } @supports not (height: 100dvh) { .yan:where(html.mm-eski-android, html.mm-eski-android *) { height:min(74vh, 600px); } } 
   .yan-ust { padding-top:12px; }
   .yan-ust::before { content:""; position:absolute; left:50%; top:6px; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:rgba(255,255,255,.28); }
   .yan { overflow:hidden; } .yan-ust { position:relative; }

@@ -508,8 +508,8 @@
   MM.moduller.nakliye = function (kok) {
     var loj = { d: '', tarih: '', durum: '', sirket: '', ara: '' }, gun = { mod: 'gun', bas: '', bit: '', sirket: '', ara: '' };
     var yuk = null, hata = null, canli = true, durum = '', musteri = '', sirket = '', zaman = '', gorunum = 'sevk', kdurum = '', turF = '', ara = '', altSek = 'liste', kSek = '';
-    var SEK_ANAHTAR = 'mm.nakliye.gorunum';
-    try { var kg0 = localStorage.getItem(SEK_ANAHTAR); if (['sevk', 'loj', 'gunluk', 'kargo'].indexOf(kg0) >= 0) gorunum = kg0; } catch (e) {   }
+    var SEK_ANAHTAR = 'mm.nakliye.gorunum', planVar = !!MM.nakliyePlan && MM.nakliyePlan.gorur(), plan = planVar ? MM.nakliyePlan.kur() : null;   
+    try { var kg0 = localStorage.getItem(SEK_ANAHTAR); if (['sevk', 'loj', 'gunluk', 'kargo'].concat(planVar ? ['plan'] : []).indexOf(kg0) >= 0) gorunum = kg0; } catch (e) {   }
     kok.appendChild(G.sayfaBasi({ baslik: 'Nakliye', alt: 'Yurtiçi sevkiyatlar: çıkış durumu ve gecikmeler', kirinti: [['Nakliye']] }));
     var gor0 = MM.modulListe || [], gcL = [['nakliye', 'Genel sevkiyat'], ['dmo-nakliyat', 'DMO Nakliyat']].filter(function (p) { return p[0] === 'nakliye' || gor0.some(function (m) { return m.id === p[0]; }); });
     if (gcL.length > 1) kok.appendChild(h('div', { sinif: 'nk-bolum' }, [G.segment(gcL, 'nakliye', function (d) { if (d !== 'nakliye') location.hash = '#' + d; }, { ad: 'Bölüm' })]));
@@ -525,7 +525,8 @@
       ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi · ' + vs }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' }), G.ornekRozet(v)]));
       if (eski) ust.appendChild(G.karar(T('Veri eski'), null, null, { ton: 'uyari' }));   
       else ust.appendChild(G.karar(o.gecikmis ? G.say(o.gecikmis) + ' ' + T('gecikmiş sevkiyat') : T('Gecikmiş sevkiyat yok'), o.toplam ? G.say(o.toplam) + ' ' + T('sevkiyat') : null, null, { ton: o.gecikmis ? 'kritik' : 'iyi' }));
-      ust.appendChild(h('div', { sinif: 'ust-bosluk nk-sekme' }, [G.sekmeler([['sevk', 'Sevkiyat', !eski && o.gecikmis ? h('span', { sinif: 'cip-sayi', metin: o.gecikmis + ' gecikmiş' }) : null], ['loj', 'Lojistik'], ['gunluk', 'Günlük rapor'], ['kargo', 'Kargo teslim']], gorunum, function (d) { gorunum = d || 'sevk'; try { localStorage.setItem(SEK_ANAHTAR, gorunum); } catch (e) {   } ciz(); }, { ad: 'Ekran bölümü', sinif: 'segment-dugme', goster: 4 })]));
+      ust.appendChild(h('div', { sinif: 'ust-bosluk nk-sekme' }, [G.sekmeler([['sevk', 'Sevkiyat', !eski && o.gecikmis ? h('span', { sinif: 'cip-sayi', metin: o.gecikmis + ' gecikmiş' }) : null]].concat(planVar ? [['plan', MM.nakliyePlan.ad]] : [], [['loj', 'Lojistik'], ['gunluk', 'Günlük rapor'], ['kargo', 'Kargo teslim']]), gorunum, function (d) { gorunum = d || 'sevk'; try { localStorage.setItem(SEK_ANAHTAR, gorunum); } catch (e) {   } ciz(); }, { ad: 'Ekran bölümü', sinif: 'segment-dugme', goster: planVar ? 5 : 4 })]));
+      if (gorunum === 'plan') { var pk = h('div'); govde.appendChild(pk); plan.ciz(pk); return; }
       var turGr = { ad: 'Tür', secenekler: [['', 'Özel + DMO'], ['dmo', 'DMO'], ['ozel', 'Özel (doğrudan temin dahil)']], secili: turF, varsayilan: '', sec: function (d) { turF = d || ''; ciz(); } };
       function turTem() { turF = ''; }
       if (gorunum === 'loj') { govde.appendChild(lojistikGorunum(turSuz(v, turF), loj, ciz, turGr, turTem)); return; }

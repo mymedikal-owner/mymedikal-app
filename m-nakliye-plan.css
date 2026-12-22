@@ -1,0 +1,27 @@
+ 
+.np-kart, .np-ikili, .np-suz { margin-top: var(--b3); }
+#icerik { --np-np1: #cdd6ee; --np-np2: #93a5db; --np-np3: #5a6cbd; --np-np4: #33357f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) #icerik { --np-np1: #38406a; --np-np2: #5b69ad; --np-np3: #8b9ce0; --np-np4: #ccd6ff; } }
+:root[data-tema="koyu"] #icerik { --np-np1: #38406a; --np-np2: #5b69ad; --np-np3: #8b9ce0; --np-np4: #ccd6ff; }
+.np-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--b3); margin: var(--b2) 0; }
+.np-iller { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap: 10px; }
+.np-il { --np-r: var(--gri); display: grid; grid-template-columns: 66px minmax(0, 1fr); grid-template-areas: "g a" "g b" "g r"; gap: 1px 12px; align-items: center; justify-items: start; padding: 10px 12px 10px 10px; text-align: left; font: inherit; color: var(--yazi); background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 14px; cursor: pointer; }
+.np-il.gec { --np-r: var(--kritik); } .np-il.yakin { --np-r: var(--uyari); } .np-il.hafta { --np-r: var(--vurgu); }
+.np-il:hover { border-color: var(--np-r); } .np-il.secili { border-color: var(--vurgu); box-shadow: 0 0 0 2px var(--vurgu); }
+.np-il-gun { grid-area: g; display: grid; place-content: center; justify-items: center; width: 66px; align-self: stretch; border-radius: 10px; background: color-mix(in srgb, var(--np-r) 14%, var(--yuzey)); }
+.np-il-gun b { font-size: 26px; line-height: 1.1; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .np-il-gun small { font-size: 11px; color: var(--yazi2); }
+.np-il-ad { grid-area: a; font-weight: 700; } .np-il-alt { grid-area: b; font-size: var(--t-xs); color: var(--yazi2); } .np-il > .np-rozet { grid-area: r; margin-top: 3px; }
+.np-rozet { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: var(--t-xs); font-weight: 650; white-space: nowrap; background: var(--yuzey2); color: var(--yazi2); }
+.np-rozet.gec { background: var(--kirmizi-zemin); color: var(--kirmizi); } .np-rozet.yakin { background: var(--sari-zemin); color: var(--sari-yazi, var(--sari)); } .np-rozet.hafta { background: var(--vurgu-zemin); color: var(--vurgu-sert); }
+.np-suz { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--b2); }
+.np-cikis, .np-once, .np-son { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; font-variant-numeric: tabular-nums; } .np-once { align-items: flex-end; font-weight: 700; }
+.np-once small, .np-son small, .np-kismi { font-weight: 500; font-size: var(--t-xs); color: var(--yazi2); } .np-son.gecti, .np-son.gecti small { color: var(--kirmizi); } .np-kismi { display: block; }
+.np-uzun { display: block; min-width: 130px; max-width: 280px; white-space: normal; overflow-wrap: anywhere; } .np-urun { display: block; } .np-tel { display: none; }
+.np-ikili { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 14px; align-items: start; margin-bottom: var(--b3); } .np-ikili > .kart2 { margin: 0; }
+.np-harita .il-harita-svg { display: block; width: 100%; height: auto; }
+.np-harita .il-yol.np1, .np-lejant .np1 { fill: var(--np-np1); background: var(--np-np1); } .np-harita .il-yol.np2, .np-lejant .np2 { fill: var(--np-np2); background: var(--np-np2); }
+.np-harita .il-yol.np3, .np-lejant .np3 { fill: var(--np-np3); background: var(--np-np3); } .np-harita .il-yol.np4, .np-lejant .np4 { fill: var(--np-np4); background: var(--np-np4); } .np-lejant .yok { background: var(--yuzey3); }
+.np-il-ozet { margin: 10px 0; font-weight: 600; min-height: 2.6em; } .np-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-xs); color: var(--yazi2); }
+.np-lejant i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; }
+.np-yontem { margin-top: var(--b3); } .np-yontem p { max-width: 78ch; line-height: 1.55; }
+@media (max-width: 599px) { #icerik .np-bolum .ozet-serit-ana { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } #icerik .np-bolum .kpi .kpi-baslik { white-space: normal; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; } .np-iller { grid-template-columns: minmax(0, 1fr); gap: 8px; } .np-il { grid-template-areas: "g a r" "g b b"; grid-template-columns: 60px minmax(0, 1fr) auto; } .np-il-gun { width: 60px; } .np-uzun { max-width: none; min-width: 0; } .np-tel { display: inline; } }

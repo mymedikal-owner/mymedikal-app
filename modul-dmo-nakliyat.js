@@ -253,12 +253,13 @@
         var q = MM.aramaNorm ? MM.aramaNorm(sd.ara || '') : String(sd.ara || '').toLowerCase();
         var s = tum.filter(function (r) {
           if (sd.gec === 'gec' && !sdGecik(r)) return false; if (sd.gec === 'sevkgec' && !sdHedefGec(r)) return false; if (sd.durum && sdKova(r.durum) !== sd.durum) return false; if (sd.teslim && (sdBasla(r) || r.teslim_durumu !== sd.teslim)) return false;
-          if (!q) return true; var t = [r.hastane, r.ikn, dosyaNo(r), r.siparis_no, r.il, r.irsaliye_no, r.malzeme, r.urun_adi].join(' '); return (MM.aramaNorm ? MM.aramaNorm(t) : t.toLowerCase()).indexOf(q) >= 0;
+          if (!q) return true; var t = [r.hastane, r.ikn, dosyaNo(r), r.siparis_no, r.il, r.irsaliye_no, r.malzeme, r.urun_adi].join(' '); return (MM.aramaNorm ? MM.aramaNorm(t) : t.toLowerCase()).indexOf(q) >= 0 || !!(MM.tekSatir && MM.tekSatir(q, r, kol));
         });
         s = MM.eksikOnce(s, function (r) { return oranYz(r.teslim_adet, r.miktar); });
         var f = ['Firma: ' + (firma === 'TOPLAM' ? 'tümü' : firma), 'İl: ' + (ilSec ? ilSec : 'tümü'), 'Durum: ' + (sd.durum ? SD_ROZET[sd.durum][2] : 'tümü'), 'Teslim durumu: ' + (sd.teslim ? (SD_TESLIM[sd.teslim] || sd.teslim) : 'tümü')]; if (sd.ara) f.push('Arama: ' + sd.ara);
         f.push('Ürün grubu: ' + (grp ? (GRUP_AD[grp] || grp) : 'tümü')); f.push('İhale: ' + (ihaleSec ? ihaleSec.split('|')[1] : 'tümü'));
-        if (sd.grupla) alan.appendChild(G.veriTablo({ ad: 'Sevk durumu (hastane bazında)', filtre: f.join(' · '), kolonlar: kolHastane, satirlar: hastaneGrupla(s), sayfa: 10, bos: 'Bu süzgeçte kayıt yok.' }));
+        var hg = sd.grupla ? hastaneGrupla(s) : null;
+        if (sd.grupla) alan.appendChild(G.veriTablo({ ad: 'Sevk durumu (hastane bazında)', filtre: f.join(' · '), kolonlar: kolHastane, satirlar: hg, sayfa: 10, bos: 'Bu süzgeçte kayıt yok.' }));
         else alan.appendChild(G.veriTablo({ ad: 'Sevk durumu', filtre: f.join(' · '), kolonlar: kol, satirlar: s, sayfa: 10, bos: 'Bu süzgeçte kayıt yok.' }));
       }
       sevkYaz = yaz; yaz(); return kap;

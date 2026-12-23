@@ -300,7 +300,7 @@
     return kap;
   }
   function araKutu(deger, yaz) {
-    return h('input', { type: 'search', sinif: 'sv-ara', 'aria-label': 'Ara', placeholder: 'Ara: kurum, ürün, sipariş, irsaliye…', value: deger || '', oninput: function (e) { yaz(e.target.value); } });
+    return h('input', { type: 'search', sinif: 'sv-ara', 'aria-label': 'Ara: kurum, ürün, sipariş, irsaliye…', placeholder: 'Kurum, sipariş ara…', value: deger || '', oninput: function (e) { yaz(e.target.value); } });
   }
   function satirMetin(r, kol) { return MM.aramaNorm ? MM.aramaNorm(kol.map(function (k) { return r[k]; }).join(' ')) : kol.map(function (k) { return r[k]; }).join(' ').toLowerCase(); }
   var LOJ_ROZET = { 'Sevk edildi': { yazi: 'var(--yesil)', zemin: 'var(--yesil-zemin)', ikon: 'tik' }, 'Planlandı': { yazi: 'var(--vurgu-sert)', zemin: 'var(--vurgu-zemin)', ikon: 'saat' } };
@@ -328,7 +328,7 @@
     if (!st.tarih) st.tarih = bg;
     var bugunSay = tum.filter(function (r) { return r.plan_tarihi === bg; }).length;
     kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.aracCubugu({
-      arama: { deger: st.ara, yerTutucu: 'Ara: kurum, ürün, sipariş, irsaliye…', degisti: function (q) { st.ara = q; ciz(); } },
+      arama: { deger: st.ara, yerTutucu: 'Kurum, sipariş ara…', etiket: 'Ara: kurum, ürün, sipariş, irsaliye…', degisti: function (q) { st.ara = q; ciz(); } },
       filtre: { baslik: 'Filtre', temizle: function () { st.d = st.d0 || 'tumu'; st.durum = ''; st.sirket = ''; st.ara = ''; turTem(); yeniden(); },
         gruplar: [
           { ad: 'Plan tarihi', secenekler: [['bugun', 'Bugün', bugunSay], ['tumu', 'Tümü', tum.length], ['tarih', 'Tarih seç']], secili: st.d, varsayilan: st.d0 || 'tumu', sec: function (d) { st.d = d || 'tumu'; yeniden(); } },
@@ -374,7 +374,7 @@
       var q = MM.aramaNorm ? MM.aramaNorm(st.ara || '') : (st.ara || '').toLowerCase();
       var s = tum.filter(function (r) {
         if (st.d === 'bugun' && r.plan_tarihi !== bg) return false; if (st.d === 'tarih' && r.plan_tarihi !== st.tarih) return false;
-        if (st.durum && r.durum !== st.durum) return false; if (st.sirket && r.sirket !== st.sirket) return false; return !q || satirMetin(r, ARA_ALAN).indexOf(q) >= 0;
+        if (st.durum && r.durum !== st.durum) return false; if (st.sirket && r.sirket !== st.sirket) return false; return !q || satirMetin(r, ARA_ALAN).indexOf(q) >= 0 || !!(MM.tekSatir && MM.tekSatir(q, r, kol));
       }).sort(function (a, b) { return (b.plan_tarihi || '') < (a.plan_tarihi || '') ? -1 : (b.plan_tarihi || '') > (a.plan_tarihi || '') ? 1 : 0; });
       var f = [st.d === 'bugun' ? 'Plan tarihi: bugün (' + td(bg) + ')' : st.d === 'tarih' ? 'Plan tarihi: ' + td(st.tarih) : 'Plan tarihi: tümü', 'Durum: ' + (st.durum || 'tümü'), 'Şirket: ' + (st.sirket || 'MY + DAY')]; if (st.ara) f.push('Arama: ' + st.ara);
       if (st.grup === 'siparis') { alan.appendChild(G.veriTablo({ ad: 'Lojistik · siparişe göre', filtre: f.join(' · '), kolonlar: kolSip, satirlar: siparisGrupla(s), sayfa: 10, bos: 'Bu süzgeçte kayıt yok.' })); return; }
@@ -430,7 +430,7 @@
       { ad: 'Şirket', secenekler: [['', 'MY + DAY'], ['MY', 'MY'], ['DAY', 'DAY']], secili: st.sirket, varsayilan: '', sec: function (d) { st.sirket = d || ''; yeniden(); } }];
     if (!okn) gruplar.push(turGr);
     kap.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.aracCubugu({
-      arama: { deger: st.ara, yerTutucu: 'Ara: kurum, ürün, sipariş, irsaliye…', degisti: function (q) { st.ara = q; ciz(); } },
+      arama: { deger: st.ara, yerTutucu: 'Kurum, sipariş ara…', etiket: 'Ara: kurum, ürün, sipariş, irsaliye…', degisti: function (q) { st.ara = q; ciz(); } },
       filtre: { baslik: 'Filtre', temizle: function () { st.mod = 'gun'; st.bas = ''; st.bit = ''; st.sirket = ''; st.ara = ''; st.grup = 'liste'; turTem(); yeniden(); }, gruplar: gruplar } })]));
      
     function sirketUyar(r) { return !st.sirket || gsSirket(r, sirketHarita) === st.sirket; }
@@ -476,10 +476,12 @@
     function ciz() {
       alan.textContent = ''; ozAlan.textContent = '';
       var q = MM.aramaNorm ? MM.aramaNorm(st.ara || '') : (st.ara || '').toLowerCase(), bas = st.bas, bit = st.mod === 'gun' ? st.bas : st.bit;
-      var s = tum.filter(function (r) {
+      var donemde = tum.filter(function (r) {
         var t = r.sevk_tarihi || ''; if (st.mod === 'ay' ? t.slice(0, 7) !== bas.slice(0, 7) : (t < bas || t > bit)) return false;
-        if (!sirketUyar(r)) return false;
-        return !q || satirMetin(r, ['teslim_alan_kurum', 'malzeme', 'urun_kodu', 'irsaliye_no', 'lokasyon', 'lojistik']).indexOf(q) >= 0;
+        return sirketUyar(r);
+      });
+      var s = donemde.filter(function (r) {
+        return !q || satirMetin(r, ['teslim_alan_kurum', 'malzeme', 'urun_kodu', 'irsaliye_no', 'lokasyon', 'lojistik']).indexOf(q) >= 0 || !!(MM.tekSatir && MM.tekSatir(q, r, kol));
       }).sort(function (a, b) { return (b.sevk_tarihi || '') < (a.sevk_tarihi || '') ? -1 : (b.sevk_tarihi || '') > (a.sevk_tarihi || '') ? 1 : 0; });
       var mk = {}, ku = {}, ir = {}, kt = 0, kv = false, kSat = 0;
       s.forEach(function (r) { if (r.irsaliye_no) ir[r.irsaliye_no] = 1; if (r.miktar != null) mk[r.birim || '—'] = (mk[r.birim || '—'] || 0) + r.miktar; if (r.koli != null) { kt += r.koli; kv = true; kSat++; } if (r.teslim_alan_kurum) ku[r.teslim_alan_kurum] = 1; });
@@ -585,7 +587,7 @@
       var aq = MM.aramaNorm ? MM.aramaNorm(ara || '') : (ara || '').toLowerCase();
       var rank = { gecikmis: 0, bekliyor: 1, cikti: 2 };
       var liste = o.liste.filter(function (x) {
-        if (aq) { var mt = [x.k.musteri, x.k.no, x.k.sirket, x.k.tasiyici].join(' '); if ((MM.aramaNorm ? MM.aramaNorm(mt) : mt.toLowerCase()).indexOf(aq) < 0) return false; }
+        if (aq) { var mt = [x.k.musteri, x.k.no, x.k.sirket, x.k.tasiyici].join(' '); if ((MM.aramaNorm ? MM.aramaNorm(mt) : mt.toLowerCase()).indexOf(aq) < 0 && !(MM.tekKartta && MM.tekKartta(aq, function () { return kart(x); }))) return false; }
         if (durum === 'ic') return !!x.k.ic && (!musteri || x.k.musteri === musteri);
         return !x.k.ic && (!durum || x.kova === durum) && (!sirket || x.k.sirket === sirket) && (!musteri || x.k.musteri === musteri) && (!kdurum || KD_GRUP[x.k.kargo_durum || 'kapsam_disi'] === kdurum);
       })

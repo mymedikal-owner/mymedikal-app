@@ -340,7 +340,8 @@
       var kisa = function (t) { return tarihTR(t).replace(/\.\d{4}$/, ''); };
       var gunc = 'Güncelleme: MY ' + tarihTR((kt.MY || {}).tarih) + ' · DAY ' + tarihTR((kt.DAY || {}).tarih);
        
-      var rozet = h('span', { sinif: 'tazelik-rozet' + (eski && o.ornek !== true ? ' eski' : ''), role: 'status' }, [h('i', { 'aria-hidden': 'true' }), 'Veri: MY ' + pSaat(pz('MY')) + ' · DAY ' + pSaat(pz('DAY'))]);
+      var rozet = h('span', { sinif: 'tazelik-rozet' + (eski && o.ornek !== true ? ' eski' : ''), role: 'status' }, [h('span', { sinif: 'dm-veri-saat' }, [h('i', { 'aria-hidden': 'true' }), 'Veri: MY ' + pSaat(pz('MY')) + ' · DAY ' + pSaat(pz('DAY'))])]);
+      if (!yler.length || (yler.length < 2 && !eski)) rozet.classList.add('saatsiz');   
       rozet.setAttribute('title', (o.ornek === true ? 'Örnek veri: hastane adları, sipariş numaraları ve tutarlar gerçek değil. ' : '') + (eski && o.ornek !== true ? 'Veri eski olabilir. Değerler güncel olmayabilir. ' : '') + gunc);
       if (o.ornek === true) { rozet.classList.add('ornek'); rozet.insertBefore(h('span', { sinif: 'dm-ornek-ayrac', 'aria-hidden': 'true', metin: '·' }), rozet.firstChild); rozet.insertBefore(h('b', { sinif: 'dm-ornek-et', metin: 'ÖRNEK VERİ' }), rozet.firstChild); }
       f2.appendChild(h('div', { sinif: 'dm-taze-satir' }, [rozet, h('span', { sinif: 'soluk kucuk dm-gunc', title: gunc, metin: 'MY ' + kisa((kt.MY || {}).tarih) + ' · DAY ' + kisa((kt.DAY || {}).tarih) })]));

@@ -737,3 +737,14 @@ body.koyu .bant.ag { top:calc(env(safe-area-inset-top) + 12px); transform:transl
   .sahne .serit { margin-right:min(118px, calc(29vw + 8px)); }
   .sahne :is(input, select, textarea), .onizleme :is(input, select, textarea) { font-size:16px; }
 }
+
+ 
+.gomulu-yg .ust-don, .gomulu-yg .ust-marka { display:none; }
+.gomulu-yg .ust { min-height:0; justify-content:flex-end; padding:4px 12px; background:transparent; border-bottom:0; }
+.gomulu-yg { --bg:#f4f4f1; --yuzey:#fcfcfb; --cizgi:#e1e0d9; --vurgu:#256abf; }
+.gomulu-yg .kutu { border-radius:16px; }
+@media (prefers-color-scheme: dark) { .gomulu-yg { --bg:#0d0d0d; --yuzey:#1a1a19; --cizgi:#2c2c2a; --vurgu:#5598e7; } }
+.gomulu-yg .lobi { padding:4px 0 4px; }
+.gomulu-yg .lobi-liste { max-height:240px; }
+.gomulu-yg .ust { padding:0 4px; }
+.gomulu-yg body, .gomulu-yg .uygulama { background:var(--bg); }

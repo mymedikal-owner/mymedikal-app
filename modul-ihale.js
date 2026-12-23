@@ -276,7 +276,7 @@
       }
       var zm = null;
       var aracKutu = G.aracCubugu({
-        arama: { deger: durum.q || '', yerTutucu: 'Kurum, İKN, kalem ara', degisti: function (q) { clearTimeout(zm); zm = setTimeout(function () { durum.q = q; listeCiz(); }, 120); } },
+        arama: { deger: durum.q || '', yerTutucu: 'Kurum, İKN ara', etiket: 'Kurum, İKN, kalem ara', degisti: function (q) { clearTimeout(zm); zm = setTimeout(function () { durum.q = q; listeCiz(); }, 120); } },
         cipler: [{ id: 'ilgili', ad: 'Yalnız ilgili', secili: durum.ilgiliYalniz, degisti: function (s) { durum.ilgiliYalniz = s; listeCiz(); } }],
         tarih: { baslik: 'Son tarih', deger: durum.tarih, degisti: function () { listeCiz(); } },
         filtre: { baslik: 'Filtre', temizle: function () { durum.grup = []; listeCiz(); }, gruplar: [{ ad: 'Ürün grubu', coklu: true, secenekler: GRUPLAR, secili: durum.grup, varsayilan: 'hepsi', sec: function (arr) { durum.grup = arr; listeCiz(); } }] }

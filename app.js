@@ -105,8 +105,8 @@
     { id: 'kalite', ad: 'Kalite', aktif: true },
     { id: 'isg', ad: 'İSG', aktif: true },
     { id: 'nakliye', ad: 'Nakliye', aktif: true },
-    { id: 'sterilizasyon', ad: 'Sterilizasyon', aktif: true },
-    { id: 'uretim-plan', ad: 'Üretim Planı', kisa: 'Plan', aktif: true, veriDosyasi: 'uretim-plan' },   
+    { id: 'sterilizasyon', ad: 'Sterilizasyon', kisaYg: 'Steril.', aktif: true },
+    { id: 'uretim-plan', ad: 'Üretim Planı', kisa: 'Plan', kisaYg: 'Plan', aktif: true, veriDosyasi: 'uretim-plan' },   
     { id: 'ges', ad: 'GES', aktif: true, veriDosyasi: 'ozet' },   
     { id: 'ihale', ad: 'İhaleler', aktif: true },
     { id: 'kalite-yukle', ad: 'Kalite bildir', aktif: true, menuAlt: 'kalite' },   
@@ -115,7 +115,7 @@
     { id: 'ik', ad: 'İK', aktif: true, onizleme: true },
     { id: 'onay', ad: 'Onaylar', aktif: true, onizleme: true },
     { id: 'asistan', ad: 'Asistan', aktif: true },   
-    { id: 'toplanti', ad: 'Mumu Meet', aktif: true },   
+    { id: 'toplanti', ad: 'Mumu Meet', kisaYg: 'Meet', aktif: true },   
     { id: 'mesaj', ad: 'Mumu Talk', aktif: true, mesaj: true },   
     { id: 'yonetim', ad: 'Yönetim', aktif: true },
     { id: 'finans', ad: 'Finans', aktif: true },
@@ -147,25 +147,38 @@
   if (ONIZ) ACIK = ONIZ;
   window.MM.acik = modAcik;
   var ilkOkuma = true, KAPALI = [];
+  
+
+
+  var istekNo = 0, sonOku = null, gorunumNo = 0, listeNo = 0, gorunumYaz = window.MM.gorunumUzak;
+  window.MM.bayrakSira = function () { return ++istekNo; };
+  window.MM.gorunumSirali = function (no, eski) { if (no < gorunumNo || !gorunumYaz) return; gorunumNo = no; gorunumYaz(eski); };
+  if (gorunumYaz) window.MM.gorunumUzak = function (eski) { window.MM.gorunumSirali(++istekNo, eski); };
   function bayrakOku() {
     if (ONIZ || !window.MMVeri || window.MMVeri.kisitli()) return Promise.resolve();   
-    var ZAMAN = {};
+    var ZAMAN = {}, ham = window.MMVeri.oku('ayar', 'moduller', 'ayar');
+    if (!sonOku || sonOku.p !== ham) sonOku = { p: ham, no: ++istekNo };   
+    var no = sonOku.no;
     var zaman = new Promise(function (c) { setTimeout(function () { c(ZAMAN); }, 3000); });
-    var oku = window.MMVeri.oku('ayar', 'moduller', 'ayar').then(function (r) { return r && r.veri; }).catch(function () { return null; });
+    var oku = ham.then(function (r) { var o = r && r.veri; return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }).catch(function () { return null; });
     var gec = Promise.race([oku, zaman]).then(function (v) {
       if (v === ZAMAN) { oku.then(function (gv) { if (gv) return uygula(gv); }); return uygula(null, true); }   
       return uygula(v);
     });
     return gec;
     function uygula(v, zamanAsimi) {
-      if (v && window.MM.gorunumUzak) window.MM.gorunumUzak(v.eski_gorunum === true);   
-      var kl = (v && acikListe(v.kapali)) || [], l = v && acikListe(v.acik), ilk = ilkOkuma; ilkOkuma = false;
+      if (v) window.MM.gorunumSirali(no, v.eski_gorunum === true);   
+      if (no < listeNo) return;   
+      if (v) listeNo = no;
+      var hamKapali = v ? v.kapali : undefined, metinler = acikListe(hamKapali) || [];
+      var bozuk = !v || (hamKapali !== undefined && (!Array.isArray(hamKapali) || metinler.length !== hamKapali.length));   
+      var kl = bozuk ? KAPALI.concat(metinler.filter(function (x) { return KAPALI.indexOf(x) < 0; })) : metinler, l = v && acikListe(v.acik), ilk = ilkOkuma; ilkOkuma = false;
       var varsayilanaDon = false;
       if (BAYRAK_BEKLE && !zamanAsimi) {   
         if (l) BAYRAK_BEKLE = false;
         else if (typeof window.MMVeri.tokenSaglayici === 'function') { BAYRAK_BEKLE = false; if (VARSAYILAN_ACIK) { ACIK = VARSAYILAN_ACIK.slice(); varsayilanaDon = true; } }   
       }
-      var pEski = window.MM.talimatPosta || '', pYeni = (v && typeof v.talimat_posta === 'string' && /^[^@\s]{1,64}@[^@\s]{3,80}$/.test(v.talimat_posta.trim())) ? v.talimat_posta.trim() : '';   
+      var pEski = window.MM.talimatPosta || '', tp = v ? v.talimat_posta : null, pYeni = tp == null ? (bozuk ? pEski : '') : (typeof tp !== 'string' ? pEski : (!tp.trim() ? '' : (/^[^@\s]{1,64}@(?=.{3,80}$)([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(tp.trim()) ? tp.trim() : pEski)));   
       window.MM.talimatPosta = pYeni;
       var kapaliDegisti = JSON.stringify(kl) !== JSON.stringify(KAPALI); KAPALI = kl;   
       if ((!l || JSON.stringify(l) === JSON.stringify(ACIK)) && !kapaliDegisti && pEski === pYeni && !varsayilanaDon) return;
@@ -232,24 +245,35 @@
   var MODULLER = [];
   function altMenu(m) { return m.menuAlt && MODULLER.some(function (x) { return x.id === m.menuAlt; }) ? m.menuAlt : null; }   
   window.MM.rol = rolAl;
+  window.MM.modulIkon = function (id) { return ikon(id); };   
   filtrele();
 
   var menu = document.getElementById('menu'), icerik = document.getElementById('icerik');
+   
+  var SIKLIK = ['ana', 'makineler', 'eldiven', 'siparis', 'nakliye', 'dmo', 'stok', 'sikayet', 'kalite', 'uretim-plan', 'sterilizasyon', 'ihale', 'isg', 'ges', 'muhasebe', 'finans', 'yonetim', 'asistan', 'toplanti', 'mesaj'];
+  function yeniGorunum() { return !!(window.MM.gorunumYeni && window.MM.gorunumYeni()); }
+  function siklik(m) { var i = SIKLIK.indexOf(m.id); return i < 0 ? SIKLIK.length : i; }
 
   function ikon(id) {
     return svg('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [svg('path', { d: IKON[id] })]);
   }
   var ILK = 4;   
   var sheet = h('div', { sinif: 'diger-sheet', id: 'diger-sheet', hidden: true, role: 'menu', 'aria-label': 'Diğer modüller' });
+   
+  function kisaAd(m) { return yeniGorunum() ? m.kisaYg || m.kisa || m.ad : m.kisa || m.ad; }
   function menuOge(m, ekstra) {
-    return h('a', { href: '#' + m.id, 'data-modul': m.id, sinif: 'menu-oge' + (m.onizleme ? ' onizleme' : '') + (ekstra ? ' diger-oge' : ''), 'aria-label': m.ad, title: m.ad }, [
+    var yg = yeniGorunum(), kisa = kisaAd(m), iki = yg && kisa !== m.ad;
+    return h('a', { href: '#' + m.id, 'data-modul': m.id, sinif: 'menu-oge' + (iki ? ' ks-kisali' : '') + (m.onizleme ? ' onizleme' : '') + (ekstra ? ' diger-oge' : ''), 'aria-label': m.ad, title: m.ad }, [
       ikon(m.id),
-      h('span', { sinif: 'ad', metin: m.kisa || m.ad }),
+      h('span', { sinif: 'ad', metin: yg ? m.ad : kisa }),
+      iki ? h('span', { sinif: 'ks-ad-kisa', 'aria-hidden': 'true', metin: kisa }) : null,
       null
     ]);
   }
   var BAR = {};
   var digerDugme = h('button', { type: 'button', sinif: 'menu-oge menu-diger', 'aria-haspopup': 'true', 'aria-controls': 'diger-sheet', 'aria-expanded': 'false' }, [ikon('diger'), h('span', { sinif: 'ad', metin: 'Diğer' })]);
+   
+  (function (s) { s.firstChild.setAttribute('class', 'ks-diger-eski'); s.appendChild(svg('path', { 'class': 'ks-diger-yg', d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' })); })(digerDugme.querySelector('svg'));
   function kayarIpucu() { sheet.classList.toggle('kayar', sheet.scrollHeight > sheet.clientHeight + 4 && sheet.scrollTop + sheet.clientHeight < sheet.scrollHeight - 4); }   
   sheet.addEventListener('scroll', kayarIpucu);
   digerDugme.addEventListener('click', function () { sheet.hidden = !sheet.hidden; digerDugme.setAttribute('aria-expanded', String(!sheet.hidden)); if (!sheet.hidden) { sheet.scrollTop = 0; kayarIpucu(); } });
@@ -319,10 +343,12 @@
   var mesajVar = MODULLER.some(function (m) { return m.id === 'mesaj'; });
   MODULLER.filter(function (m) { return m.id !== 'mesaj' && !altMenu(m); }).slice(0, mesajVar ? ILK - 1 : ILK).forEach(function (m) { BAR[m.id] = true; });
   if (mesajVar) BAR.mesaj = true;
-  MODULLER.forEach(function (m, i) {
+  var sirali = yeniGorunum() ? MODULLER.slice().sort(function (a, b) { return siklik(a) - siklik(b); }) : MODULLER;
+  sirali.forEach(function (m) {
     if (altMenu(m)) return;   
     var barda = !!BAR[m.id];
     var o = menuOge(m, !barda); o.classList.remove('onizleme');
+    o.style.setProperty('--ks-bar', MODULLER.indexOf(m));
     menu.appendChild(o);
     var k = menuOge(m, false); k.classList.remove('onizleme'); k.setAttribute('role', 'menuitem'); k.addEventListener('click', function () { sheet.hidden = true; }); sheet.appendChild(k);
   });
@@ -334,6 +360,16 @@
   if (window.MM.mesaj) { if (window.MM.mesaj.arkaBaslat) window.MM.mesaj.arkaBaslat(); if (window.MM.mesaj.rozetUygula) window.MM.mesaj.rozetUygula(); }   
   }
   menuKur(); kurulu = true;
+  if (window.MutationObserver) {   
+     
+    var sonGorunum = yeniGorunum(), menuBekler = false, CIZ = { ana: 1, siparis: 1, stok: 1 };
+    window.addEventListener('hashchange', function () { if (menuBekler) { menuBekler = false; menuKur(); } });   
+    new MutationObserver(function () {
+      if (yeniGorunum() === sonGorunum) return;
+      sonGorunum = !sonGorunum;
+      if (CIZ[icerik.getAttribute('data-modul')]) { menuKur(); git(); } else menuBekler = true;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
   window.MM.menuYenile = function () {   
     if (!kurulu) return;
     filtrele(); menuKur();
@@ -397,11 +433,12 @@
     digerDugme.classList.toggle('secili', ekstraSecili);
      
     var digerAd = digerDugme.querySelector('.ad'), mAd = altMenu(m) ? (MODULLER.filter(function (x) { return x.id === altMenu(m); })[0] || m) : m;
-    if (digerAd) { var yazi = ekstraSecili ? (mAd.kisa || mAd.ad) : 'Diğer'; digerAd.textContent = window.MM.t ? window.MM.t(yazi) : yazi; if (ekstraSecili) digerDugme.setAttribute('title', mAd.ad); else digerDugme.removeAttribute('title'); }
+    if (digerAd) { var yazi = ekstraSecili ? kisaAd(mAd) : 'Diğer'; digerAd.textContent = window.MM.t ? window.MM.t(yazi) : yazi; if (ekstraSecili) digerDugme.setAttribute('title', mAd.ad); else digerDugme.removeAttribute('title'); if (ekstraSecili && yeniGorunum()) digerDugme.setAttribute('aria-label', mAd.ad); else digerDugme.removeAttribute('aria-label'); }
     sheet.hidden = true;
     if (aktifTemizle) { aktifTemizle(); aktifTemizle = null; }
     icerik.textContent = '';
     document.title = m.ad + ' — MY Medikal';
+    icerik.setAttribute('data-modul', m.id);    
     var hedef = icerik;
     if ((m.id === 'kalite' || m.id === 'kalite-yukle') && yolParcalari()[1] !== 'belge' && MODULLER.some(function (x) { return x.id === 'kalite'; }) && MODULLER.some(function (x) { return x.id === 'kalite-yukle'; }) && window.MM.gr && window.MM.gr.segment) {
        

@@ -895,7 +895,12 @@
     function kararCiz(v) {   
       kararAlan.textContent = '';
       var o = ozet(hazirla(v)), T = MM.t;
-      kararAlan.appendChild(G.karar(o.yolda + ' ' + T('konteyner yolda'), null, [o.hafta + ' ' + T('bu hafta varacak'), o.dolan ? { metin: o.dolan + ' ' + T('serbest süresi dolan'), tur: 'ciddi' } : null], { ton: o.dolan ? 'uyari' : undefined }));
+      var kr = G.karar(o.yolda + ' ' + T('konteyner yolda'), null, [o.hafta + ' ' + T('bu hafta varacak'), o.dolan ? { metin: o.dolan + ' ' + T('serbest süresi dolan'), tur: 'ciddi' } : null], { ton: o.dolan ? 'uyari' : undefined });
+      
+      var serit = G.sayfaBasi({ baslik: 'Eldiven', alt: o.yolda + ' ' + T('konteyner yolda'), kirinti: [['Eldiven']] }), roz = kr.querySelector('.karar-rozet');
+      serit.classList.add('yg-yalniz', 'eld-serit');
+      if (roz) serit.querySelector('.baslik-satir').appendChild(roz.cloneNode(true));
+      kararAlan.appendChild(serit); kararAlan.appendChild(kr);
     }
     function hedef() { return !location.origin || location.origin === 'null' ? '*' : location.origin; }
     function gonder() {
@@ -922,13 +927,34 @@
       alan.appendChild(yukKutu);
       yukTm = setTimeout(function () { if (canli && !hazir) hataGoster({ message: 'Harita zamanında açılamadı. Bağlantınızı kontrol edip yeniden deneyin.' }); }, 20000);
     }
+     
+    var sonTema = '', koyuSorgu = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+    function ygMi() { return !!(MM.gorunumYeni && MM.gorunumYeni()); }
+    function acikTema() { var t = document.documentElement.getAttribute('data-tema'); return ygMi() && !(t ? t === 'koyu' : !!(koyuSorgu && koyuSorgu.matches)); }
+    function temaAnahtar() { return (ygMi() ? 'y' : 'e') + (acikTema() ? 'a' : 'k'); }
+    function zeminBoya() {   
+      var a = acikTema();
+      if (cerceve) cerceve.style.background = a ? 'var(--zemin)' : '';
+      if (yukKutu) { yukKutu.style.background = a ? 'var(--zemin)' : ''; yukKutu.style.color = a ? 'var(--soluk)' : ''; }
+    }
+    function temaGonder(zorla) {
+      var k = temaAnahtar();
+      if (!cerceve || !hazir || (!zorla && k === sonTema)) return;
+      sonTema = k; zeminBoya();
+      cerceve.contentWindow.postMessage({ tip: 'eldiven-tema', tema: acikTema() ? 'acik' : 'koyu', yg: ygMi() }, hedef());
+    }
+    function temaBak() { temaGonder(false); }
+    var temaGoz = new MutationObserver(temaBak);
+    temaGoz.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'class'] });
+    if (koyuSorgu && koyuSorgu.addEventListener) koyuSorgu.addEventListener('change', temaBak);
     function cercevePrepare() {   
       alan.textContent = ''; hazir = false;
       cerceve = h('iframe', { sinif: 'eld-harita-cerceve', title: 'Eldiven haritası', allow: 'fullscreen', loading: 'eager' });
-      cerceve.src = 'eldiven-harita/harita.html' + (yuk.finans ? '?r=y' : '?r=p') + '&dil=' + (MM.dil && MM.dil() === 'en' ? 'en' : 'tr');   
+      cerceve.src = 'eldiven-harita/harita.html' + (yuk.finans ? '?r=y' : '?r=p') + '&dil=' + (MM.dil && MM.dil() === 'en' ? 'en' : 'tr') + (MM.gorunumYeni && MM.gorunumYeni() ? '&yg=1' : '') + (acikTema() ? '&tema=acik' : '');   
+      sonTema = temaAnahtar();
       cerceve.addEventListener('load', yukleKapat);
       alan.appendChild(cerceve);
-      yukleGoster();
+      yukleGoster(); zeminBoya();
       boyutla();
     }
     
@@ -949,7 +975,7 @@
     window.addEventListener('resize', boyutla); window.addEventListener('orientationchange', boyutla);
     function mesaj(e) {
       if (!cerceve || e.source !== cerceve.contentWindow) return;
-      if (e.data && e.data.tip === 'eldiven-hazir') { hazir = true; yukleKapat(); boyutla(); gonder(); }
+      if (e.data && e.data.tip === 'eldiven-hazir') { hazir = true; yukleKapat(); boyutla(); temaGonder(true); gonder(); }
     }
     window.addEventListener('message', mesaj);
     async function yenile(zorla) {
@@ -966,6 +992,6 @@
     tm = setInterval(yenile, 5 * 60000);
     function onGorun() { if (!document.hidden) yenile(); }
     document.addEventListener('visibilitychange', onGorun);
-    return function temizle() { canli = false; clearInterval(tm); clearTimeout(yukTm); window.removeEventListener('message', mesaj); window.removeEventListener('resize', boyutla); window.removeEventListener('orientationchange', boyutla); document.removeEventListener('visibilitychange', onGorun); };
+    return function temizle() { canli = false; clearInterval(tm); clearTimeout(yukTm); window.removeEventListener('message', mesaj); window.removeEventListener('resize', boyutla); window.removeEventListener('orientationchange', boyutla); document.removeEventListener('visibilitychange', onGorun); temaGoz.disconnect(); if (koyuSorgu && koyuSorgu.removeEventListener) koyuSorgu.removeEventListener('change', temaBak); };
   };
 })();

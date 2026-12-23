@@ -5,7 +5,11 @@
 (function () {
   'use strict';
   var MM = window.MM = window.MM || {}, KOK = document.documentElement;
-  var MODUL = { dmo: 1, siparis: 1, nakliye: 1, 'dmo-nakliyat': 1, makineler: 1 };
+  
+  var AILE = { makineler: 'mak', 'uretim-plan': 'mak', sterilizasyon: 'mak', kalite: 'mak', 'kalite-yukle': 'mak', isg: 'mak', sikayet: 'mak', ges: 'mak',
+    siparis: 'sip', stok: 'sip', eldiven: 'sip', nakliye: 'nak', 'nakliye-yukle': 'nak', 'dmo-nakliyat': 'nak',
+    dmo: 'dmo', ihale: 'dmo', finans: 'dmo', muhasebe: 'dmo', yonetim: 'dmo', ik: 'dmo', onay: 'dmo', toplanti: 'dmo', gizlilik: 'dmo' };
+  var ILK = { dmo: 1, siparis: 1, nakliye: 1, 'dmo-nakliyat': 1, makineler: 1 };   
   function al(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function koy(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {   } }
   var acik = al('mm-eski-gorunum') !== '1', main = null, bekliyor = false;
@@ -25,16 +29,46 @@
   function sayilar() {
     her('.kpi:not([data-yg-i])', function (k) {
       var b = k.querySelector('.kpi-baslik'); if (!b) return;
-      nit(k, 'data-yg-i', simge(b.textContent || ''));
+      var ad = simge(b.textContent || '');
+      
+      nit(k, 'data-yg-i', ad === 'grafik' && !ILK[main.getAttribute('data-modul')] && !/karşılaştır|compar/i.test(b.textContent || '') ? 'yok' : ad);
     });
     her('.kpi', function (k) {   
       var s = k.querySelector('.kpi-sayi'), t = s ? (s.textContent || '').trim() : '';
+      var bas = k.querySelector('.kpi-baslik');   
+      if (bas && /\d+\s*gün içinde|(within|next)\s*\d+\s*days?/i.test(bas.textContent || '')) nit(k, 'data-yg-amber', '1');
       nit(k, 'data-yg-d', !t || t === '—' || t === '-' ? 'bos' : (t === '0' ? 'sifir' : (t.length > 9 && !/^[\d.,\s%/]+$/.test(t) ? 'yazi' : 'var')));
     });
   }
-  function ust() {   
+  
+  function cakisma() {
+    var tel = window.innerWidth < 600, g = tel ? 32 : 46, sag = tel ? 9 : 12, alt = tel ? 8 : 10;
+    her('.kpi[data-yg-i]', function (k) {
+      var r = k.getBoundingClientRect(); if (!r.width) return;
+      var x2 = r.right - sag, y2 = r.bottom - alt, x1 = x2 - g, y1 = y2 - g, dar = false;
+      function degdi(q) { if (q.width && q.right > x1 + 4 && q.left < x2 && q.bottom > y1 + 4 && q.top < y2) dar = true; }
+      var w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT), n, a = document.createRange();
+      while ((n = w.nextNode())) if (n.textContent.trim()) { a.selectNodeContents(n); Array.prototype.forEach.call(a.getClientRects(), degdi); }
+      Array.prototype.forEach.call(k.querySelectorAll('svg'), function (s) { if (!s.closest('.kpi-ikon')) degdi(s.getBoundingClientRect()); });
+      if (dar) nit(k, 'data-yg-dar', '1'); else k.removeAttribute('data-yg-dar');
+    });
+  }
+  function ust(m) {
+    
+    var h = main.querySelector('.sayfa-basi, .mk-ozet, .gz-kok') || (m === 'kalite-yukle' ? main.querySelector('section.karar') : null), k = h, once = false, p;
+    while (k && k.parentNode !== main) k = k.parentNode;
+    
+    if (ILK[m] && window.innerWidth >= 600) k = null;   
+    var kap = !!k && k !== h && k.children.length > 1;
+    if (kap && k.firstElementChild !== h) k = null;
+    
+    if (m === 'makineler' && k && window.innerWidth < 600 && k.matches('.mk-ozet')) kap = true;
+    her(':scope > [data-yg-bas]', function (e) { if (e !== k) e.removeAttribute('data-yg-bas'); });
+    if (k) { nit(k, 'data-yg-bas', kap ? 'kap' : '1'); for (p = k.previousElementSibling; p; p = p.previousElementSibling) if (p.matches('.ara-kutu, .kalite-birlesik-sekme') && !p.hidden) once = true; }
+    if (once) nit(main, 'data-yg-sira', '1'); else main.removeAttribute('data-yg-sira');
+    
     var e = main;
-    while (e && !e.matches('.sayfa-basi, .mk-ozet')) { e = e.firstElementChild; while (e && (e.hidden || e.classList.contains('ara-kutu'))) e = e.nextElementSibling; }
+    while (e && !e.matches('.sayfa-basi, .mk-ozet')) { e = e.firstElementChild; while (e && (e.hidden || e.matches('.ara-kutu, .kalite-birlesik-sekme'))) e = e.nextElementSibling; }
     if (e && (e.classList.contains('sayfa-basi') || e.querySelector('section.karar'))) nit(main, 'data-yg-ust', '1'); else main.removeAttribute('data-yg-ust');
   }
   
@@ -80,6 +114,13 @@
       nit(s, 'data-yg-ac', '1'); d.click();
     });
   }
+  function muhasebe() {   
+    if (al('mm-yg-sekme-mhs') === '0') return;
+    her('.sekme-sira[role="tablist"] .daha-fazla-sekme[aria-expanded="false"]', function (d) {
+      var s = d.parentNode; if (s.hasAttribute('data-yg-ac')) return;
+      nit(s, 'data-yg-ac', '1'); d.click();
+    });
+  }
   function makine() {   
     if (window.innerWidth < 900) return;
     her('.me-ek > details.acilir-p0:not([data-yg-ac])', function (d) {
@@ -87,23 +128,32 @@
       nit(d, 'data-yg-ac', k); if (al(k) !== '0') d.open = true;
     });
   }
+  function muhasebeRenk() {   
+    her('section.karar', function (s) {
+      var b = s.querySelector('.karar-baslik'), r = b && /(\d+)\s*(kalem|items?)/i.exec(b.textContent || '');
+      if (r && +r[1] > 0) nit(s, 'data-yg-sari', '1'); else s.removeAttribute('data-yg-sari');
+    });
+  }
   function calis() {
     bekliyor = false;
     if (!main || !acik) return;
     var m = main.getAttribute('data-modul');
-    if (!MODUL[m]) { main.removeAttribute('data-yg-ust'); return; }
+    if (!AILE[m]) { kok(); return; }
     try {
-      ust(); sayilar();
-      if (m === 'siparis') siparis(); else if (m === 'nakliye') nakliye(); else if (m === 'dmo') sekmeler(); else if (m === 'makineler') makine();
+      nit(main, 'data-yg', AILE[m]); if (ILK[m]) main.removeAttribute('data-yg-yeni'); else nit(main, 'data-yg-yeni', '1');
+      ust(m); sayilar();
+      if (m === 'siparis') siparis(); else if (m === 'nakliye') nakliye(); else if (m === 'dmo') sekmeler(); else if (m === 'makineler') makine(); else if (m === 'muhasebe') { muhasebe(); muhasebeRenk(); }
+      cakisma();
     } catch (e) {   }
   }
   function iste() { if (bekliyor || !acik) return; bekliyor = true; requestAnimationFrame(calis); }
   function sinif() { KOK.classList.toggle('yg', acik); if (acik) iste(); else temizle(); }
+  function kok() { ['data-yg', 'data-yg-yeni', 'data-yg-ust', 'data-yg-sira', 'data-tek-arama'].forEach(function (a) { main.removeAttribute(a); }); }
   function temizle() {
     if (!main) return;
-    main.removeAttribute('data-yg-ust');
+    kok();
     her('.yg-sutun', function (e) { e.remove(); });
-    ['data-yg-i', 'data-yg-d', 'data-yg-gizle', 'data-yg-govde', 'data-yg-ac', 'data-yg-gun', 'data-yg-b'].forEach(function (a) { her('[' + a + ']', function (e) { e.removeAttribute(a); }); });
+    ['data-yg-i', 'data-yg-d', 'data-yg-gizle', 'data-yg-govde', 'data-yg-ac', 'data-yg-gun', 'data-yg-b', 'data-yg-bas', 'data-yg-amber', 'data-yg-dar', 'data-yg-sari'].forEach(function (a) { her('[' + a + ']', function (e) { e.removeAttribute(a); }); });
   }
   
   MM.gorunumUzak = function (eski) { koy('mm-eski-gorunum', eski ? '1' : null); if (acik === !eski) return; acik = !eski; sinif(); };
@@ -114,7 +164,8 @@
     var V = window.MMVeri;
     if (document.visibilityState !== 'visible' || Date.now() - sonOku < 300000 || !V || !V.bayrakHam || (V.kisitli && V.kisitli())) return;
     sonOku = Date.now();
-    try { V.bayrakHam().then(function (v) { if (v) MM.gorunumUzak(v.eski_gorunum === true); }, function () {   }); } catch (e) {   }
+    var n = MM.bayrakSira ? MM.bayrakSira() : 0;   
+    try { V.bayrakHam().then(function (v) { if (v) MM.gorunumSirali ? MM.gorunumSirali(n, v.eski_gorunum === true) : MM.gorunumUzak(v.eski_gorunum === true); }, function () {   }); } catch (e) {   }
   }
   if (acik) KOK.classList.add('yg');
   function basla() {
@@ -125,6 +176,8 @@
       var a = e.target.closest('.sp-daha-dugme'), s = e.target.closest('details[data-yg-ac] > summary'), t = e.target.closest('.dm-seg .daha-fazla-sekme');
       if (a) { analizKapali = a.getAttribute('aria-expanded') === 'true'; koy('mm-yg-analiz', analizKapali ? '0' : null); }
       if (t) koy('mm-yg-sekme', t.getAttribute('aria-expanded') === 'true' ? '0' : null);
+      var h = main.getAttribute('data-modul') === 'muhasebe' && e.target.closest('.sekme-sira[role="tablist"] .daha-fazla-sekme');
+      if (h) koy('mm-yg-sekme-mhs', h.getAttribute('aria-expanded') === 'true' ? '0' : null);
       if (s) koy(s.parentNode.getAttribute('data-yg-ac'), s.parentNode.open ? '0' : null);
     }, true);
     window.addEventListener('resize', iste);

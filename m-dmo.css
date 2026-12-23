@@ -476,3 +476,12 @@ button.dm-bg-satir { cursor: pointer; } button.dm-bg-satir:hover { border-color:
 .dm-mu-ihale { display: grid; gap: var(--b2); min-width: 0; margin: var(--b2) 0; }
 .dm-mu-baslik { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); min-height: 44px; overflow-wrap: anywhere; }
 .dm-mu-kapali { font-size: 12px; font-weight: 400; color: var(--yazi2); }
+
+ 
+.dm-veri-saat { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+#icerik[data-modul="dmo"] .tazelik-rozet.saatsiz i { background: var(--gri); }
+@media (max-width: 599px) {
+  #icerik[data-modul="dmo"] .tazelik-rozet:has(.dm-veri-saat) { flex-wrap: wrap; white-space: normal; row-gap: 0; } @supports not selector(:has(*)) { #icerik[data-modul="dmo"] .tazelik-rozet.uyum-h3:where(html.mm-eski-android, html.mm-eski-android *) {  flex-wrap: wrap; white-space: normal; row-gap: 0;  } } 
+  #icerik[data-modul="dmo"] .tazelik-rozet .dm-veri-saat { flex: 1 0 100%; }
+  #icerik[data-modul="dmo"] .tazelik-rozet .dm-ornek-ayrac { display: none; }
+}

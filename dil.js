@@ -104,7 +104,7 @@
     'Veri dosyası bulunamadı': 'Data file not found', 'Veriye ulaşılamadı': 'Could not reach the data', 'Veri okunamadı': 'Data could not be read', 'Kompres hattı çalışıyor': 'Compress lines running',
     'Dokuma tezgâhı çalışıyor': 'Looms running', 'Dokuma ort. verim': 'Weaving avg. efficiency', 'Çalışan tezgâh': 'Running looms', 'Tüm tezgâhlar yolunda': 'All looms on track', 'Şimdi dikkat': 'Needs attention now',
     'Dikkat gerektiren tezgâh yok.': 'No loom needs attention.', 'Dokuma salonu — genel durum': 'Weaving hall — overall status', 'Dokuma — dikkat': 'Weaving — attention', 'En düşük verimli 5 tezgâh': '5 lowest-efficiency looms',
-    'Bu hafta': 'This week', 'Bugün toplam kompres': 'Total compress today', 'Üretilen / hedef': 'Produced / target', 'kısmi': 'partial', 'Hız': 'Speed', 'Kayıp bugün': 'Loss today', 'Blister bugün': 'Blister today', 'Reçete': 'Recipe',
+    'Hastane, sipariş ara…': 'Hospital, order…', 'Süzgeç dışında {n} sonuç': '{n} results outside the filter', 'Hastane, ürün, SMT, dosya no, sipariş no, irsaliye / nakliye no ara': 'Search hospital, product, SMT, file no., order no., delivery note / shipment no', 'Öteki durumlarda {n} sonuç': '{n} results in other statuses', 'Sipariş, müşteri ara…': 'Order, customer…', 'Kurum, sipariş ara…': 'Institution, order…', 'Nakliye, firma ara…': 'Shipment, carrier…', 'Kurum, İKN ara': 'Institution, IKN', 'gecikme': 'delay', 'teslimat kaydı olanlar': 'with delivery record', 'fatura kaydı olanlar': 'with invoice record', 'ihale no': 'tender no', 'Bu hafta': 'This week', 'Bugün toplam kompres': 'Total compress today', 'Üretilen / hedef': 'Produced / target', 'kısmi': 'partial', 'Hız': 'Speed', 'Kayıp bugün': 'Loss today', 'Blister bugün': 'Blister today', 'Reçete': 'Recipe',
     'Veri yaşı': 'Data age', 'Tamamlanan günler': 'Completed days', 'Kullanılabilirlik': 'Availability', 'Performans (verim)': 'Performance (efficiency)', 'OEE': 'OEE', 'şüpheli': 'suspect', 'çalıştı': 'ran', 'yavaş': 'slow',
     'Akış verisi yok': 'No flow data', 'Kayıp nedeni bildirilmedi.': 'Loss reason not reported.', 'Kayıp nedenleri Pareto': 'Loss reasons Pareto', 'Şu an duran tezgâh yok.': 'No loom is stopped right now.',
     'Alarm durumu okunamadı': 'Alarm status could not be read', 'Açık alarm yok.': 'No open alarms.', 'Bildirilen uyarı yok.': 'No alerts reported.', 'KIRMIZI': 'RED', 'SARI': 'YELLOW', 'BİLGİ': 'INFO',
@@ -1269,7 +1269,7 @@
     'Üretim (kWh)': 'Production (kWh)', 'Karşılaştırma (kWh)': 'Comparison (kWh)', 'Fark (kWh)': 'Difference (kWh)', 'Fark (%)': 'Difference (%)', 'Dönem farkı': 'Period difference',
     'Faturalanmayan enerji': 'Unbilled energy', 'Faturalanmayan tutar': 'Unbilled amount', 'ay ay': 'month by month', 'Aylık fatura tutarı': 'Monthly invoice amount', 'TL': 'TRY',
     'Aylık net kalan ve tasarruf': 'Monthly net remaining and savings', 'GES olmasaydı ödenecek tutar ile gerçek fark': 'Difference between the amount payable without the plant and the actual',
-    'Fatura (TL)': 'Invoice (TRY)', 'Mahsup (kWh)': 'Offset (kWh)', 'Birim fiyat': 'Unit price', 'Birim fiyat (TL/kWh)': 'Unit price (TRY/kWh)', 'Net kalan (TL)': 'Net remaining (TRY)', 'GES olmasaydı (TL)': 'Without the plant (TRY)', 'Tasarruf (TL)': 'Savings (TRY)',
+    'Fatura (TL)': 'Invoice (TRY)', 'Mahsup (kWh)': 'Offset (kWh)', 'Birim fiyat (TL/kWh)': 'Unit price (TRY/kWh)', 'Net kalan (TL)': 'Net remaining (TRY)', 'GES olmasaydı (TL)': 'Without the plant (TRY)', 'Tasarruf (TL)': 'Savings (TRY)',
     'GES olmasaydı hesabı: kaynak bağlı değil': 'Without-the-plant calculation: source not connected',
     'Dağıtım bedeli': 'Distribution fee', 'Ödenecek net (KDV dahil)': 'Net payable (incl. VAT)',
     'Önümüzdeki 12 ay': 'Next 12 months', 'Gerçekleşen / beklenen oranı': 'Actual / expected ratio', 'ön tahmin': 'preliminary forecast', 'Oranın dayandığı ay': 'Months behind the ratio', 'ay': 'months',
@@ -1434,8 +1434,30 @@
     [/^(\d+) hastanede DMO gecikmesi$/, '$1 hospitals with DMO delays'],
     [/^(\d+) \/ (\d+) hat çalışıyor$/, '$1 / $2 lines running'],
     [/^(\d+) sevkiyat çıkış bekliyor$/, '$1 shipments awaiting dispatch'],
-    [/^Diğer (\d+) bölüm$/, 'Other $1 sections']);
+    [/^Diğer (\d+) bölüm$/, 'Other $1 sections'],
+    [/^(\d+) gün gecikti$/, '$1 days late']);
   PARCA.sort(function (a, b) { return b[0].length - a[0].length; });
+
+   
+  (function (ek) { Object.keys(ek).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = ek[k]; }); })({
+    'Sık arananlar': 'Frequent', 'Bölümler': 'Sections', 'Bölüme git': 'Open section', 'Ne arıyorsunuz?': 'What are you looking for?', 'Asistana sor': 'Ask the assistant', 'Ekran': 'Screen', 'Ekran, sipariş, konteyner, belge ara…': 'Search screens, orders, containers, documents…', 'Üretim geçmişi': 'Production history', 'Kalite belgeleri': 'Quality documents', 'Kargo teslim': 'Cargo delivery', 'Günlük rapor': 'Daily report', 'Çıkış planı': 'Ship plan', 'DMO siparişleri': 'DMO orders', 'DMO teslim belgeleri': 'DMO delivery documents', 'DMO ceza': 'DMO penalties', 'DMO muayene': 'DMO inspection', 'DMO hastaneler': 'DMO hospitals', 'DMO ihaleleri': 'DMO tenders', 'DMO kalemler ve risk': 'DMO items and risk', 'Fatura özeti': 'Invoice summary', 'Anlık ciro': 'Live revenue', 'Müşteriler': 'Customers', 'Sterilizasyon lotları': 'Sterilization batches', 'Kalite problemi bildir': 'Report a quality problem', 'Duruşlar': 'Downtime'
+    , 'İrsaliye ve kargo': 'Waybills and cargo', 'Günün özeti ve sık arananlar': 'Daily summary and frequent items', 'Hat durumu, duruşlar, geçmiş': 'Line status, stoppages, history',
+    'Konteyner, gemi ve varış durumu': 'Containers, vessels and arrivals', 'Durum, geciken, teslim, fatura': 'Status, late, delivery, invoice', 'Sipariş, teslim belgesi, muayene': 'Orders, delivery papers, inspection',
+    'DMO sevkiyat ve teslim durumu': 'DMO shipments and delivery status', 'Serbest miktar, lot, SKT': 'Free quantity, lot, expiry', 'Müşteri şikâyeti ve iade kayıtları': 'Customer complaints and returns',
+    'Belgeler, sertifika, uygunsuzluk': 'Documents, certificates, issues', 'İş güvenliği belge ve eğitimleri': 'Safety documents and training', 'Sevkiyat, irsaliye, kargo teslim': 'Shipments, waybills, cargo delivery',
+    'Lot ve döngü durumu': 'Lot and cycle status', 'Hat yükü ve iş planı': 'Line load and work plan', 'Güneş enerjisi üretimi': 'Solar power output', 'Açık ihaleler ve kalemler': 'Tenders and bids',
+    'Kalite problemi ve fotoğraf gönder': 'Report a quality issue with photo', 'Yükleme bildirimi': 'Loading report', 'Personel ve izin': 'Staff and leave', 'Onay bekleyen işler': 'Items awaiting approval',
+    'Soru sor, iş ilet': 'Ask a question, send a task', 'Görüntülü toplantı': 'Video meetings', 'Ekip mesajları ve aramalar': 'Team messages and calls', 'Özet ve risk görünümü': 'Summary and risks',
+    'Tahsilat, ödeme, kredi': 'Collections, payments, loans', 'Fatura özeti, e-Belge, mutabakat': 'Invoices, e-documents, reconciliation', 'Gizlilik ve KVKK metni': 'Privacy notice',
+    'Steril.': 'Steril.', 'Meet': 'Meet', 'açık siparişler içinde · istenen teslim geçmiş': 'within open orders · requested delivery passed', 'Müşteri': 'Customer', 'İstenen teslim': 'Requested delivery'
+  });
+   
+  (function (ek) { Object.keys(ek).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(TAM, k)) TAM[k] = ek[k]; }); })({
+    'sa': 'h', 'dk': 'min', 'en az': 'at least', 'süresi bilinmiyor': 'duration unknown', 'Duruyor': 'Stopped', 'Kapalı': 'Closed', 'Veri gecikmeli': 'Data delayed', 'veri gecikmeli': 'data delayed', 'artmıyor': 'not counting',
+    'Bugün üretilen kompres': 'Compresses made today', 'hatta ölçüm yok': 'line(s) without a reading', 'Ayrıca tahmin': 'Also estimated', 'tezgâh çalışıyor': 'looms running', 'En uzun duran': 'Longest stopped', 'tezgâhta veri yok': 'loom(s) without data',
+    'Bugün · tahmin': 'Today · estimate', 'Vardiya ve operatör': 'Shift and operator', 'Büyük rakam bugünkü üretim. Vardiya adedi canlı tahmini: son gerçek adet + adet/dk, her dakika gerçek veriyle düzelir.': 'Large number is today\'s output. The shift count is a live estimate: last real count + pieces/min, corrected by real data every minute.',
+    'Çalışan tezgâh': 'Running looms', 'Duran tezgâh': 'Stopped looms', 'Tezgâhlar': 'Looms', 'Tezgâh listesi: veri yok': 'Loom list: no data', 'Duran tezgâhlar': 'Stopped looms', 'En uzun duran önce': 'Longest stopped first', 'Duran tezgâh bildirilmiyor': 'No stopped loom reported', 'Bütün tezgâhlar': 'All looms', 'Öteki tezgâhlar': 'Other looms', 'Bu numarada tezgâh yok': 'No loom with this number', 'Tezgâh no ara': 'Search loom no.', 'Verim': 'Efficiency'
+  });
   var onbellek = {};
   function yuzdeEN(s) { return s.replace(/%(\d+)(?:[,.](\d+))?(?!\d)/g, function (_, a, b) { return a + (b ? '.' + b : '') + '%'; }); }   
   function cevir(m) {

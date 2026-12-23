@@ -1623,6 +1623,8 @@
     });
     planDugmeleri();
      
+     
+    try { if (window.parent !== window && window.parent.document.documentElement.classList.contains('yg')) { document.documentElement.classList.add('gomulu-yg'); gomuluBoy(); } } catch (e) {   }
     ['yok-baglanti', 'b-ana', 'b-app'].forEach(function (id) {
       $(id).addEventListener('click', function (e) {
         if (window.parent === window) return;               
@@ -1637,6 +1639,22 @@
       });
     });
     $('o-efekt').addEventListener('click', function () { tost2('Arka plan efektleri bu görüşmede kullanılamıyor.'); });
+  }
+   
+  function gomuluBoy() {
+    var c = window.frameElement, lobi = $('panel-lobi'), ic = lobi && lobi.querySelector('.lobi-ic'), ilk = null;
+    if (!c || !ic || !window.ResizeObserver) return;
+    function olc() {
+      if (ilk === null) ilk = c.getAttribute('style') || '';
+      var ayar = $('ayar');
+      if (lobi.hidden || !ic.offsetHeight || (ayar && !ayar.hidden)) { if (c.getAttribute('style') !== ilk) c.setAttribute('style', ilk); return; }
+      var ust = document.querySelector('.ust'), s = getComputedStyle(lobi);
+      var boy = Math.ceil((ust ? ust.offsetHeight : 0) + ic.offsetHeight + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)) + 'px';
+      if (c.style.height !== boy) { c.style.minHeight = '0'; c.style.height = boy; }
+    }
+    new ResizeObserver(olc).observe(ic);
+    new MutationObserver(olc).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    setTimeout(olc, 0);
   }
   function tost2(m) { mesaj(m, 'bilgi'); setTimeout(function () { if ($('mesaj').textContent === m || $('mesaj').textContent === (window.MeetDil ? window.MeetDil.t(m) : m)) mesaj('');     }, 3000); }
 

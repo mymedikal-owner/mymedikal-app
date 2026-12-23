@@ -196,6 +196,12 @@
       var ac = function () { git(m.musteri_no); }; el.addEventListener('click', ac); el.addEventListener('keydown', function (e) { if (e.key === 'Enter') ac(); });
       return el;
     }
+    function musteriKart(v, k, x) {
+      var m = musteriBul(v, x.musteri_no) || x, ac1 = function () { git(x.musteri_no); };
+      if (k === 'ilk20') return G.satirKart({ baslik: x.musteri, alt: x.tip, rozet: S.para(x.ciro_son12), tikla: ac1 });
+      if (k === 'sessiz') return G.satirKart({ baslik: m.musteri, alt: x.tip, rozet: x.gun + (EN ? ' days' : ' gün'), alanlar: [['Son sipariş', x.son_siparis_tarihi ? S.tarihTR(x.son_siparis_tarihi) : null], ['12 ay', S.para(x.ciro_son12)]], tikla: ac1 });
+      return G.satirKart({ baslik: m.musteri, alt: x.tip, rozet: yuzde(x.degisim_yuzde), alanlar: [['Bu yıl', S.para(x.ciro_yil)], ['Geçen yıl', x.ciro_onceki_yil_ayni_donem != null ? S.para(x.ciro_onceki_yil_ayni_donem) : null]], tikla: ac1 });
+    }
     function degisimSatir(v, x) { var m = musteriBul(v, x.musteri_no) || x; return musteriSatir(v, m, yuzde(x.degisim_yuzde), [x.tip, S.para(x.ciro_yil) + (EN ? ' this year' : ' bu yıl'), x.ciro_onceki_yil_ayni_donem != null ? (EN ? 'last year ' : 'geçen yıl ') + S.para(x.ciro_onceki_yil_ayni_donem) : null].filter(Boolean).join(' · ')); }
     function degisimListe(v, liste) {
       var f = h('div');
@@ -215,7 +221,15 @@
     }
     function sonuc(v) {
       var q = MM.aramaNorm(st.q.trim()), p = q.split(/\s+/);
-      return (v.musteriler || []).filter(function (m) { var a = MM.aramaNorm(m.musteri + ' ' + m.musteri_no); return p.every(function (w) { return a.indexOf(w) >= 0; }); });
+      return (v.musteriler || []).filter(function (m) { var a = MM.aramaNorm(m.musteri + ' ' + m.musteri_no); return p.every(function (w) { return a.indexOf(w) >= 0; }) || !!(MM.tekKartta && MM.tekKartta(st.q, function () { return kartta(v, m); })); });
+    }
+     
+    function kartta(v, m) {
+      var U = v.ust_listeler || {}, l = [musteriSatir(v, m, tl(m.ciro_son12), [m.tip, m.sehir, m.acik_siparis_adedi ? m.acik_siparis_adedi + (EN ? ' open orders' : ' açık sipariş') : null].filter(Boolean).join(' · '))];
+      [['ilk20', 'ilk20_ciro'], ['buyuyen', 'en_hizli_buyuyen10'], ['dusen', 'en_hizli_dusen10'], ['sessiz', 'sipariş_vermeyen_90_gun']].forEach(function (s) {
+        (U[s[1]] || []).forEach(function (x) { if (x.musteri_no === m.musteri_no) l.push(musteriKart(v, s[0], x)); });
+      });
+      return l;
     }
     var sonucKok = h('div');
     function sonucCiz(v) {
@@ -246,17 +260,11 @@
       if (sekListe.length) {
         if (!sekListe.some(function (s) { return s[0] === st.liste; })) st.liste = sekListe[0][0];
         var sekKap = h('div'), sekIc = h('div');
-        var musteriKart = function (k, x) {
-          var m = musteriBul(v, x.musteri_no) || x, ac1 = function () { git(x.musteri_no); };
-          if (k === 'ilk20') return G.satirKart({ baslik: x.musteri, alt: x.tip, rozet: S.para(x.ciro_son12), tikla: ac1 });
-          if (k === 'sessiz') return G.satirKart({ baslik: m.musteri, alt: x.tip, rozet: x.gun + (EN ? ' days' : ' gün'), alanlar: [['Son sipariş', x.son_siparis_tarihi ? S.tarihTR(x.son_siparis_tarihi) : null], ['12 ay', S.para(x.ciro_son12)]], tikla: ac1 });
-          return G.satirKart({ baslik: m.musteri, alt: x.tip, rozet: yuzde(x.degisim_yuzde), alanlar: [['Bu yıl', S.para(x.ciro_yil)], ['Geçen yıl', x.ciro_onceki_yil_ayni_donem != null ? S.para(x.ciro_onceki_yil_ayni_donem) : null]], tikla: ac1 });
-        };
         var sekDoldur = function () {
           sekKap.textContent = ''; sekIc.textContent = '';
           sekKap.appendChild(G.cipler(sekListe.map(function (s) { return [s[0], s[1], s[3] || s[2].length]; }), st.liste, function (d) { st.liste = d; sekDoldur(); }, 'Müşteri sıralamaları'));
           var aktif = sekListe.filter(function (s) { return s[0] === st.liste; })[0];
-          sekIc.appendChild(G.ilkN(aktif[2], function (x) { return musteriKart(aktif[0], x); }, { n: 5, sinif: 'ml-kart-liste' }));
+          sekIc.appendChild(G.ilkN(aktif[2], function (x) { return musteriKart(v, aktif[0], x); }, { n: 5, sinif: 'ml-kart-liste' }));
         };
         sekDoldur();
         f.appendChild(h('div', { sinif: 'ust-bosluk' }, [G.kart({ baslik: 'Müşteri sıralamaları', alt: 'Son 12 ay müşteri faturasına göre', govde: h('div', null, [sekKap, sekIc]) })]));

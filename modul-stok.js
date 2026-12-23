@@ -173,6 +173,7 @@
             hucre(o.enKalan == null ? null : (o.enKalan < 0 ? '⚠ ' + o.gecmis + T(' parti SKT geçmiş', ' batches past expiry') : T('En yakın SKT ', 'Nearest expiry ') + o.enKalan + (EN ? ' days' : ' gün')))]
           : [urunAdHucre(o), hucre(o.sirket), hucre(depo), hucre(o.lot), hucre(o.kalan == null ? null : sktYaz(o)), hucre(sayi(o.serbest), 1), hucre(sayi(o.kalite), 1), hucre(sayi(o.bloke), 1), hucre(o.birim)];
         if (degerVar) h_.push(hucre(o.deger != null && o.deger > 0 ? S.para(o.deger) : null, 1));
+        h_.forEach(function (td, i) { td.setAttribute('data-et', kolonlar[i]); }); h_[u ? 4 : 5].classList.add('stk-serbest');   
         var kritik = u ? (o.enKalan != null && o.gecmis) : (o.kalan != null && o.kalan < 0);
         var satir = h('tr', u ? { sinif: kritik ? 'stk-kritik' : '' } : { sinif: 'tikla' + (kritik ? ' stk-kritik' : ''), tabIndex: 0, role: 'button', 'aria-label': adOku(o.ad, o.kod) + ' — ' + T('ayrıntı', 'details') }, h_);
         if (!u) { var ac = function () { partiAyrinti(o).ac(); }; satir.addEventListener('click', ac); satir.addEventListener('keydown', function (e) { if (e.key === 'Enter') ac(); }); }

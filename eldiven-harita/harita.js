@@ -2,7 +2,7 @@
 'use strict';
  
 const I = {
- tr:{eyebrow:'',title:'Eldiven Yönetim Haritası',loading:'Veriler yükleniyor…',today:'Bugün',search:'Ara: konteyner, sipariş, müşteri, ürün, beden, gemi, tarih',
+ tr:{eyebrow:'',title:'Eldiven Yönetim Haritası',loading:'Veriler yükleniyor…',today:'Bugün',search:'Konteyner, müşteri ara',searchTam:'Ara: konteyner, sipariş, müşteri, ürün, beden, gemi, tarih',
   emptyLoading:'Konteyner kayıtları yükleniyor. Haritada limanlar ve rotalar görünür; konteynerler veri geldiğinde eklenir.',
   noGl:'3D harita bu cihazda açılamadı (tarayıcı WebGL veya harita dosyaları engelli). Liste, kartlar ve ödemeler normal çalışıyor.',
   noDb:'Konteyner verisi bu görünümde açılamadı. claude.ai hesabınızla oturum açıp sayfayı yeniden açın; erişim yalnızca paylaşılan kişilere açıktır.',
@@ -26,7 +26,7 @@ const I = {
    need:'Ne zaman ödenmeli',rel:'Gecikti – varıştan 3-4 gün önce ödenmeliydi; ödenmeden yük serbest bırakılmıyor',arr:'Varıştan 4 gün önce',dueNow:'Ödeme günü geldi',dueIn:n=>`${n} gün kaldı`,kWeek:'Yoldakiler: 7 gün içinde / geçmiş',open:'Yük ithal edilmiş ama listede bakiye açık görünüyor – ödeme durumu teyit edilmeli',totLine:'Tedarikçilere kalan toplam',load:'Yükleme için avans gerekli',notdue:'Avans ödendi; bakiye sevkiyattan sonra, varıştan 3-4 gün önce ödenecek',relD:'Yük limanda bekliyor; ödeme gecikmesi her gün ardiye/demuraj yazıyor.',kBal:'Tedarikçiye kalan toplam',kRel:'Limandaki yükleri çekmek için',kArr:'Yoldakiler için (varıştan 4 gün önce)',kLoad:'Yükleme için avans gerekli',calc:'Kural: ödeme varıştan 3-4 gün önce yapılır (telex release); ödenmeden konteyner serbest bırakılmıyor. Tarih, ETA eksi 4 gün olarak hesaplandı.'},
   eta:'ETA', c:{MY:'Malezya',TH:'Tayland',CN:'Çin'}, sel:'Seçili konteyner', close:'Kapat',
   months:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara']},
- en:{eyebrow:'',title:'Glove Management Map',loading:'Loading data…',today:'Today',search:'Search: container, order, customer, product, size, vessel, date',
+ en:{eyebrow:'',title:'Glove Management Map',loading:'Loading data…',today:'Today',search:'Container, customer…',searchTam:'Search: container, order, customer, product, size, vessel, date',
   emptyLoading:'Loading container records. Ports and routes show on the globe; containers appear when the data arrives.',
   noGl:'The 3D globe could not start on this device (browser WebGL or map files blocked). The list, cards and payments work normally.',
   noDb:'Container data could not be opened in this view. Sign in with your claude.ai account and reopen the page; access is limited to people it is shared with.',
@@ -53,6 +53,7 @@ const I = {
 };
 let lang='tr'; try{ const s=localStorage.getItem('gl-lang'); if(s==='en'||s==='tr') lang=s; }catch(e){}
 try{ const dp=new URLSearchParams(location.search).get('dil'); if(dp==='en'||dp==='tr') lang=dp; }catch(e){}    
+try{ if(new URLSearchParams(location.search).get('yg')==='1') { document.documentElement.classList.add('yg'); if(new URLSearchParams(location.search).get('tema')==='acik') document.documentElement.classList.add('acik'); } }catch(e){}    
 const L=()=>I[lang];
 
  
@@ -117,7 +118,10 @@ const nf1=()=>new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-GB',{maximumFraction
 
  
 const css=getComputedStyle(document.documentElement); const tok=n=>css.getPropertyValue(n).trim();
-const COL={yolda:tok('--transit'),transship:tok('--transit'),liman:tok('--port'),late:tok('--late'),antrepo:tok('--bond'),ithal:tok('--done'),teslim:tok('--done'),bekliyor:tok('--wait'),hold:tok('--hold'),pre:tok('--wait'),port:tok('--port'),wait:tok('--wait'),open:tok('--hold')};
+const renkler=()=>({yolda:tok('--transit'),transship:tok('--transit'),liman:tok('--port'),late:tok('--late'),antrepo:tok('--bond'),ithal:tok('--done'),teslim:tok('--done'),bekliyor:tok('--wait'),hold:tok('--hold'),pre:tok('--wait'),port:tok('--port'),wait:tok('--wait'),open:tok('--hold')});
+const COL=renkler();
+const acikMi=()=>{ const c=document.documentElement.classList; return c.contains('yg')&&c.contains('acik'); };
+let temaGL=null;    
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const stage=document.getElementById('stage'), labelsEl=document.getElementById('labels');
 let renderer=null, scene=null, camera=null, controls=null, sun=null, boxGeo=null, edgeGeo=null, edgeMat=null, edgeSel=null; const MATS={};
@@ -131,31 +135,35 @@ camera=new THREE.PerspectiveCamera(38,1,0.01,100);
 camera.position.copy(v3(24,62,3.1));
 controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=0.08; controls.enablePan=false; controls.minDistance=1.12; controls.maxDistance=6; controls.rotateSpeed=0.45; controls.zoomSpeed=0.8;
-scene.add(new THREE.AmbientLight(0x8fa6c8,0.75));
+const ortam=new THREE.AmbientLight(0x8fa6c8,0.75); scene.add(ortam);
 sun=new THREE.DirectionalLight(0xffffff,0.85); scene.add(sun);
 
 
 const TW=2048,TH=1024; const landCv=document.createElement('canvas'); landCv.width=TW; landCv.height=TH; const lg=landCv.getContext('2d');
 function decodeRing(c,o,s){ const r=[]; let px=o[0],py=o[1]; for(let i=0;i<c.length;i+=2){ let x=c.charCodeAt(i)-64,y=c.charCodeAt(i+1)-64; x=(x>>1)^(-(x&1)); y=(y>>1)^(-(y&1)); x+=px;y+=py;px=x;py=y; r.push([x/s,y/s]); } return r; }
-function drawLand(ctx,fill){
+function drawLand(ctx,fill,kiyi){
   ctx.fillStyle=fill; const w=window.__WORLD; if(!w||!w.features) return false; const sc=w.UTF8Scale||1024;
   for(const f of w.features){ const g=f.geometry; if(!g) continue; const polys=g.type==='Polygon'?[[g.coordinates,g.encodeOffsets]]:g.coordinates.map((p,i)=>[p,g.encodeOffsets[i]]);
     for(const [rings,offs] of polys){ ctx.beginPath();
       rings.forEach((ring,ri)=>{ let pts=w.UTF8Encoding?decodeRing(ring,offs[ri],sc):ring; let lon0=pts[0][0];
         for(const shift of [-360,0,360]){ let prev=null; pts.forEach((p,k)=>{ let lon=p[0]; if(prev!==null){ while(lon-prev>180) lon-=360; while(lon-prev<-180) lon+=360; } prev=lon;
             const X=(lon+shift+180)/360*TW, Y=(90-p[1])/180*TH; k?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); } });
-      ctx.fill('evenodd'); } }
+      ctx.fill('evenodd'); if(kiyi){ ctx.strokeStyle=kiyi; ctx.lineWidth=1.2; ctx.stroke(); } } }
   return true;
 }
 lg.fillStyle='#000'; lg.fillRect(0,0,TW,TH); const haveLand=drawLand(lg,'#fff');
 const landData=lg.getImageData(0,0,TW,TH).data;
 const oceanCv=document.createElement('canvas'); oceanCv.width=TW; oceanCv.height=TH; const og=oceanCv.getContext('2d');
-og.fillStyle=tok('--ocean'); og.fillRect(0,0,TW,TH); og.globalAlpha=.55; drawLand(og,'#13253D'); og.globalAlpha=1;
-og.strokeStyle='rgba(120,150,190,.08)'; og.lineWidth=1; for(let lo=-180;lo<=180;lo+=30){const x=(lo+180)/360*TW; og.beginPath(); og.moveTo(x,0); og.lineTo(x,TH); og.stroke();} for(let la=-60;la<=60;la+=30){const y=(90-la)/180*TH; og.beginPath(); og.moveTo(0,y); og.lineTo(TW,y); og.stroke();}
+function okyanus(){
+og.fillStyle=tok('--ocean'); og.fillRect(0,0,TW,TH); if(acikMi()) drawLand(og,tok('--kara-dolgu'),tok('--kiyi')); else { og.globalAlpha=.55; drawLand(og,'#13253D'); og.globalAlpha=1; }
+og.strokeStyle=acikMi()?tok('--kilavuz'):'rgba(120,150,190,.08)'; og.lineWidth=1; for(let lo=-180;lo<=180;lo+=30){const x=(lo+180)/360*TW; og.beginPath(); og.moveTo(x,0); og.lineTo(x,TH); og.stroke();} for(let la=-60;la<=60;la+=30){const y=(90-la)/180*TH; og.beginPath(); og.moveTo(0,y); og.lineTo(TW,y); og.stroke();}
+}
+okyanus();
 const oceanTex=new THREE.CanvasTexture(oceanCv); oceanTex.anisotropy=4;
 const globe=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),new THREE.MeshPhongMaterial({map:oceanTex,shininess:6,specular:0x1a2c48}));
 scene.add(globe);
 
+let noktalar=null;
 (function(){ if(!haveLand) return; const N=110000, pos=[], gold=Math.PI*(3-Math.sqrt(5));
   for(let i=0;i<N;i++){ const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y), th=gold*i; const x=Math.cos(th)*r, z=Math.sin(th)*r;
     const lat=Math.asin(y)/D2R; let lon=Math.atan2(z,-x)/D2R-180; if(lon<-180) lon+=360;
@@ -163,16 +171,28 @@ scene.add(globe);
     if(landData[(py*TW+px)*4]>127){ pos.push(x*1.0015,y*1.0015,z*1.0015); } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   const dc=document.createElement('canvas'); dc.width=dc.height=32; const dg=dc.getContext('2d'); dg.fillStyle='#fff'; dg.beginPath(); dg.arc(16,16,12,0,Math.PI*2); dg.fill();
-  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:tok('--land'),size:0.0062,map:new THREE.CanvasTexture(dc),transparent:true,alphaTest:.3,depthWrite:false})));
+  noktalar=new THREE.Points(g,new THREE.PointsMaterial({color:tok('--land'),size:0.0062,map:new THREE.CanvasTexture(dc),transparent:true,alphaTest:.3,depthWrite:false})); scene.add(noktalar);
 })();
 
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.06,64,48),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+const hava=new THREE.Mesh(new THREE.SphereGeometry(1.06,64,48),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
   uniforms:{c:{value:new THREE.Color(tok('--glow'))}},
   vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'uniform vec3 c;varying vec3 vN;void main(){float i=pow(0.72-dot(vN,vec3(0.,0.,1.)),3.2);gl_FragColor=vec4(c,1.)*i*.9;}'})));
+  fragmentShader:'uniform vec3 c;varying vec3 vN;void main(){float i=pow(0.72-dot(vN,vec3(0.,0.,1.)),3.2);gl_FragColor=vec4(c,1.)*i*.9;}'}));
+scene.add(hava);
 boxGeo=new THREE.BoxGeometry(0.018,0.0076,0.0076); edgeGeo=new THREE.EdgesGeometry(boxGeo);
 for(const k in COL){ const c=new THREE.Color(COL[k]); MATS[k]=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.15,emissive:c,emissiveIntensity:.22}); }
 edgeMat=new THREE.LineBasicMaterial({color:0x050a12,transparent:true,opacity:.7}); edgeSel=new THREE.LineBasicMaterial({color:0xffffff});
+ 
+const kureKoyu=globe.material, kureAcik=new THREE.MeshBasicMaterial({map:oceanTex});
+const havaKoyu=hava.material, havaAcik=new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color()}},vertexShader:havaKoyu.vertexShader,
+  fragmentShader:'uniform vec3 c;varying vec3 vN;void main(){float i=pow(0.72-dot(vN,vec3(0.,0.,1.)),3.2);gl_FragColor=vec4(c,clamp(i,0.,1.)*.75);}'});
+const malzemeTemasi=()=>{ const a=acikMi();
+  globe.material=a?kureAcik:kureKoyu; hava.material=a?havaAcik:havaKoyu; hava.material.uniforms.c.value.set(tok('--glow'));
+  ortam.color.set(a?0xffffff:0x8fa6c8); ortam.intensity=a?0.9:0.75; sun.intensity=a?0.35:0.85;
+  for(const k in MATS){ MATS[k].color.set(COL[k]); MATS[k].emissive.set(COL[k]); }
+  edgeMat.color.set(a?tok('--kenar'):0x050a12); edgeSel.color.set(a?tok('--kenar-secili'):0xffffff); };
+malzemeTemasi();
+temaGL=()=>{ renderer.setClearColor(tok('--bg')); okyanus(); oceanTex.needsUpdate=true; if(noktalar) noktalar.material.color.set(tok('--land')); malzemeTemasi(); for(const it of ITEMS) if(it.line) rotaBoya(it); };
 }catch(err){ GL=false; try{ if(renderer&&renderer.domElement&&renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); }catch(e){} renderer=null; } }
 if(!GL){ const m=document.createElement('div'); m.className='nogl'; m.id='nogl'; stage.appendChild(m); document.getElementById('app').classList.add('nogl-on'); labelsEl.style.display='none'; }
 
@@ -188,6 +208,11 @@ let selGroup=null, fromGroup=null, view='ktr', GROUPS=new Map();
 let BOARD=null, ITEMS=[], selected=null, T=46318, filters={yolda:1,liman:1,antrepo:1,teslim:1,bekliyor:1}, query='';
 const groupOf=ds=>({yolda:'yolda',transship:'yolda',liman:'liman',late:'liman',ithal:'liman',antrepo:'antrepo',teslim:'teslim',bekliyor:'bekliyor',hold:'bekliyor',pre:'bekliyor'})[ds]||'bekliyor';
 
+ 
+function rotaBoya(it){ const a=acikMi(); it.line.material.color.set(a?tok('--rota'):COL.yolda); it.line.material.opacity=a?1:.18; it.lineHi.material.color.set(a?tok('--rota-gidilen'):COL.yolda); it.lineHi.material.opacity=a?1:.85; }
+ 
+function temaDegis(acik,yg){ const c=document.documentElement.classList, once=acikMi(); c.toggle('yg',!!yg); c.toggle('acik',!!acik);
+  if(acikMi()===once) return; Object.assign(COL,renkler()); if(temaGL) temaGL(); if(BOARD){ refreshUI(true); if(!selected&&selGroup) renderCard(); } }
 function buildItems(){
   if(GL) for(const it of ITEMS){ scene.remove(it.mesh); if(it.line){ scene.remove(it.line); scene.remove(it.lineHi); } }
   ITEMS=[]; if(!BOARD) return;
@@ -204,7 +229,7 @@ function buildItems(){
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(arr,3));
       it.line=new THREE.Line(g,new THREE.LineBasicMaterial({color:COL.yolda,transparent:true,opacity:.18,depthWrite:false}));
       it.lineHi=new THREE.Line(g,new THREE.LineBasicMaterial({color:COL.yolda,transparent:true,opacity:.85,depthWrite:false}));
-      it.line.visible=it.lineHi.visible=false; scene.add(it.line); scene.add(it.lineHi); it.n=full.length; }
+      rotaBoya(it); it.line.visible=it.lineHi.visible=false; scene.add(it.line); scene.add(it.lineHi); it.n=full.length; }
     ITEMS.push(it);
   }
 }
@@ -275,7 +300,7 @@ function qtyStr(c){ return c.unit==='pairs'? `${num(c.qty)} ${L().pairs}` : `${n
 function applyI18n(){
   document.documentElement.lang=lang; document.title=L().title;
   document.querySelectorAll('[data-i]').forEach(el=>{ const v=L()[el.dataset.i]; if(typeof v==='string') el.textContent=v; });
-  $('q').placeholder=L().search; $('lang-tr').setAttribute('aria-pressed',lang==='tr'); $('lang-en').setAttribute('aria-pressed',lang==='en');
+  $('q').placeholder=L().search; $('q').setAttribute('aria-label',L().searchTam); $('lang-tr').setAttribute('aria-pressed',lang==='tr'); $('lang-en').setAttribute('aria-pressed',lang==='en');
   setPortLabels(); ticks(); if(BOARD) setAsof(); const ng=$('nogl'); if(ng) ng.textContent=L().noGl; refreshUI(true);
 }
 function ticks(){ const el=$('ticks'), a=sdate(+$('t').min), b=sdate(+$('t').max); let h='', y=a.getUTCFullYear(), m=a.getUTCMonth(), g=0; const ye=b.getUTCFullYear(), me=b.getUTCMonth();
@@ -390,8 +415,8 @@ function renderGroupCard(){
  
 const FT={tr:{h:'Maliyet (USD)',fob:'FOB',fr:'Navlun',ins:'Sigorta',cif:'CIF',t2:'Gümrük vergisi %2',e15:'İlave gümrük vergisi %15',kdv:'Gözetim farkı KDV maliyeti',st:'Liman ardiye (14 gün)',other:'TAREKS, müşavir, damga, nakliye',imp:'İthalat maliyeti (14 gün dahil)',extra:'Ek liman bekleme (bugüne kadar)',tr:'Türkiye\'ye çekilirse toplam',transit:'Transit (antrepo, yeniden ihracat)',per:'/1000',sale:'Satış fiyatı',margin:'Brüt marj (ithal senaryosu)',onlyFob:'Yalnızca FOB biliniyor; navlun ve ithalat masrafı listede yok.',stock:'Satılmamış stok (FOB)',accr:'Biriken ek liman masrafı',days:'gün',dem:'demuraj',sto:'ardiye'},
  en:{h:'Cost (USD)',fob:'FOB',fr:'Freight',ins:'Insurance',cif:'CIF',t2:'Customs duty 2%',e15:'Additional duty 15%',kdv:'Surveillance VAT cost',st:'Port storage (14 days)',other:'TAREKS, broker, stamp, haulage',imp:'Import cost (incl. 14 days)',extra:'Extra port time (to date)',tr:'Total if imported into Turkey',transit:'Transit (bonded, re-export)',per:'/1000',sale:'Selling price',margin:'Gross margin (import case)',onlyFob:'Only FOB is known; freight and import costs are not in the list yet.',stock:'Unsold stock (FOB)',accr:'Accrued extra port cost',days:'days',dem:'demurrage',sto:'storage'}};
-const usd=v=>v==null?'—':new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v);
-const usd2=v=>v==null?'—':new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const usd=v=>v==null||Number.isNaN(+v)?'—':new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v);
+const usd2=v=>v==null||Number.isNaN(+v)?'—':new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
 function costCalc(c,st){
   const f=c.fin; if(!f||!BOARD.fin) return null; const P=BOARD.fin, k=c.qty/1000;
   const atPort=(st.ds==='liman'||st.ds==='late') && st.days!=null && ['AMB','ALI','IZM'].includes(st.at);
@@ -666,7 +691,7 @@ function frame(now){
   
   const order=Object.keys(labelEls).sort((a,b)=>(PORTS[b][4]?2:0)-(PORTS[a][4]?2:0));
   for(const k of order){ const p=PORTS[k], v=v3(p[0],p[1]); const el=labelEls[k]; if(v.dot(cd)<0.2){ el.style.display='none'; continue; }
-    pv.copy(v).project(camera); const x=(pv.x+1)/2*w, y=(1-pv.y)/2*h, lw=el.textContent.length*7+14;
+    pv.copy(v).project(camera); const x=(pv.x+1)/2*w, y=(1-pv.y)/2*h, lw=el.textContent.length*(acikMi()?8.4:7)+14;
     const lx=x+8, hit=placed.some(r=>r.m? (lx<r.x+r.w/2 && lx+lw>r.x-r.w/2 && Math.abs(y-r.y)<18) : (lx<r.x+r.w && lx+lw>r.x && Math.abs(y-r.y)<13));
     if(hit||lx+lw+10>w){ el.style.display='none'; continue; }   
     el.style.display='block'; el.style.left=x+'px'; el.style.top=y+'px'; placed.push({x:lx,y,w:lw,h:12}); }
@@ -704,6 +729,7 @@ applyI18n(); requestAnimationFrame(frame);
     const d=e.data||{};
     if(d.tip==='eldiven-board') setBoard(d.board);
     else if(d.tip==='eldiven-hata') bos(d.mesaj||L().noData);
+    else if(d.tip==='eldiven-tema') temaDegis(d.tema==='acik',d.yg);
   });
   if(window.parent&&window.parent!==window) window.parent.postMessage({tip:'eldiven-hazir'},'*');
 })();

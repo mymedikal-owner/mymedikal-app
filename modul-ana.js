@@ -211,6 +211,7 @@
     var kar = h('div', { sinif: 'karsilama' }, [h('div', null, [h('h2', { metin: selam() }), h('p', { sinif: 'soluk', metin: tarihBicim.format(new Date()) })])]);
     kok.appendChild(h('div', { sinif: 'sayfa-basi' }, [h('nav', { sinif: 'kirinti', 'aria-label': 'Konum' }, [h('span', { 'aria-current': 'page', metin: 'Ana sayfa' })])]));
     kok.appendChild(kar);
+    if (MM.kisayol && MM.gorunumYeni && MM.gorunumYeni()) kok.appendChild(MM.kisayol.anaAlani());   
      
     var talkDur = null, talkKart = null, ayrKap = h('div', { sinif: 'ana-ayr-ic' });   
     if (MM.talkSayac && MM.acik && MM.acik('mesaj')) {

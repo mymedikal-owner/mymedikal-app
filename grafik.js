@@ -192,7 +192,7 @@
     var mn = o.sifirdan === false ? Math.min.apply(null, tum) : 0, mx = Math.max.apply(null, tum.concat([1])) * 1.08; if (mx === mn) mx = mn + 1;
     var X = function (i) { return sol + (n < 2 ? xx / 2 : xx * i / (n - 1)); }, Y = function (v) { return ust + yy * (1 - (v - mn) / (mx - mn)); };
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'grafik', role: 'group', 'aria-label': o.ad || 'Çizgi grafik' });
-    [0, .5, 1].forEach(function (pp) { var y = ust + yy * (1 - pp); svg.appendChild(s('line', { x1: sol, x2: W - 6, y1: y, y2: y, class: pp ? 'g-izgara' : 'g-eksen' })); svg.appendChild(s('text', { x: sol - 6, y: y + 4, 'text-anchor': 'end', class: 'g-yazi' }, [kisa(mn + (mx - mn) * pp)])); });
+    [0, .5, 1].forEach(function (pp) { var y = ust + yy * (1 - pp); svg.appendChild(s('line', { x1: sol, x2: W - 6, y1: y, y2: y, class: pp ? 'g-izgara' : 'g-eksen' })); svg.appendChild(s('text', { x: sol - 6, y: y + 4, 'text-anchor': 'end', class: 'g-yazi' }, [mx - mn < 1 ? say(mn + (mx - mn) * pp, mx - mn < .2 ? 2 : 1) : kisa(mn + (mx - mn) * pp)])); });
     var adim = n > 24 ? Math.ceil(n / 8) : (n > 12 ? 3 : (n > 7 ? 2 : 1));
     etiketler.forEach(function (e, i) { if (i % adim === 0 || i === n - 1) svg.appendChild(s('text', { x: X(i), y: H - 7, 'text-anchor': 'middle', class: 'g-yazi' }, [e])); });
     if (o.hedef) { var yh = Y(o.hedef.d); svg.appendChild(s('line', { x1: sol, x2: W - 6, y1: yh, y2: yh, class: 'g-hedef' })); svg.appendChild(s('text', { x: W - 8, y: yh - 5, 'text-anchor': 'end', class: 'g-yazi g-hedef-yazi' }, [(o.hedef.ad || 'hedef') + ' ' + kisa(o.hedef.d)])); }
@@ -539,7 +539,7 @@
   function aracCubugu(o) {
     o = o || {}; var kok = h('div', { sinif: 'arac-cubugu' }), ust = h('div', { sinif: 'arac-ust' }), f = o.filtre, fdg = null;
     if (o.arama) {
-      var gir = h('input', { type: 'search', sinif: 'arac-arama', placeholder: o.arama.yerTutucu || T('Ara'), 'aria-label': o.arama.yerTutucu || T('Ara'), value: o.arama.deger || '', enterkeyhint: 'search' });
+      var gir = h('input', { type: 'search', sinif: 'arac-arama', placeholder: o.arama.yerTutucu || T('Ara'), 'aria-label': o.arama.etiket || o.arama.yerTutucu || T('Ara'), value: o.arama.deger || '', enterkeyhint: 'search' });
       gir.addEventListener('input', function () { if (o.arama.degisti) o.arama.degisti(gir.value); }); ust.appendChild(gir);
     }
      

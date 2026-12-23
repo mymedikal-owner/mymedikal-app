@@ -134,21 +134,21 @@
     "uyum-h2"
   ],
   [
-    ".icerik",
+    "#icerik[data-modul=\"dmo\"] .tazelik-rozet",
     [
-      ".eld-harita-cerceve"
+      ".dm-veri-saat"
     ],
     "uyum-h3"
   ],
   [
-    "html",
+    ".icerik",
     [
-      ".ms-ekran-sohbet"
+      ".eld-harita-cerceve"
     ],
     "uyum-h4"
   ],
   [
-    "body",
+    "html",
     [
       ".ms-ekran-sohbet"
     ],
@@ -157,7 +157,7 @@
   [
     "body",
     [
-      ".asistan-sayfa"
+      ".ms-ekran-sohbet"
     ],
     "uyum-h6"
   ],
@@ -169,149 +169,149 @@
     "uyum-h7"
   ],
   [
-    "html",
+    "body",
     [
-      ".asistan-ms"
+      ".asistan-sayfa"
     ],
     "uyum-h8"
   ],
   [
-    "body",
+    "html",
     [
       ".asistan-ms"
     ],
     "uyum-h9"
   ],
   [
-    ".icerik",
+    "body",
     [
-      ".ms-bolme"
+      ".asistan-ms"
     ],
     "uyum-h10"
   ],
   [
     ".icerik",
     [
-      ".asistan-sayfa"
+      ".ms-bolme"
     ],
     "uyum-h11"
   ],
   [
-    ".ms-karsi",
+    ".icerik",
     [
-      "+ .ms-karsi"
+      ".asistan-sayfa"
     ],
     "uyum-h12"
   ],
   [
+    ".ms-karsi",
+    [
+      "+ .ms-karsi"
+    ],
+    "uyum-h13"
+  ],
+  [
     ".ms-ben",
     [
       "+ .ms-ben"
     ],
-    "uyum-h13"
+    "uyum-h14"
   ],
   [
     ".ms-karsi",
     [
       "+ .ms-karsi"
     ],
-    "uyum-h14"
+    "uyum-h15"
   ],
   [
     ".ms-ben",
     [
       "+ .ms-ben"
     ],
-    "uyum-h15"
+    "uyum-h16"
   ],
   [
     "body",
     [
       ".ms-kok.ms-ekran-liste:not(.ms-sol-bolme)"
     ],
-    "uyum-h16"
+    "uyum-h17"
   ],
   [
     ".ms-m > .ms-metin",
     [
       "+ .ms-meta"
     ],
-    "uyum-h17"
+    "uyum-h18"
   ],
   [
     ".ms-ben > .ms-metin",
     [
       "+ .ms-meta"
     ],
-    "uyum-h18"
+    "uyum-h19"
   ],
   [
     ".ms-m",
     [
       ".ms-meta .ms-etiket-duz"
     ],
-    "uyum-h19"
-  ],
-  [
-    ".ms-m.uyum-h19.uyum-h19 > .ms-metin",
-    [
-      "+ .ms-meta"
-    ],
     "uyum-h20"
   ],
   [
-    ".ms-m-emoji > .ms-metin",
+    ".ms-m.uyum-h20.uyum-h20 > .ms-metin",
     [
       "+ .ms-meta"
     ],
     "uyum-h21"
   ],
   [
+    ".ms-m-emoji > .ms-metin",
+    [
+      "+ .ms-meta"
+    ],
+    "uyum-h22"
+  ],
+  [
     "#icerik[data-modul=\"muhasebe\"] .tq-kpi",
     [
       "> .ms-fk"
     ],
-    "uyum-h22"
+    "uyum-h23"
   ],
   [
     "#icerik[data-modul=\"dmo\"] .kirinti",
     [
       "a ~ a"
     ],
-    "uyum-h23"
+    "uyum-h24"
   ],
   [
     "#icerik[data-modul=\"sikayet\"] .kirinti",
     [
       "a ~ a"
     ],
-    "uyum-h24"
+    "uyum-h25"
   ],
   [
     "#icerik[data-modul=\"siparis\"] .kirinti",
     [
       "a ~ a"
     ],
-    "uyum-h25"
+    "uyum-h26"
   ],
   [
     ".fin-ust",
     [
       "+ div > .hz-bsatir-etkin"
     ],
-    "uyum-h26"
+    "uyum-h27"
   ],
   [
     ".hz-bh",
     [
       ".hz-kredi-banka-durum"
-    ],
-    "uyum-h27"
-  ],
-  [
-    ".icerik .hz .iki-kolon",
-    [
-      "> .hz-acilir-kart + .hz-acilir-kart"
     ],
     "uyum-h28"
   ],
@@ -323,30 +323,30 @@
     "uyum-h29"
   ],
   [
-    ".yg #icerik[data-modul=\"dmo\"] .dm-pn-kart .dm-mk-oranlar.kucuk",
+    ".icerik .hz .iki-kolon",
     [
-      ".dm-mk-oran:only-child"
+      "> .hz-acilir-kart + .hz-acilir-kart"
     ],
     "uyum-h30"
   ],
   [
-    ".yg #icerik[data-modul=\"dmo-nakliyat\"] .dn-ihale",
+    ".yg #icerik[data-modul=\"dmo\"] .dm-pn-kart .dm-mk-oranlar.kucuk",
     [
-      ".dn-kalan.gec"
+      ".dm-mk-oran:only-child"
     ],
     "uyum-h31"
   ],
   [
     ".yg #icerik[data-modul=\"dmo-nakliyat\"] .dn-ihale",
     [
-      ".dn-kalan.yakin"
+      ".dn-kalan.gec"
     ],
     "uyum-h32"
   ],
   [
-    ".yg #icerik[data-modul=\"makineler\"] section.me-ek > div.me-ek:first-child > .kart2",
+    ".yg #icerik[data-modul=\"dmo-nakliyat\"] .dn-ihale",
     [
-      ".me-canli"
+      ".dn-kalan.yakin"
     ],
     "uyum-h33"
   ],
@@ -358,11 +358,39 @@
     "uyum-h34"
   ],
   [
-    ".yg #icerik:is([data-modul=\"dmo\"],[data-modul=\"siparis\"],[data-modul=\"nakliye\"],[data-modul=\"dmo-nakliyat\"],[data-modul=\"makineler\"]) .kpi",
+    ".yg #icerik[data-modul=\"makineler\"] section.me-ek > div.me-ek:first-child > .kart2",
+    [
+      ".me-canli"
+    ],
+    "uyum-h35"
+  ],
+  [
+    ".yg #icerik[data-yg] .kpi",
     [
       ".kpi-i"
     ],
-    "uyum-h35"
+    "uyum-h36"
+  ],
+  [
+    ".yg #icerik[data-yg] .sayfa-basi .kirinti",
+    [
+      "a"
+    ],
+    "uyum-h37"
+  ],
+  [
+    ".yg #icerik:is([data-modul=\"kalite\"], [data-modul=\"isg\"]) .tq-liste > div",
+    [
+      "> .tq-kart"
+    ],
+    "uyum-h38"
+  ],
+  [
+    ".yg #icerik:is([data-modul=\"kalite\"], [data-modul=\"isg\"]) .tq-liste > div",
+    [
+      "> .tq-kart"
+    ],
+    "uyum-h39"
   ]
 ]);
  

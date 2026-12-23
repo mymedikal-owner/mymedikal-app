@@ -95,7 +95,7 @@ function route(a,b){
   const dist={},prev={},done={}; for(const k in NODES) dist[k]=Infinity; dist[a]=0;
   for(;;){ let u=null,best=Infinity; for(const k in dist) if(!done[k]&&dist[k]<best){best=dist[k];u=k;} if(u===null||u===b) break; done[u]=1;
     for(const [v,w] of (ADJ[u]||[])) if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;} }
-  const seq=[]; let c=b; if(dist[b]===Infinity){ seq.push(a,b); } else { while(c){ seq.unshift(c); c=prev[c]; } }
+  const seq=[]; let c=b; if(a===b||!(dist[b]<Infinity)){ seq.push(a,b); } else { while(c){ seq.unshift(c); c=prev[c]; } }
   const posOf=k=>NV[k]||(PORTS[k]?v3(PORTS[k][0],PORTS[k][1]):null);
   if(!posOf(a)||!posOf(b)){ const p=posOf(a)||posOf(b)||v3(0,0); return PATHC[key]={pts:[p,p.clone()],cum:[0,0],len:0}; }
   const pts=[]; for(let i=0;i<seq.length-1;i++){ const p=posOf(seq[i]), q=posOf(seq[i+1]);

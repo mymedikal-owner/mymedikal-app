@@ -179,7 +179,7 @@
     var B = birlesik();   
     if (B && B.hazir()) B.ara(q).forEach(function (k) {
       var d = dizinOge(B, k), ad = normal(d.ad);
-      sonuc.push({ x: d, s: ad === tok.join(' ') ? 0 : (ad.indexOf(tok[0]) === 0 ? 1 : (ad.indexOf(tok[0]) >= 0 ? 2 : 3)) });
+      sonuc.push({ x: d, s: k.no ? -1 : (ad === tok.join(' ') ? 0 : (ad.indexOf(tok[0]) === 0 ? 1 : (ad.indexOf(tok[0]) >= 0 ? 2 : 3))) });   
     });
     sonuc.sort(function (a, b) { return a.s - b.s; });
     var yer = {}, tekil = [];

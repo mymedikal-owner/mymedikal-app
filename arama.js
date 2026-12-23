@@ -156,10 +156,17 @@
     if (hyaDurum.dizin) return Promise.resolve(hyaDurum.dizin);
     if (hyaDurum.yukleniyor) return hyaDurum.yukleniyor;
     var V = window.MMVeri, klasorler = hyaErisilebilir();
+     
+    var sipOku = !ykKisitli() && ykErisim() ? V.oku('dmo', 'dmo-siparis-ozet').then(function (r) { return (r && r.veri && r.veri.siparisler) || []; }, function () { return []; }) : Promise.resolve([]);
     var oku = klasorler.map(function (k) {
       return V.oku(k, 'arama-dizin').then(function (r) { return { k: k, v: r && r.veri }; }, function () { return null; });   
     });
-    hyaDurum.yukleniyor = Promise.all(oku).then(function (liste) {
+    hyaDurum.yukleniyor = Promise.all([Promise.all(oku), sipOku]).then(function (iki) {
+      var liste = iki[0];
+      hyaDurum.siparis = iki[1].filter(function (x) { return x && x.no && /^(MY|DAY)$/.test(x.firma); }).map(function (x) {
+        var no = String(x.no), a = 'Sipariş no ' + no, b = 'DMO ' + x.firma + ((x.toplam || {}).urunler ? ' · ' + x.toplam.urunler.join(', ') : '');
+        return { t: 'siparis', a: a, b: b, r: '#dmo/mektup/' + x.firma + '/' + encodeURIComponent(no), d: String(x.tarih || ''), n: norm(a + ' ' + b), na: norm(a), no: no };
+      });
       var kayit = [], gor = {}, bugun = [], kaynak = 0;
       liste.forEach(function (x) {
         if (!x || !x.v || !Array.isArray(x.v.kayitlar)) return;
@@ -190,7 +197,12 @@
   }
   function hyaAra(q, tumu) {
     var j = q.split(' ').filter(Boolean), sonuc = [];
+     
+    var noParca = j.filter(function (p) { return /^\d{4,}$/.test(p); })[0], sip = [], sipRota = {};
+    if (noParca) sip = (hyaDurum.siparis || []).filter(function (k) { return k.no.indexOf(noParca) >= 0; }).sort(function (a, b) { return (b.no === noParca ? 1 : 0) - (a.no === noParca ? 1 : 0) || (a.d < b.d ? 1 : -1); }).slice(0, 20);
+    sip.forEach(function (k) { sipRota[k.r] = 1; });
     (hyaDurum.dizin || []).forEach(function (k) {
+      if (sipRota[k.r] && k.t === 'siparis') return;
       if (!tumu && !hyaKapsamda(k)) return;
       var puan = 0;
       for (var i = 0; i < j.length; i++) {
@@ -202,7 +214,7 @@
       sonuc.push({ k: k, p: puan });
     });
     sonuc.sort(function (a, b) { return b.p - a.p; });
-    return sonuc.slice(0, 50).map(function (x) { return x.k; });
+    return sip.concat(sonuc.slice(0, 50).map(function (x) { return x.k; }));
   }
   function hyaGit(rota) {
     if (!HYA_ROTA.test(String(rota || ''))) return;

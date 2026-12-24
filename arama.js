@@ -580,7 +580,7 @@
     var al = function (no, hastane, il, firma) {
       var k = String(no);
       if (!grup[k]) { grup[k] = { no: k, hastane: '', il: '', firma: '', kalem: [], har: [] }; sira.push(k); }
-      var g = grup[k]; if (!g.hastane && hastane) { g.hastane = hastane; g.il = il || ''; } if (!g.firma && firma) g.firma = firma; return g;
+      var g = grup[k]; if (!g.hastane && hastane && (!g.firma || g.firma === firma)) { g.hastane = hastane; g.il = il || ''; } if (!g.firma && firma) g.firma = firma; return g;
     };
     sip.forEach(function (s) { al(s.siparis_no, s.hastane, s.il, s.firma).kalem.push(Object.assign({}, s)); });   
     sevk.forEach(function (r) { al(r.siparis_no, r.hastane, r.il, r.firma); });
@@ -588,15 +588,15 @@
     Object.keys(tb.siparis_belge || {}).forEach(function (a) {
       var p = a.split('|'), no = p.slice(1).join('|'); if (!uyar(no)) return;
       var ids = tb.siparis_belge[a] || [], b0 = belge[ids[0]];
-      al(no, b0 && b0.hastane, '', p[0]); belgeSip[no + '|' + p[0]] = ids;
+      if (!grup[no] || grup[no].firma === p[0]) al(no, b0 && b0.hastane, '', p[0]); belgeSip[no + '|' + p[0]] = ids;
     });
-    (tb.belgeler || []).forEach(function (b) { (b && b.siparis_no || []).forEach(function (no) { if (uyar(no)) al(no, b.hastane, '', ''); }); });
+    (tb.belgeler || []).forEach(function (b) { (b && b.siparis_no || []).forEach(function (no) { if (uyar(no) && !(grup[no] && grup[no].firma)) al(no, b.hastane, '', ''); }); });
     sira.forEach(function (k) {
       var g = grup[k], urunAd = {};
       var ekle = function (tarih, tur, baslik, detay) { g.har.push({ tarih: String(tarih || '').slice(0, 10), tur: T(tur), baslik: baslik, detay: detay || '' }); };
       var adet = function (n, ek) { return ykAdet(n) + ' ' + T(ek); };
       sevk.forEach(function (r) {
-        if (String(r.siparis_no) !== k) return;
+        if (String(r.siparis_no) !== k || (r.firma || '') !== g.firma) return;
         if (r.malzeme && r.urun_adi) urunAd[String(r.malzeme)] = r.urun_adi;
         var d = [r.urun_adi, r.sevk_edilen_adet != null ? adet(r.sevk_edilen_adet, 'adet sevk') : '', r.teslim_adet ? adet(r.teslim_adet, 'adet teslim') : ''].filter(Boolean).join(' · ');
         ekle(r.son_irsaliye_tarihi, 'Sevk / irsaliye', r.irsaliye_no ? T('İrsaliye') + ' ' + r.irsaliye_no : T('İrsaliye kesildi'), d);
@@ -623,9 +623,13 @@
         ekle(b.tarih, 'Teslim belgesi', T(YK_BELGE[b.tur] || 'Teslim belgesi'), ir.length ? T('İrsaliye') + ' ' + ir.join(', ') : '');
       };
       (belgeSip[k + '|' + g.firma] || []).forEach(function (id) { belgeEkle(belge[id]); });
-      (tb.belgeler || []).forEach(function (b) { if (b && (b.siparis_no || []).map(String).indexOf(k) >= 0) belgeEkle(b); });
+      (tb.belgeler || []).forEach(function (b) {
+        if (!b || (b.siparis_no || []).map(String).indexOf(k) < 0) return;
+        var f = (b.eslesmeler || []).filter(function (e) { return e && String(e.siparis_no) === k; }).map(function (e) { return e.firma || ''; });
+        if (f.length ? f.indexOf(g.firma) >= 0 : !g.firma) belgeEkle(b);
+      });
       mua.forEach(function (m) {
-        if (String(m.siparis_no) !== k) return;
+        if (String(m.siparis_no) !== k || (m.firma || '') !== g.firma) return;
         var ad = MM.muayeneAd[m.durum] ? T(MM.muayeneAd[m.durum]) : String(m.durum_portal || '').replace(/\.$/, '');   
         ekle(m.muayene_tarihi || m.teslimat_tarihi, 'Muayene', T('Muayene'), [ad, m.teslimat_miktari != null ? adet(m.teslimat_miktari, 'adet') : ''].filter(Boolean).join(' · '));
       });

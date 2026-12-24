@@ -288,7 +288,7 @@
         { ad: 'Kalem', k: 'kalem', sag: true, deger: function (o) { return o.kalemler.length; }, ciz: function (o) { return o.kalemler.length + (o.bilinmeyen_kalem ? ' (' + o.bilinmeyen_kalem + '?)' : ''); } },
         { ad: 'İrsaliye', k: 'irs', sag: true, deger: function (o) { return o.irsaliye.length; }, ciz: function (o) { return belgeNo(o.irsaliye); }, csv: function (o) { return o.irsaliye.join(' '); } },
         { ad: 'Fatura', k: 'fat', sag: true, deger: function (o) { return o.fatura_no.length; }, ciz: function (o) { return belgeNo(o.fatura_no); }, csv: function (o) { return o.fatura_no.join(' '); } }];
-      if (yuk.tutar) kol.push({ ad: 'Tutar (ÖRNEK)', k: 'tutar', sag: true, deger: function (o) { return o.tutar == null ? null : o.tutar; }, ciz: function (o) { return o.tutar == null ? '—' : sayi(o.tutar, 2) + ' ' + (o.para || ''); } });
+      if (yuk.tutar) kol.push({ ad: yuk.r.veri.ornek === true ? 'Tutar (ÖRNEK)' : 'Tutar', k: 'tutar', sag: true, deger: function (o) { return o.tutar == null ? null : o.tutar; }, ciz: function (o) { return o.tutar == null ? '—' : sayi(o.tutar, 2) + ' ' + (o.para || ''); } });
       return kol;
     }
     function siparisTablosu(liste) {
@@ -328,7 +328,7 @@
       liste.forEach(function (o) { var a = anahtar(o) || '(kayıtlı değil)'; var g = m[a] || (m[a] = { ad: a, n: 0, acik: 0, gec: 0, bil: 0, tam: 0, tutar: 0, tutarVar: false }); g.n++; var s = sinif(o); if (s === 'gecikmis') g.gec++; if (o.durum === 'acik') g.acik++; if (o.durum === 'bilinmiyor') g.bil++; if (o.durum === 'tamam') g.tam++; if (yuk.tutar && o.tutar != null) { g.tutar += o.tutar; g.tutarVar = true; } });
       var satir = Object.keys(m).map(function (k) { return m[k]; });
       var kol = [{ ad: ad, k: 'ad', ciz: function (g) { return h('span', { sinif: 'sp-hucre-metin', metin: g.ad }); } }, { ad: 'Sipariş', k: 'n', sag: true }, { ad: 'Açık', k: 'acik', sag: true }, { ad: 'Geciken', k: 'gec', sag: true }, { ad: 'Durum bilinmiyor', k: 'bil', sag: true }, { ad: 'Tamamlanan', k: 'tam', sag: true }];
-      if (yuk.tutar) kol.push({ ad: 'Tutar (ÖRNEK)', k: 'tutar', sag: true, ciz: function (g) { return g.tutarVar ? sayi(g.tutar, 0) : '—'; } });
+      if (yuk.tutar) kol.push({ ad: yuk.r.veri.ornek === true ? 'Tutar (ÖRNEK)' : 'Tutar', k: 'tutar', sag: true, ciz: function (g) { return g.tutarVar ? sayi(g.tutar, 0) : '—'; } });
       xlKaynak = { ad: ad + ' bazında', kolonlar: kol, satirlar: satir };
       return G.tablo({ kolonlar: kol, satirlar: satir, sayfa: 10, sira: { k: 'n', yon: 'asagi' }, satirTikla: function (g) { q = g.ad === '(kayıtlı değil)' ? '' : g.ad.toLocaleLowerCase('tr'); gor = 'liste'; ciz(); window.scrollTo(0, 0); }, satirSinif: function (g) { return g.gec ? 'kirmizi' : ''; } });
     }

@@ -551,6 +551,21 @@
     if (!ykYuk[dosya]) ykYuk[dosya] = window.MMVeri.oku('dmo', dosya).then(function (r) { return (r && r.veri) || {}; }, function () { delete ykYuk[dosya]; return null; });
     return ykYuk[dosya];
   }
+   
+  function ykFaturaTl(n) {
+    return ykOku('dmo-siparisler').then(function (d) {
+      d = d || {};
+      var V = window.MMVeri, var_ = (d.siparisler || []).some(function (s) { return s && s.fatura_kaynak === 'sap_oncesi' && s.siparis_no != null && ykNorm(s.siparis_no).indexOf(n) >= 0; });
+      if (!var_ || !V.ozelErisim('dmo-fiyat-gor')) return null;
+      return V.oku('dmo', 'dmo-fiyat', 'dmo-fiyat-gor').then(function (r) {
+        var f = (r && r.veri) || {}, m = {};
+         
+        if (!f.uretim_zamani || f.uretim_zamani !== d.uretim_zamani || JSON.stringify(f.kaynak || null) !== JSON.stringify(d.kaynak || null)) return null;
+        (f.siparisler || []).forEach(function (x) { if (x && x.fatura_tutari_kdv_haric_tl != null) m[x.satir_id] = x.fatura_tutari_kdv_haric_tl; });
+        return m;
+      });
+    }).then(null, function () { return null; });
+  }
   function ykTarih(iso) { var p = String(iso || '').slice(0, 10).split('-'); return p.length === 3 && p[0].length === 4 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
   function ykAdet(n) { var s = MM.sayi ? MM.sayi(n) : n; return s == null ? '—' : s; }
   function ykTopla(n, v) {
@@ -595,8 +610,12 @@
       g.kalem.forEach(function (s) {
         var fn = s.fatura_no == null ? '' : String(s.fatura_no).trim();
         if (!fn || faturaGor[fn]) return; faturaGor[fn] = 1;
-        ekle(s.fatura_tarihi, 'Fatura', T('Fatura') + ' ' + fn, '');
+         
+        var onceki = s.fatura_kaynak === 'sap_oncesi', ft = onceki && v.ykFaturaTl ? v.ykFaturaTl[s.satir_id] : null;
+        ekle(s.fatura_tarihi, 'Fatura', T('Fatura') + ' ' + fn, onceki ? [ft != null ? Number(ft).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL (' + T('KDV hariç') + ')' : '', T('SAP öncesi, devir bakiyesinden')].filter(Boolean).join(' · ') : '');
       });
+       
+      if (g.kalem.length && !Object.keys(faturaGor).length && g.kalem.every(function (s) { return 'fatura_no' in s; })) ekle('', 'Fatura', T('Fatura kaydı yok'), '');
       var gorulen = {};
       var belgeEkle = function (b) {
         if (!b || gorulen[b.id]) return; gorulen[b.id] = 1;
@@ -642,11 +661,11 @@
     if (!MM.ykTani(sorgu)) { g.appendChild(h('p', { sinif: 'soluk', metin: T('YK numarası yazın (ör. Y_K4869_02_7177 ya da K4869).') })); return; }
     g.appendChild(h('p', { sinif: 'soluk', metin: T('Okunuyor…') }));
     var an = n;
-    Promise.all([Promise.all(YK_DOSYA.map(ykOku)), acilYukle()]).then(function (p) {   
+    Promise.all([Promise.all(YK_DOSYA.map(ykOku)), acilYukle(), ykFaturaTl(an)]).then(function (p) {   
       var liste = p[0];
       if (!ykDurum.kap || ykNorm(ykDurum.girdi.value) !== an) return;   
       g.textContent = '';
-      var v = {}; YK_DOSYA.forEach(function (d, i) { v[d] = liste[i]; });
+      var v = { ykFaturaTl: p[2] }; YK_DOSYA.forEach(function (d, i) { v[d] = liste[i]; });
       if (!liste.some(Boolean)) { g.appendChild(h('p', { sinif: 'soluk', metin: T('Sipariş verisi şu an alınamadı.') })); return; }
       var sonuc = ykTopla(an, v);
       var yenile = function () { if (ykDurum.kap && ykNorm(ykDurum.girdi.value) === an) ykCiz(ykDurum.girdi.value); };   

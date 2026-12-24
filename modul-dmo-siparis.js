@@ -542,6 +542,7 @@
        
       var tut = P.tl && x.p ? x.p[P.tl.alanlar.indexOf('siparis')] : null, adet = Number(r[A.siparis]);
       if (tut != null && adet > 0) bilgi.push(['Birim fiyat', (tut / adet).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' TL']);
+      if (x.of) bilgi.push(['Fatura', [x.of[0], x.of[1] ? tarihTR(x.of[1]) : null, x.oft != null ? Number(x.oft).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL (KDV hariç)' : null, 'SAP öncesi, devir bakiyesinden'].filter(Boolean).join(' · ')]);
       var t = bosToplam(); satirEkle(t, x);
       var kalem = h('div', { sinif: 'ds-kalem' }, [
         h('div', { sinif: 'ds-satir alt' }, [h('span', { sinif: 'ds-h-ana' }, [h('b', { metin: urunlu ? (u.ad || '—') : (hs.ad || '—') }), h('small', { metin: urunlu ? (u.barkod ? 'Barkod ' + u.barkod : '') : (hs.il || '') })])].concat(hucreler(t))),
@@ -569,7 +570,9 @@
 
     function tabloKur(kap, s, P) {
       var A = {}; P.d.alanlar.forEach(function (a, i) { A[a] = i; });
-      var hepsi = P.d.satirlar.map(function (r, i) { return { r: r, A: A, p: P.tl ? P.tl.satirlar[i] : null }; });
+       
+      var of = P.d.sap_oncesi_fatura || {}, oft = (P.tl && P.tl.sap_oncesi_fatura) || {};
+      var hepsi = P.d.satirlar.map(function (r, i) { return { r: r, A: A, p: P.tl ? P.tl.satirlar[i] : null, of: of[i], oft: oft[i] }; });
       var karma = (s.gruplar || []).length > 1;
       var yer = h('div', { sinif: 'ds-tablo' }), ust = h('div', { sinif: 'ds-tablo-ust' }), govde = h('div', null);
       kap.appendChild(yer); yer.appendChild(ust);

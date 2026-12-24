@@ -102,7 +102,44 @@
     });
     T.olcum = olc; return bitir(T);
   }
-  var H = { kur: kur, donem: donem, makineGun: makineGun, toplamGun: toplamGun, birlestir: birlestir, kaydir: kaydir,
+  var TATIL = ['01-01', '04-23', '05-01', '05-19', '07-15', '08-30', '10-29'];
+  function veriMs(s) { var ms = Date.parse(s); return !isNaN(ms) && new Date(ms + 3 * 3600000).toISOString().slice(0, 16) === String(s).slice(0, 16) ? ms : NaN; }
+  function calismaGunu(I, g) {
+    var k = I.V.takvim;
+    if (k && g >= k.bas && g <= k.son) return k.kapali.indexOf(g) < 0;
+    return (I.sira[g] != null ? !kapaliMi(I, g) : utc(g).getUTCDay() !== 0) && TATIL.indexOf(g.slice(5)) < 0;
+  }
+   
+  function tahmin(I, g, salon, bitti, n) {
+    var d = donem('ay', g, I.bugun), son = bitti ? g : kaydir(g, -1), l = [], cal = null, ilk = true, x = son, i, T, R = { neden: null, gunler: l, kalan: 0, rakamsiz: 0, eksik: 0 };
+    n = n || 6;
+    if (!bitti && calismaGunu(I, g) && !sayiMi(toplamGun(I, g, salon).m2)) { R.neden = 'Bugünün verisi henüz gelmedi, tahmin yapılmadı.'; return R; }
+    for (i = 0; i < 24 && l.length < n && x >= I.ilk; i++, x = kaydir(x, -1)) {
+      if (!calismaGunu(I, x)) continue;
+      T = toplamGun(I, x, salon);
+      if (ilk && (!sayiMi(T.m2) || T.metreYok)) { R.neden = 'Son iş gününün üretimi tam bilinmiyor, tahmin yapılmadı.'; return R; }
+      if (ilk && (!T.calisan || !(T.m2 > 0))) { R.neden = 'Son iş gününde üretim yok, tahmin yapılmadı.'; return R; }
+      ilk = false;
+      if (T.isaret !== '' || T.metreYok || !sayiMi(T.m2)) continue;
+      if (cal === null) cal = T.calisan; else if (Math.abs(T.calisan - cal) > cal * 0.15) break;
+      l.push(T);
+    }
+    if (l.length < 3) { R.neden = 'Tahmin için, benzer sayıda tezgâhın çalıştığı ve kaydı tam olan en az 3 iş günü gerekli.'; return R; }
+    R.hiz = l.reduce(function (a, y) { return a + y.m2; }, 0) / l.length;
+    R.hizM = l.reduce(function (a, y) { return a + y.metre; }, 0) / l.length;
+    R.gercek = 0; R.m2 = 0; R.metre = 0;
+    for (x = d.bas; x <= d.bit; x = kaydir(x, 1)) {
+      if (x <= g) {
+        T = toplamGun(I, x, salon);
+        if (x <= son && calismaGunu(I, x)) { if (!sayiMi(T.m2)) R.rakamsiz++; else if (T.isaret === 'eksik kayıt' || T.isaret === 'henüz kesinleşmedi' || T.metreYok) R.eksik++; }
+        R.gercek += T.m2 || 0;
+        if (x > son && calismaGunu(I, x)) { R.kalan++; R.m2 += Math.max(T.m2 || 0, R.hiz); R.metre += Math.max(T.metre || 0, R.hizM); }
+        else { R.m2 += T.m2 || 0; R.metre += T.metre || 0; }
+      } else if (calismaGunu(I, x)) { R.kalan++; R.m2 += R.hiz; R.metre += R.hizM; }
+    }
+    return R;
+  }
+  var H = { veriMs: veriMs, tahmin: tahmin, calismaGunu: calismaGunu, kur: kur, donem: donem, makineGun: makineGun, toplamGun: toplamGun, birlestir: birlestir, kaydir: kaydir,
     makine: function (I, no, d) { return d.gunler.map(function (g) { return makineGun(I, no, g); }); },
     toplam: function (I, d, salon) { return d.gunler.map(function (g) { return toplamGun(I, g, salon); }); } };
 
@@ -110,7 +147,7 @@
   var ORTAK = { I: null, ms: 0, tur: 'gun', g: null, salon: 't', sira: 'no', ayAcik: false, mkAcik: false };    
   function ekran(o) {
     var h = MM.h, G = MM.gr, I = null, sabit = o.tezgah != null, bitti = false, okunuyor = false, yer = 0;
-    var S = Object.assign({}, ORTAK, { no: sabit ? String(o.tezgah) : null });
+    var S = Object.assign({}, ORTAK, { no: sabit ? String(o.tezgah) : null }), ozette = !sabit;
     var kok = h('div', { sinif: 'dd' + (sabit ? ' dd-ic' : '') }); o.kok.appendChild(kok);
     function dug(sinif, metin, fn, ek) { var o = { type: 'button', sinif: sinif, onclick: fn }; Object.keys(ek || {}).forEach(function (k) { o[k] = ek[k]; }); return h('button', o, metin == null ? null : [].concat(metin)); }
     function donemAd(d) {
@@ -224,6 +261,42 @@
         h('span', null, [dug('dd-ok', '‹', function () { git({ no: l[i - 1] }); }, { 'aria-label': t('Önceki makine'), disabled: i <= 0 ? 'disabled' : null }), dug('dd-ok', '›', function () { git({ no: l[i + 1] }); }, { 'aria-label': t('Sonraki makine'), disabled: i >= l.length - 1 ? 'disabled' : null })])]),
         h('h3', { tabindex: '-1', metin: t('Tezgâh') + ' ' + S.no }), bilgi]);
     }
+    function gorunum() { if (typeof o.gorunum === 'function') o.gorunum(ozette); }
+    function iceri(tur, liste) { ozette = false; if (liste) ORTAK.mkAcik = S.mkAcik = true; git({ tur: tur, g: I.bugun, no: null, salon: 't' }); basaGit('.dd-geri'); }
+    function ozeteDon() { ozette = true; S.no = null; ciz(); basaGit('.dd-gir'); }
+    function basaGit(sec) { kok.scrollIntoView({ block: 'start' }); var b = kok.querySelector(sec); if (b) b.focus({ preventScroll: true }); }
+    function ozetKart(ad, T, satir, uyari, git_, fn) {
+      return dug('dd-ozk', [h('span', { sinif: 'dd-ozb' }, [h('span', { metin: ad }), h('span', { sinif: 'dd-ozg', metin: t(git_) + ' ›' })]),
+        h('span', { sinif: 'dd-ozs' }, sayiMi(T.m2) ? [h('b', { metin: say(T.m2) }), ' m²', T.suren ? h('span', { sinif: 'dd-suren', metin: t('sürüyor') }) : null] : [h('b', { sinif: 'dd-yok', metin: t(T.isaret === 'henüz kayıt yok' ? 'henüz kayıt yok' : 'kayıt yok') })])]
+        .concat(satir.filter(Boolean).map(function (x) { return h('span', { sinif: 'dd-oza', metin: x }); }), uyari ? [h('span', { sinif: 'dd-uyari', metin: uyari })] : []), fn);
+    }
+    function tahminKart(R, ay) {
+      var bas = h('span', { sinif: 'dd-ozb' }, [h('span', { metin: t('Ay sonu tahmini') + ' · ' + kisa(ay.bit) })]), bin = function (n) { return say(Math.round(n / 1000) * 1000); };
+      if (R.neden) return h('div', { sinif: 'dd-ozk dd-tah' }, [bas, h('span', { sinif: 'dd-ozs' }, [h('b', { sinif: 'dd-yok', metin: t('Henüz tahmin yok') })]), h('span', { sinif: 'dd-oza', metin: t(R.neden) })]);
+      var oran = Math.min(100, R.gercek / R.m2 * 100);
+      return h('div', { sinif: 'dd-ozk dd-tah' }, [bas, h('span', { sinif: 'dd-ozs' }, [h('b', { metin: '≈ ' + bin(R.m2) }), ' m²']),
+        h('span', { sinif: 'dd-cubuk', 'aria-hidden': 'true' }, [h('i', { style: 'width:' + oran.toFixed(1) + '%' })]),
+        h('span', { sinif: 'dd-oza', metin: '≈ ' + bin(R.metre) + ' m · ' + t('gerçekleşen') + ': %' + Math.round(oran) }),
+        h('span', { sinif: 'dd-oza', metin: t('Kaydı tam son {n} iş gününün ortalaması günde ≈ {h} m². Ayın kalanı {k} iş günü{b}. Tezgâhlar böyle çalışmayı sürdürürse bu rakama ulaşılır.').replace('{n}', R.gunler.length).replace('{h}', bin(R.hiz)).replace('{k}', R.kalan).replace('{b}', calismaGunu(I, I.bugun) ? ' ' + t('(bugün dahil)') : '') })]);
+    }
+    function ozetCiz() {
+      var g = toplamGun(I, I.bugun, null), dn = toplamGun(I, kaydir(I.bugun, -1), null), ay = donem('ay', I.bugun, I.bugun), gl = H.toplam(I, ay, null), A = birlestir(gl), gecen = gl.filter(function (x) { return x.g < I.bugun && calismaGunu(I, x.g); }).length, metresiz = gl.filter(function (x) { return x.g < I.bugun && x.metreYok && !x.isaret; }).length, ms = veriMs(I.V.veri_saati), taze = Date.now() - ms < 45 * 60000 && Date.now() - ms > -5 * 60000, not = [], buAy = ay.bas.slice(0, 7) === gercekGun().slice(0, 7);
+      var R = I.eski || !(ms >= Date.parse(I.bugun + 'T08:00:00+03:00')) ? { neden: 'Bugünün verisi henüz gelmedi, tahmin yapılmadı.' } : !taze ? { neden: ms > Date.now() ? 'Veri saati ileride görünüyor, tahmin yapılmadı.' : 'Makine verisi gecikmeli, tahmin yapılmadı.' } : tahmin(I, I.bugun, null);
+      var saat = g.suren && ms >= Date.parse(I.bugun + 'T08:00:00+03:00') ? '08:00–' + new Date(ms + 3 * 3600000).toISOString().slice(11, 16) + ' · ' : '';
+      if (!taze) kok.appendChild(saatCiz());
+      kok.appendChild(h('div', { sinif: 'dd-oz' }, [
+        ozetKart((I.eski ? t('Son veri günü') : t('Bugün')) + ' · ' + kisa(I.bugun) + ' ' + t(gunAd(I.bugun)), g, [sayiMi(g.metre) ? saat + say(g.metre) + ' m · ' + t('{a} / {b} tezgâh').replace('{a}', say(g.calisan)).replace('{b}', say(g.beklenen)) : g.kapali ? t('kapalı gün') : '',
+          I.eski ? '' : t(dn.isaret === '' && !dn.metreYok ? 'Dün (tam gün)' : 'Dün') + ': ' + (sayiMi(dn.m2) && !(dn.kapali && !dn.calisan) ? say(dn.m2) + ' m²' + (dn.isaret || dn.metreYok ? ' · ' + t(dn.isaret || 'eksik kayıt') : '') : t(dn.isaret || 'kayıt yok'))], g.isaret && g.isaret !== 'sürüyor' && g.uyari ? eksikYaz(g) : '', 'Günü gör', function () { iceri('gun'); }),
+        ozetKart(t(buAy ? 'Bu ay' : 'Son veri ayı') + ' · ' + t(AYLAR[+ay.bas.slice(5, 7) - 1]) + ' ' + ay.bas.slice(0, 4), A, [[sayiMi(A.metre) ? say(A.metre) + ' m' : '', gecen ? t('{n} iş günü geçti').replace('{n}', gecen) : ''].filter(Boolean).join(' · ')], '', 'Ayı gör', function () { iceri('ay'); }),
+        tahminKart(R, ay)]));
+      if (A.rakamsiz) not.push(t(R.neden ? '{n} iş gününün üretimi bilinmiyor; ay toplamında yok.' : '{n} iş gününün üretimi bilinmiyor; ay toplamında ve tahminde yok.').replace('{n}', A.rakamsiz));
+      if (A.sorunlu + metresiz > A.rakamsiz) not.push(t(R.neden ? '{n} iş gününün kaydı eksik; ay toplamı düşük kalabilir.' : '{n} iş gününün kaydı eksik; ay toplamı ve tahmin düşük kalabilir.').replace('{n}', A.sorunlu + metresiz - A.rakamsiz));
+      if (A.raporGun) not.push(t('{n} günde günlük raporla fark var; buradaki rakam makine sayacından.').replace('{n}', A.raporGun));
+      if (not.length) kok.appendChild(h('p', { sinif: 'dd-uyari', metin: not.join(' ') }));
+      kok.appendChild(dug('dd-gir', [h('span', { metin: t('Makine makine detay') }), h('span', { 'aria-hidden': 'true', metin: '›' })], function () { iceri('gun', true); }));
+      if (taze) kok.appendChild(saatCiz());
+      kok.appendChild(h('p', { sinif: 'dd-not dd-dip', metin: t('Gün 08:00’de başlar; gece vardiyası başladığı güne yazılır.') }));
+    }
     function dip() { return h('p', { sinif: 'dd-not dd-dip', metin: t('Gün 08:00’de başlar; gece vardiyası başladığı güne yazılır.') + ' ' + t('Makinelerin çalışma ve duruş kaydı en az %98 ise gün tam sayılır.') }); }
     function saatCiz() {
       var ms = Date.parse(I.V.veri_saati), eski = !(Date.now() - ms < 45 * 60000);
@@ -233,7 +306,9 @@
       if (bitti || !I) return;
       I.eski = I.bugun < gercekGun();
       var odak = document.activeElement, iz = odak && kok.contains(odak) ? odak.getAttribute('aria-label') || odak.textContent : null, d = donem(S.tur, S.g, I.bugun);
-      kok.textContent = '';
+      kok.textContent = ''; gorunum();
+      if (ozette) { ozetCiz(); if (iz) odakla(iz); return; }
+      if (!sabit && !S.no) kok.appendChild(dug('dd-geri', '‹ ' + t('Dokuma özeti'), ozeteDon));
       if (S.no) kok.appendChild(makineUst(d));
       kok.appendChild(h('div', { sinif: 'dd-ust' }, [S.no ? null : salonSec(), saatCiz()]));
       kok.appendChild(ozetUc()); kok.appendChild(secici(d));
@@ -242,10 +317,11 @@
       kok.appendChild(dokumKarti(d));
       if (!S.no) kok.appendChild(makineler(d));
       kok.appendChild(dip(d));
-      if (iz) { var b = [].slice.call(kok.querySelectorAll('button,select,input')).filter(function (x) { return (x.getAttribute('aria-label') || x.textContent) === iz; })[0]; if (b) b.focus({ preventScroll: true }); }
+      if (iz) odakla(iz);
     }
+    function odakla(iz) { var b = [].slice.call(kok.querySelectorAll('button,select,input')).filter(function (x) { return (x.getAttribute('aria-label') || x.textContent) === iz; })[0]; if (b) b.focus({ preventScroll: true }); }
     function ac(no) {
-      no = String(no); if (!I) { S.no = no; return; } if (!I.no[no]) return;
+      no = String(no); ozette = false; if (!I) { S.no = no; return; } if (!I.no[no]) return;
       if (!S.no) yer = window.pageYOffset; git({ no: no }); kok.scrollIntoView({ block: 'start' }); var b = kok.querySelector('h3'); if (b) b.focus({ preventScroll: true });
     }
     function geri() { git({ no: null }); window.scrollTo(0, yer); }
@@ -262,7 +338,7 @@
         var r = await window.MMVeri.oku('fabrika', 'dokuma-detay'), v = r && r.veri;
         if (!v || v.surum !== 1 || !v.gunler || !v.gunler.length) throw new Error('bos');
         ORTAK.I = kur(v); ORTAK.ms = Date.now(); if (!bitti) kullan(ORTAK.I);
-      } catch (e) { if (!I && !bitti) { kok.textContent = ''; kok.appendChild(h('p', { sinif: 'dd-not', metin: t('Dokuma detayı') + ': ' + t('Kayıt yok') })); kok.appendChild(dug('dd-geri', t('Yeniden dene'), oku)); } else if (I) ciz(); }
+      } catch (e) { if (!I && !bitti) { kok.textContent = ''; if (typeof o.gorunum === 'function') o.gorunum(false); kok.appendChild(h('p', { sinif: 'dd-not', metin: t('Dokuma detayı') + ': ' + t('Kayıt yok') })); kok.appendChild(dug('dd-geri', t('Yeniden dene'), oku)); } else if (I) ciz(); }
       finally { okunuyor = false; }
     }
     kok.appendChild(G.iskelet('kart', 3)); oku();

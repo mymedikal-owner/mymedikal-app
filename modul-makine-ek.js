@@ -703,7 +703,8 @@
       if (typeof MM.dokumaDetay !== 'function') return;
       if (!dokumaUst) { dokumaUst = h('div', { sinif: 'me-dokuma-detay' }); dokumaKok.insertBefore(dokumaUst, dokumaGovde); }
       dokumaUst.textContent = '';
-      try { MM.dokumaDetay({ kok: dokumaUst, tezgah: null }); } catch (e) { dokumaUst.textContent = ''; }
+      dokumaGovde.hidden = true;
+      try { MM.dokumaDetay({ kok: dokumaUst, tezgah: null, gorunum: function (ozet) { dokumaGovde.hidden = ozet; } }); } catch (e) { dokumaUst.textContent = ''; dokumaGovde.hidden = false; }
       dokumaCiz();
     }
     var donemKutu = h('div'), donemYuklendi = false;

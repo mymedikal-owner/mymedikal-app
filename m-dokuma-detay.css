@@ -62,3 +62,14 @@
 .me-tz-sar:has(> .me-dokuma-detay-satir) { grid-column: 1 / -1; }
 .dd-sirala { position: sticky; top: var(--ust-yukseklik); z-index: 1; background: var(--zemin); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b2); padding: var(--b1) 0; margin: var(--b2) 0; }
 .dd-ic { padding: var(--b3) 0 var(--b4); }
+.dd-oz { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--b3); }
+.dd-ozk { display: grid; align-content: start; gap: var(--b1); padding: var(--b4); text-align: left; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r-m); min-width: 0; }
+button.dd-ozk:hover { border-color: var(--vurgu); }
+.dd-ozb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b1); font-size: var(--t-s); color: var(--yazi2); }
+.dd-ozs { font-size: var(--t-l); color: var(--yazi2); } .dd-ozs b { font-size: var(--t-3xl); line-height: 1.15; color: var(--yazi); } .dd-ozs b.dd-yok { font-size: var(--t-xl); }
+.dd-oza { font-size: var(--t-s); line-height: 1.45; color: var(--yazi2); }
+.dd-tah { border-style: dashed; border-color: var(--vurgu); } .dd-tah .dd-cubuk { height: 6px; margin: var(--b1) 0; }
+.dd-gir { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 var(--b4); border: 1px solid var(--vurgu); border-radius: var(--r-m); background: var(--vurgu-zemin); color: var(--vurgu-sert) !important; font-weight: 600 !important; }
+.dd { scroll-margin-top: calc(var(--ust-yukseklik) + var(--b2)); }
+.dd-ozg { font-size: 12px; font-weight: 600; color: var(--vurgu); }
+@media (max-width: 599px) { .dd-oz { gap: var(--b2); } .dd-ozk { padding: var(--b2) var(--b3); gap: 2px; } .dd-ozs b { font-size: var(--t-2xl); } }

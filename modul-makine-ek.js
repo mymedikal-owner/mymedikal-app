@@ -693,8 +693,10 @@
     function dokumaCiz() {
       if (!sonEkVeri) return;
       var odak = document.activeElement && document.activeElement.classList.contains('me-tz-ara') && dokumaGovde.contains(document.activeElement);
+      var acikNo = [].map.call(dokumaGovde.querySelectorAll('.me-tz-sar'), function (x) { return x.querySelector('.me-dokuma-detay-satir') ? x.querySelector('.me-tz-ust b').textContent : null; }).filter(Boolean);
       dokumaGovde.textContent = '';
       try { dokumaSekme(dokumaGovde, sonEkVeri, dokumaDurum); } catch (e) { dokumaGovde.textContent = ''; dokumaGovde.appendChild(bekleniyor('Dokuma')); }
+      [].forEach.call(dokumaGovde.querySelectorAll('.me-tz-sar'), function (x) { if (acikNo.indexOf(x.querySelector('.me-tz-ust b').textContent) >= 0) x.querySelector('.me-tz').click(); });
       if (odak) { var i = dokumaGovde.querySelector('.me-tz-ara'); if (i) i.focus({ preventScroll: true }); }
     }
     function dokumaAc() {   

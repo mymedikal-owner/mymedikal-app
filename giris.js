@@ -388,7 +388,7 @@
         durum('Giriş başarısız', 'Giriş başlatılamadı — dokunup yeniden deneyin', true);
          
       }
-    })().then(function () { hazirCoz(); baslatSozu = null; });
+    })().then(function () { hazirCoz(); baslatSozu = null; V.girisYok = !(pca && pca.getActiveAccount()); });
     return baslatSozu;
   }
   

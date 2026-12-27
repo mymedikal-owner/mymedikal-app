@@ -174,6 +174,7 @@
       var bozuk = !v || (hamKapali !== undefined && (!Array.isArray(hamKapali) || metinler.length !== hamKapali.length));   
       var kl = bozuk ? KAPALI.concat(metinler.filter(function (x) { return KAPALI.indexOf(x) < 0; })) : metinler, l = v && acikListe(v.acik), ilk = ilkOkuma; ilkOkuma = false;
       var varsayilanaDon = false;
+      var bekliyordu = BAYRAK_BEKLE;
       if (BAYRAK_BEKLE && !zamanAsimi) {   
         if (l) BAYRAK_BEKLE = false;
         else if (typeof window.MMVeri.tokenSaglayici === 'function') { BAYRAK_BEKLE = false; if (VARSAYILAN_ACIK) { ACIK = VARSAYILAN_ACIK.slice(); varsayilanaDon = true; } }   
@@ -181,7 +182,7 @@
       var pEski = window.MM.talimatPosta || '', tp = v ? v.talimat_posta : null, pYeni = tp == null ? (bozuk ? pEski : '') : (typeof tp !== 'string' ? pEski : (!tp.trim() ? '' : (/^[^@\s]{1,64}@(?=.{3,80}$)([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(tp.trim()) ? tp.trim() : pEski)));   
       window.MM.talimatPosta = pYeni;
       var kapaliDegisti = JSON.stringify(kl) !== JSON.stringify(KAPALI); KAPALI = kl;   
-      if ((!l || JSON.stringify(l) === JSON.stringify(ACIK)) && !kapaliDegisti && pEski === pYeni && !varsayilanaDon) return;
+      if ((!l || JSON.stringify(l) === JSON.stringify(ACIK)) && !kapaliDegisti && pEski === pYeni && !varsayilanaDon && !(bekliyordu && !BAYRAK_BEKLE)) return;
       if (l) ACIK = l;
       if (kurulu) { filtrele(); menuKur(); }
       if (window.MM.ozet && window.MM.ozet.sifirla) window.MM.ozet.sifirla();   

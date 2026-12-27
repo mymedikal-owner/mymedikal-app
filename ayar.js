@@ -103,7 +103,7 @@ window.MM_AYAR = {
   mesaj: { url: 'https://mymesaj-api-p4nhi4.azurewebsites.net/api', apiKapsam: 'api://3f6676f2-d721-4c84-b98e-750eded44dad/mesaj.kullan' },   
   demo: false,         
   MEET_CLAUDE_ACIK: true,
-  surum: '80.197',  
+  surum: '80.198',  
   
   
   acikModuller: ['ana', 'makineler', 'eldiven', 'siparis', 'kalite', 'nakliye', 'muhasebe', 'finans', 'dmo', 'dmo-nakliyat', 'stok', 'sikayet', 'sterilizasyon', 'uretim-plan', 'ges', 'ihale', 'kalite-yukle', 'asistan', 'toplanti', 'mesaj'],

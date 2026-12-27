@@ -206,6 +206,7 @@
   }
   MM.dikkatSeridi = dikkatSeridi;
 
+  var bekleSon = 0;
   MM.moduller.ana = function (kok) {
     var rol = MM.rol(), iptal = false;
     var kar = h('div', { sinif: 'karsilama' }, [h('div', null, [h('h2', { metin: selam() }), h('p', { sinif: 'soluk', metin: tarihBicim.format(new Date()) })])]);
@@ -228,7 +229,7 @@
     var govde = h('div', null, [gr.iskelet('kart', 4)]);
     kok.appendChild(govde);
      
-    var bekle = MM.yetkiBekliyor && MM.yetkiBekliyor() ? new Promise(function (c) { var n = 0, s = setInterval(function () { if (iptal || !MM.yetkiBekliyor() || ++n > 80) { clearInterval(s); c(); } }, 250); }) : Promise.resolve();
+    var bekle = MM.yetkiBekliyor && MM.yetkiBekliyor() ? new Promise(function (c) { if (!bekleSon) bekleSon = Date.now() + 2000; var s, bak = function () { if (!iptal && MM.yetkiBekliyor() && !(window.MMVeri && window.MMVeri.girisYok) && Date.now() < bekleSon) return; clearInterval(s); c(); }; s = setInterval(bak, 100); bak(); }) : Promise.resolve();
     bekle.then(function () { return iptal ? new Promise(function () { }) : Promise.all([MM.ozet.yukle(), ekVeri()]); }).then(function (sonuc) {
       var oz = sonuc[0], ek = sonuc[1];
       if (iptal) return; govde.textContent = '';

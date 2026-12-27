@@ -15,7 +15,7 @@
     return m ? m[1].replace(/\s*csv\s*$/i, '') + ' verisi gelmiyor' : k;
   };
   function rolVar(m) { return MM.acik(m) && window.MMVeri.ozelErisim(m) && (((A.roller || {})[m] || []).indexOf(MM.rol()) >= 0 || (window.MMVeri.mod() === 'graph' && !!(A.ozelErisim || {})[m])); }   
-  function sinirla(p, ad, hata) { return p.catch(function (e) { hata[ad] = e; return null; }); }
+  function sinirla(p, ad, hata) { return p.catch(function (e) { if (!(e && e.http === 403)) hata[ad] = e; return null; }); }
 
   function yukle(zorla) {
     if (window.MMVeri && window.MMVeri.kisitli && window.MMVeri.kisitli()) return Promise.resolve({ hata: {}, rol: MM.rol() });   
@@ -27,7 +27,7 @@
     [['kalite', 'kal'], ['isg', 'isg']].forEach(function (c) {
       if (rolVar(c[0]) && MM.takvim) isler.push(sinirla(window.MMVeri.oku(c[0], c[0]).then(function (r) { oz[c[1]] = { r: r, v: r.veri, o: MM.takvim.ozet(r.veri) }; }), c[0], h));
     });
-    if (MM.acik('makineler') || MM.acik('yonetim')) isler.push(sinirla(window.MMVeri.oku('fabrika', 'pano-veri').then(function (r) { oz.fab = { r: r, v: r.veri }; }), 'fabrika', h));
+    if ((MM.acik('makineler') || MM.acik('yonetim')) && window.MMVeri.ozelErisim('fabrika')) isler.push(sinirla(window.MMVeri.oku('fabrika', 'pano-veri').then(function (r) { oz.fab = { r: r, v: r.veri }; }), 'fabrika', h));
     if (rolVar('makineler')) isler.push(sinirla(window.MMVeri.oku('fabrika', 'dokuma-veri').then(function (r) { oz.dok = { r: r, v: r.veri }; }), 'dokuma', h));
     bekleyen = Promise.all(isler).then(function () { onbellek = oz; zaman = Date.now(); bekleyen = null; return oz; });
     return bekleyen;

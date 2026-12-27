@@ -512,6 +512,17 @@
     var yuk = null, hata = null, canli = true, durum = '', musteri = '', sirket = '', zaman = '', gorunum = 'sevk', kdurum = '', turF = '', ara = '', altSek = 'liste', kSek = '';
     var SEK_ANAHTAR = 'mm.nakliye.gorunum', planVar = !!MM.nakliyePlan && MM.nakliyePlan.gorur(), plan = planVar ? MM.nakliyePlan.kur() : null;   
     try { var kg0 = localStorage.getItem(SEK_ANAHTAR); if (['sevk', 'loj', 'gunluk', 'kargo'].concat(planVar ? ['plan'] : []).indexOf(kg0) >= 0) gorunum = kg0; } catch (e) {   }
+    var HD = MM.hedef && MM.hedef('nakliye'); if (HD) { gorunum = 'sevk'; ara = HD.k; }   
+     
+    function hedefYer(v) {
+      var no = HD.k, bul = function (l, fn) { return (l || []).filter(fn)[0]; }, x = bul(v.kayitlar, function (k) { return String(k.no) === no; }), kg = v.kargo_teslim || {};
+      HD = null;
+      if (x) { if (x.ic) durum = 'ic'; return; }
+      if (bul((v.lojistik || {}).satirlar, function (r) { return String(r.teslimat_no) === no || String(r.irsaliye_no) === no; })) { gorunum = 'loj'; loj.d = 'tumu'; loj.ara = no; ara = ''; return; }
+      var ky = bul(kg.uzun_yolda, function (r) { return String(r.takip_no) === no; }); if (ky) {
+        kg.uzun_yolda = [ky].concat(kg.uzun_yolda.filter(function (r) { return r !== ky; }));   
+        gorunum = 'kargo'; kSek = 'uy'; ara = ''; }
+    }
     kok.appendChild(G.sayfaBasi({ baslik: 'Nakliye', alt: 'Yurtiçi sevkiyatlar: çıkış durumu ve gecikmeler', kirinti: [['Nakliye']] }));
     var gor0 = MM.modulListe || [], gcL = [['nakliye', 'Genel sevkiyat'], ['dmo-nakliyat', 'DMO Nakliyat']].filter(function (p) { return p[0] === 'nakliye' || gor0.some(function (m) { return m.id === p[0]; }); });
     if (gcL.length > 1) kok.appendChild(h('div', { sinif: 'nk-bolum' }, [G.segment(gcL, 'nakliye', function (d) { if (d !== 'nakliye') location.hash = '#' + d; }, { ad: 'Bölüm' })]));
@@ -521,6 +532,7 @@
       ust.textContent = ''; govde.textContent = '';
       if (hata) { govde.appendChild(G.bos({ tur: hata.kod === 'ayar_bekleniyor' || hata.kod === 'giris_gerekli' ? 'bekle' : 'hata', baslik: 'Nakliye alınamadı', metin: hata.message, eylem: { ad: 'Yeniden dene', fn: yenile } })); return; }
       if (!yuk) { govde.appendChild(G.iskelet('kart', 4)); return; }
+      if (HD) hedefYer(yuk.veri);
       var v = yuk.veri, dk = MM.yasDk(v.asof), eski = dk == null || dk > ESKI_DK, o = ozet(turSuz(v, turF));
        
       var vs = veriSatiri(v.asof).textContent;

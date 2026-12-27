@@ -227,7 +227,9 @@
     }
     var govde = h('div', null, [gr.iskelet('kart', 4)]);
     kok.appendChild(govde);
-    Promise.all([MM.ozet.yukle(), ekVeri()]).then(function (sonuc) {
+     
+    var bekle = MM.yetkiBekliyor && MM.yetkiBekliyor() ? new Promise(function (c) { var n = 0, s = setInterval(function () { if (iptal || !MM.yetkiBekliyor() || ++n > 80) { clearInterval(s); c(); } }, 250); }) : Promise.resolve();
+    bekle.then(function () { return iptal ? new Promise(function () { }) : Promise.all([MM.ozet.yukle(), ekVeri()]); }).then(function (sonuc) {
       var oz = sonuc[0], ek = sonuc[1];
       if (iptal) return; govde.textContent = '';
       if (oz.fab && gorur('makineler') && ornekMi(oz.fab.v)) { var ornekR = gr.ornekRozet(true); ornekR.setAttribute('title', MM.t('ÖRNEK VERİ — fabrika rakamları gerçek değil')); govde.appendChild(ornekR); }
@@ -236,7 +238,7 @@
       var acilSay = bl.filter(function (b) { return b.sev === 'kritik'; }).length;
       var kk = {}; BOL.forEach(function (id) { if (gorur(id)) kk[id] = komKutu(id, oz, ek); });
       var dg = gorur('dmo') ? dmoGecikme(ek) : null;
-      var eksikVeri = Object.keys(oz.hata || {}); if (gorur('dmo') && !dg) eksikVeri.push('DMO');
+      var eksikVeri = Object.keys(oz.hata || {}).map(function (k) { return MM.bolumHataAd ? MM.bolumHataAd(k) : k; }).filter(function (x, i, a) { return a.indexOf(x) === i; }); if (gorur('dmo') && !dg) eksikVeri.push('DMO'); if (MM.yetkiBekliyor && MM.yetkiBekliyor()) eksikVeri.push(MM.t ? MM.t('giriş bilgisi') : 'giriş bilgisi');
       var dmoSatir = !!(dg && dg.hastane > 0);
       var digerBl = bl.map(function (b, i) { b.__i = i; return b; }).filter(function (b) { return !/^#dmo/.test(b.href || ''); }).sort(function (a, b) { return (SIRA[a.sev] - SIRA[b.sev]) || (a.__i - b.__i); });
       var konuSay = (dmoSatir ? 1 : 0) + digerBl.length;
@@ -251,7 +253,7 @@
        
       var satirlar = [];
       function satirRozet(tur) { return h('span', { sinif: 'satir-kart-rozet ana-rozet d-' + tur, metin: tur === 'kritik' ? 'acil' : 'izlenen' }); }
-      if (dmoSatir) satirlar.push(h('a', { href: '#dmo', sinif: 'ana-satir' }, [h('div', null, [h('b', { metin: 'DMO: ' + dg.hastane + ' hastanede sipariş gecikti' }), h('small', { metin: milyon(dg.adet) + ' adet · en uzun ' + dg.gun + ' gün' })]), satirRozet('kritik'), h('span', { sinif: 'ana-ok', 'aria-hidden': 'true', metin: '›' })]));
+      if (dmoSatir) satirlar.push(h('a', { href: '#dmo/siparis?risk=gecikmis', sinif: 'ana-satir' }, [h('div', null, [h('b', { metin: 'DMO: ' + dg.hastane + ' hastanede sipariş gecikti' }), h('small', { metin: milyon(dg.adet) + ' adet · en uzun ' + dg.gun + ' gün' })]), satirRozet('kritik'), h('span', { sinif: 'ana-ok', 'aria-hidden': 'true', metin: '›' })]));
       digerBl.forEach(function (b) {
         if (satirlar.length < 3) satirlar.push(h('a', { href: b.href, sinif: 'ana-satir' + (b.sev === 'uyari' ? ' u' : '') }, [h('div', null, [h('b', { metin: b.baslik }), h('small', { metin: b.metin })]), satirRozet(b.sev === 'uyari' ? 'uyari' : 'kritik'), h('span', { sinif: 'ana-ok', 'aria-hidden': 'true', metin: '›' })]));
       });

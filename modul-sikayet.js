@@ -15,6 +15,7 @@
   MM.moduller.sikayet = function (kok) {
     var qsSek = ''; try { qsSek = new URLSearchParams(location.search).get('sksekme') || ''; } catch (e) { qsSek = ''; }
     var yuk = null, hata = null, canli = true, st = { sec: null, q: '', filtre: 'dikkat', sirket: '', sekme: qsSek === 'oncelik' ? 'oncelik' : 'genel', osec: null };
+    var HD = MM.hedef && MM.hedef('sikayet');   
     var onc = { yuk: null, hata: null };   
     var SAHA = !!(window.MMVeri && window.MMVeri.sahaKip && window.MMVeri.sahaKip());   
     kok.appendChild(G.sayfaBasi({ baslik: 'Şikâyetler', alt: 'Hastane şikâyetleri ve teslimat sorunları' }));
@@ -182,7 +183,7 @@
       (SAHA ? window.MMVeri.oku('saha', 'oncelik') : window.MMVeri.oku('sikayet', 'oncelik', 'siparisler-yonetim')).then(function (r) { onc.yuk = r; onc.hata = null; }).catch(function (e) { onc.hata = e || {}; }).then(function () { if (canli && st.sekme === 'oncelik') ciz(); });
     }
     function yenile() { yukleOncelik(); yenile0(); }
-    function yenile0() { hata = null; yuk = null; ciz(); (SAHA ? window.MMVeri.oku('saha', 'sikayet') : window.MMVeri.oku('sikayet', 'sikayet', 'siparisler-yonetim')).then(function (r) { yuk = r; hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
+    function yenile0() { hata = null; yuk = null; ciz(); (SAHA ? window.MMVeri.oku('saha', 'sikayet') : window.MMVeri.oku('sikayet', 'sikayet', 'siparisler-yonetim')).then(function (r) { yuk = r; if (HD) { var hx = ((r.veri || {}).hastaneler || []).filter(function (x) { return MM.hedefAyni(x.ad, HD); }); if (hx.length === 1) st.sec = hx[0].id; else if (hx.length) { st.q = MM.hedefSoz(HD); st.filtre = ''; } HD = null; } hata = null; }).catch(function (e) { hata = e; }).then(function () { if (canli) ciz(); }); }
     yenile();
     return function () { canli = false; };
   };

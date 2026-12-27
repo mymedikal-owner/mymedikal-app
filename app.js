@@ -200,6 +200,8 @@
       });
     });
   }
+   
+  window.MM.yetkiBekliyor = function () { var V = window.MMVeri; return !!V && V.mod() === 'graph' && !V.demo() && !(V.kisitli && V.kisitli()) && (typeof V.tokenSaglayici !== 'function' || BAYRAK_BEKLE); };
   window.MM.acikHazir = bayrakOku();
   window.MM.acikHazir.then(function () { try { bosYokla(); } catch (e) { } }, function () { });
   window.MM.bayrakYenile = bayrakOku;   
@@ -370,6 +372,12 @@
       if (CIZ[icerik.getAttribute('data-modul')]) { menuKur(); git(); } else menuBekler = true;
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
+   
+  (function () {
+    var m = document.getElementById('menu'), n = 0; if (!m || !window.MM.yetkiBekliyor()) return;
+    m.classList.add('menu-bekler');
+    var z = setInterval(function () { if (!window.MM.yetkiBekliyor() || ++n > 80) { clearInterval(z); m.classList.remove('menu-bekler'); } }, 100);
+  })();
   window.MM.menuYenile = function () {   
     if (!kurulu) return;
     filtrele(); menuKur();

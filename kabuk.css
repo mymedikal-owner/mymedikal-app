@@ -54,7 +54,10 @@ kbd { font: inherit; font-size: 11px; border: 1px solid var(--cizgi); border-bot
 .palet-bos { display: grid; gap: 4px; padding: var(--b6) var(--b4); text-align: center; color: var(--soluk); }
 .palet-not { font-size: var(--t-xs); color: var(--soluk); padding: var(--b2) var(--b3); }
 .palet-alt { display: flex; gap: var(--b4); padding: var(--b2) var(--b4); border-top: 1px solid var(--cizgi); font-size: var(--t-xs); color: var(--soluk); background: var(--yuzey2); }
-@media (max-width: 599px) { .palet-kap { padding: 0; } .palet { width: 100%; max-height: 100%; height: 100%; border-radius: 0; border: 0; } .palet-alt { display: none; } }
+@media (max-width: 599px) { .palet-kap { padding: 0; } .palet { width: 100%; max-height: 100%; height: 100%; border-radius: 0; border: 0; } .palet-alt { display: none; } .palet-ust { padding-top: env(safe-area-inset-top, 0px); } .palet-liste { flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; padding-bottom: max(var(--b2), env(safe-area-inset-bottom, 0px)); } }
+ 
+.hedef-vurgu { outline: 3px solid var(--vurgu); outline-offset: 2px; border-radius: var(--r-s); } tr.hedef-vurgu { outline-offset: -3px; }
+.hedef-not { margin: var(--b3) var(--b4); padding: var(--b3) var(--b4); border: 1px solid var(--cizgi); border-left: 4px solid var(--vurgu); border-radius: var(--r-s); background: var(--yuzey); color: var(--yazi); overflow-wrap: anywhere; } .hedef-not p { margin: 0 0 4px; } .hedef-not-eylem { display: flex; flex-wrap: wrap; gap: var(--b2); margin-top: var(--b2); } .hedef-not-eylem .mini-dugme { min-height: 44px; }
 
  
 .zil-kap { position: fixed; inset: 0; z-index: 85; }
@@ -130,3 +133,4 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :root button.kpi-i { min-height: 44px !important; min-width: 44px !important; }
 :root .kirinti a { display: inline-flex; align-items: center; min-height: 44px !important; }
 :root a.sp-no { display: inline-flex; align-items: center; min-height: 44px !important; }
+.menu.menu-bekler > * { visibility: hidden; }

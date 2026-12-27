@@ -12,6 +12,7 @@
 
   MM.moduller.sterilizasyon = function (kok) {
     var yuk = null, hata = null, canli = true, sekme = 'lotlar', q = '';
+    var HD = MM.hedef && MM.hedef('sterilizasyon'); if (HD) q = MM.hedefSoz(HD); var HQ = q;   
     kok.appendChild(G.sayfaBasi({ baslik: 'Sterilizasyon', alt: 'Sevk geçiş deposu ve lotlar', kirinti: [['Sterilizasyon']] }));
     var ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
     kok.appendChild(ust); kok.appendChild(govde);
@@ -62,7 +63,7 @@
       var liste = h('div'), zm = null;
       function ciz() {
         liste.textContent = '';
-        var n = MM.aramaNorm(q), s = l.filter(function (x) { return !n || MM.aramaNorm((x.urun || '') + ' ' + (x.lot || '')).indexOf(n) >= 0; });
+        var n = MM.aramaNorm(q), s = l.filter(function (x) { if (HD && q === HQ) return HD.ek === 'lot' ? String(x.lot) === HD.k : MM.hedefAyni(x.urun, HD); return !n || MM.aramaNorm((x.urun || '') + ' ' + (x.lot || '')).indexOf(n) >= 0; });
         if (!s.length) { liste.appendChild(G.bos({ baslik: 'Eşleşen lot yok', metin: 'Aramayı değiştirin.' })); return; }
         liste.appendChild(G.ilkNKart(s, lotSatir, { n: 2, digerAd: T('Diğer lotlar') }));
       }

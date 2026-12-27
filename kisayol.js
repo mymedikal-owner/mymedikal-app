@@ -155,5 +155,5 @@
     return kap;
   }
 
-  MM.kisayol = { liste: liste, bolumler: tumBolumler, sik: sik, ara: ara, git: git, sor: sor, sorabilir: sorabilir, anaAlani: anaAlani };
+  MM.kisayol = { liste: liste, bolumler: tumBolumler, sik: sik, varMi: function (href) { return liste().some(function (x) { return x.href === href; }); }, ara: ara, git: git, sor: sor, sorabilir: sorabilir, anaAlani: anaAlani };
 })();

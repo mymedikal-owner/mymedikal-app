@@ -29,6 +29,7 @@
   MM.moduller.stok = function (kok) {
     var yuk = null, hata = null, canli = true, zamanlayici = null, degerVeri = null;
     var st = { q: '', sirket: '', depo: '', skt: '', grup: '', tur: '', isaret: '', gorunum: 'parti', talepDurum: '', n: ILK }, satirlar = [], depolar = [];
+    var HD = MM.hedef && MM.hedef('stok'); if (HD) st.q = MM.hedefSoz(HD); var HQ = st.q;   
     var GRUPLAR = [['spanc', 'Spanç'], ['batin', 'Batın'], ['gazli_bez', 'Gazlı bez'], ['eldiven', 'Eldiven'], ['diger', 'Diğer']], GRUP_KOD = { '1002': 'gazli_bez', '1003': 'batin', '1004': 'spanc', '1006': 'eldiven' };
     var TURLER = [['mamul', T('Mamul', 'Finished goods')], ['ticari', T('Ticari mal', 'Trade goods')], ['iplik', T('İplik / open-end', 'Yarn / open-end')], ['hammadde', T('Hammadde', 'Raw material')], ['diger', T('Diğer', 'Other')]];
     function turAd(k) { for (var i = 0; i < TURLER.length; i++) if (TURLER[i][0] === k) return TURLER[i][1]; return k; }
@@ -63,6 +64,7 @@
     function suz() {
       var q = MM.aramaNorm(st.q.trim()), p = q ? q.split(/\s+/) : [];
       return satirlar.filter(function (o) {
+        if (HD && HD.ek && st.q === HQ && (String(HD.ek.indexOf('barkod') === 0 ? o.ean : o.kod) !== HD.k || (HD.ek.indexOf(':') > 0 && o.sirket !== HD.ek.split(':')[1]))) return false;
         if (st.sirket && o.sirket !== st.sirket) return false;
         if (st.grup && o.grup !== st.grup) return false;
         if (st.tur && o.tur !== st.tur) return false;

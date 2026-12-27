@@ -64,6 +64,7 @@
       q = qs.get('ara').trim().toLocaleLowerCase('tr'); qs.delete('ara'); var qk = qs.toString();
       try { history.replaceState(history.state, '', location.pathname + (qk ? '?' + qk : '') + location.hash); } catch (e) { }
     }
+    var HD = MM.hedef && MM.hedef('siparis'); if (HD) { secili = 'tumu'; q = MM.hedefSoz(HD).toLocaleLowerCase('tr'); }   
     var iadeSekme = 'suren', iadeQ = '', iadeN = IADE_ILK, iadeAcik = {};    
     var alim = '';    
     var dosyaNoH = null;    

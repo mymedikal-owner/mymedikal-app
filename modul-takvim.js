@@ -388,6 +388,7 @@
       var q = new URLSearchParams(location.search).get('tsekme'), durum = { ay: 0, gun: null, sekme: q === 'takvim' || q === 'ozet' ? q : 'liste' };
       var yol = MM.yol(), detay = yol[0] === 'belge' && yol[1] != null && !isNaN(+yol[1]) ? +yol[1] : null;
       var ekVar = cfg.id === 'kalite', ana = ekVar && (q === 'tedarikci' || q === 'uyum') ? q : 'belge', ek = {};
+      var HD = ekVar && detay == null && MM.hedef ? MM.hedef('kalite') : null; if (HD) ana = HD.t === 'tedarikci' ? 'tedarikci' : 'belge';   
       var baslik = detay == null ? G.sayfaBasi({ baslik: cfg.ad, alt: cfg.alt, kirinti: [[cfg.ad]] }) : null;
       if (baslik) kok.appendChild(baslik);
       var sekUst = h('div'), ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
@@ -435,6 +436,12 @@
         ust.appendChild(h('div', { sinif: 'tazelik' }, [h('span', { sinif: 'nokta ' + (eski ? 'sari' : 'yesil'), 'aria-hidden': 'true' }), h('span', { metin: MM.yasMetin(dk) + ' güncellendi' }), h('span', { sinif: 'kaynak-etiket', metin: yuk.kaynak === 'graph' ? 'OneDrive' : 'yerel kopya' }), G.ornekRozet(v)]));
         ust.appendChild(veriSatiri(v.asof));
         if (detay != null) { govde.appendChild(ayrinti(o, cfg, detay)); return; }
+        if (HD && HD.t === 'belge') {   
+          var hl = o.liste.filter(function (x) { return MM.hedefAyni(x.k.belge, HD); }), hy = hl.filter(function (x) { return String(x.k.son_tarih || '').slice(0, 10) === HD.ek; }), hx = hy.length === 1 ? hy[0] : null; HD = null;   
+          if (hx) { setTimeout(function () { if (canli) location.replace('#kalite/belge/' + hx.i); }, 0); return; }
+          if (hl.length) { sekCiz(); ciz(); return; }
+          ana = 'uyum'; sekCiz(); ekCiz(); return;
+        }
         if (!o.toplam) { govde.appendChild(G.bos({ baslik: 'Kayıt yok', metin: 'Listede belge ya da son tarih yok.' })); return; }
          
         var kBaslik = o.gecti ? G.say(o.gecti) + ' ' + T('belge süresi geçti') : T('Süresi geçen belge yok');

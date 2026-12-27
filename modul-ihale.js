@@ -64,6 +64,8 @@
     var SAHA = !!(window.MMVeri && window.MMVeri.sahaKip && window.MMVeri.sahaKip());   
     var durum = { sekme: 'dmo', ilgiliYalniz: true, grup: [], tarih: { ay: '', bas: '', bit: '' }, q: '', fiyat: {} };
     var secili = {};   
+    var HD = MM.hedef && MM.hedef('ihale'); if (HD) { durum.q = MM.hedefSoz(HD); durum.ilgiliYalniz = false; }
+    var HQ = HD && durum.q, HS = HD && (function (H) { return function (x) { return H.ek === 'ikn' ? String(x.ikn) === H.k : MM.hedefAyni(x.kurum, H); }; })(HD);   
 
     kok.appendChild(G.sayfaBasi({ baslik: 'İhaleler', alt: 'Açık ihaleler ve bizimle ilgili kalemler', kirinti: [['İhaleler']] }));
     var ust = h('div'), govde = h('div', { 'aria-live': 'polite' });
@@ -265,6 +267,7 @@
           if (durum.ilgiliYalniz && !(x.ilgili_kalem > 0)) return false;
           if (durum.grup.length && !(x.kalemler || []).some(function (k) { return durum.grup.indexOf(k.grup) >= 0; })) return false;
           if (!G.tarihUyar(x.son_tarih, durum.tarih)) return false;   
+          if (HS && durum.q === HQ) return HS(x);
           if (n) { var ham = [x.kurum, x.ikn, x.id].concat((x.kalemler || []).map(function (k) { return k.tanim; })).join(' '); if ((MM.aramaNorm ? MM.aramaNorm(ham) : ham.toLowerCase()).indexOf(n) < 0) return false; }
           return true;
         });
@@ -292,6 +295,7 @@
       if (!window.MMVeri.ozelErisim('ihale')) return;   
       (SAHA ? window.MMVeri.oku('saha', 'acik-ihaleler') : window.MMVeri.oku('ihale', 'acik-ihaleler')).then(function (r) {
         yuk = r; hata = null;
+        if (HD) { var hx = ((r.veri || {}).ihaleler || []).filter(HS)[0]; if (hx) durum.sekme = hx.bolum || 'dis'; HD = null; }
         var js = [];
         if (dmoFiyatGor()) js.push(window.MMVeri.oku('ihale', 'ihale-dmo-bant', 'dmo-fiyat-gor').then(function (x) { bantDmo = x.veri || null; }, function () { bantDmo = null; }));
         if (maliyetGor()) js.push(window.MMVeri.oku('ihale', 'ihale-maliyet', 'dmo-maliyet').then(function (x) { maliyet = x.veri || null; }, function () { maliyet = null; }));

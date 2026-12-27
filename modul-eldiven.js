@@ -782,7 +782,8 @@
     var qs = new URLSearchParams(location.search), secili = qs.get('esekme') || 'yolda', yuk = null, hata = null, hz = null, canli_ = true, q = '', gelenGun = 30, zamanlayici = null;
     var yol = MM.yol(), detayId = yol[0] === 'konteyner' ? yol[1] : (qs.get('ac') || '').split(',')[0] || null;
     var st = { olcek: 'ay', kapsam: 'aktif', hafta: 0, harita: '', vb: null, grup: '', zaman: null };
-    var ustAlan = h('div'), sayfaKutu = h('div'), arama = h('input', { type: 'search', sinif: 'eld-arama', placeholder: 'Konteyner, BL, PO, müşteri, gemi ara…', 'aria-label': 'Ara', autocomplete: 'off' });
+    var HD = MM.hedef && MM.hedef('eldiven'); if (HD) q = MM.hedefSoz(HD).toLocaleLowerCase('tr'); var HQ = q;   
+    var ustAlan = h('div'), sayfaKutu = h('div'), arama = h('input', { value: HD ? MM.hedefSoz(HD) : '', type: 'search', sinif: 'eld-arama', placeholder: 'Konteyner, BL, PO, müşteri, gemi ara…', 'aria-label': 'Ara', autocomplete: 'off' });
     var sekmeKutu = h('div', { sinif: 'sekmeler eld-sekmeler', role: 'tablist', 'aria-label': 'Eldiven görünümleri' }), govde = h('div', { 'aria-live': 'polite' });
     arama.addEventListener('input', function () { q = arama.value.trim().toLocaleLowerCase('tr'); icerikCiz(); });
     [sayfaKutu, ustAlan, arama, sekmeKutu, govde].forEach(function (e) { kok.appendChild(e); });
@@ -836,7 +837,7 @@
         return k;
       }
       if (q) {
-        var bul = hz.liste.filter(function (x) { return aramaUyar(v, x, q); });
+        var bul = hz.liste.filter(function (x) { return HD && HD.t === 'tedarikci' && q === HQ ? MM.hedefAyni(x.c.sup, HD) : aramaUyar(v, x, q); });
         govde.appendChild(h('h3', { sinif: 'bolum', metin: 'Arama sonucu: ' + bul.length + ' konteyner' }));
         govde.appendChild(bul.length ? listeIzgara(v, bul, hz.now) : G.bos({ baslik: 'Eşleşen konteyner yok' })); return;
       }
@@ -888,7 +889,7 @@
 
   MM.moduller.eldiven = function (kok) {
     var qs = new URLSearchParams(location.search), yol = MM.yol();
-    if (yol[0] === 'konteyner' || qs.get('esekme') || qs.get('ac')) return MM.moduller.eldivenListe(kok);
+    if (yol[0] === 'konteyner' || qs.get('esekme') || qs.get('ac') || (MM.hedef && MM.hedef('eldiven'))) return MM.moduller.eldivenListe(kok);
     var G = MM.gr, canli = true, yuk = null, cerceve = null, hazir = false, sonAsof = null, sonFin = null, tm = null;
     var kararAlan = h('div', { sinif: 'eld-harita-karar' }), bant = h('div', { sinif: 'eld-harita-bant' }), alan = h('div', { sinif: 'eld-harita-alan' });
     kok.appendChild(kararAlan); kok.appendChild(bant); kok.appendChild(alan);

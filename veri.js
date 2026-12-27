@@ -922,7 +922,7 @@
     },
     async okuHam(modul, dosya, graphModul) {
       var m = modAl();
-      if (kisitli() || !ozelErisim(modul) || (graphModul && !ozelErisim(graphModul))) throw hata('giris_gerekli', 'Bu bölüm için erişiminiz yok');   
+      if (kisitli() || !ozelErisim(modul) || (graphModul && !ozelErisim(graphModul))) { var ey = hata('giris_gerekli', 'Bu bölüm için erişiminiz yok'); ey.http = 403; throw ey; }   
       if (m !== 'graph') return { veri: await yerelOku(modul, dosya), kaynak: m, alindi: new Date() };
       var anahtar = String(A().girisUpn || '') + '|' + modul + '|' + (graphModul || '') + '|' + dosya, tz = null;
       try {

@@ -471,6 +471,38 @@
   }
   MM.makineEkSinama.gecmis = { gecmisIndeks: gecmisIndeks, planla: planla };
   function kart(baslik, alt, govde) { return G.kart({ baslik: baslik, alt: alt, govde: govde }); }
+  function operatorAdetBolum(v) {
+    var S = { gun: 7, hat: '' }, kok = h('div'), T = window.MM.t || function (x) { return x };
+    var hepsi = (v && v.satirlar) || [], son = hepsi.reduce(function (m, x) { return x.gun > m ? x.gun : m; }, '');
+    var secim = h('div', { sinif: 'me-gp-ust' }), govde = h('div');
+    function sec(ad, liste, deger, fn) {
+      var s = h('select', { 'aria-label': T(ad) }); liste.forEach(function (o) { var e = h('option', { value: String(o[0]), metin: T(o[1]) }); if (String(o[0]) === String(deger)) e.selected = true; s.appendChild(e); });
+      s.addEventListener('change', function () { fn(s.value); ciz(); }); return s;
+    }
+    function ciz() {
+      govde.textContent = '';
+      var bas = son ? new Date(Date.parse(son + 'T12:00:00Z') - (S.gun - 1) * 864e5).toISOString().slice(0, 10) : '';
+      var L = hepsi.filter(function (x) { return x.gun >= bas && (!S.hat || x.hat === S.hat); });
+      if (!L.length) { govde.appendChild(h('p', { sinif: 'me-soluk', metin: T('Bağlı veri yok') })); return; }
+      var m = {};
+      L.forEach(function (x) { var k = x.operator || '', o = m[k] || (m[k] = { ad: x.operator || T('Ad girilmemiş'), n: 0, a: 0, say: 0, yok: 0, dk: 0 }); o.n++; if (x.adet == null) o.yok++; else { o.a += x.adet; o.say++; } });
+      var O = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.a - a.a; });
+      govde.appendChild(tabloYap([T('Operatör'), T('Vardiya'), T('Toplam adet'), T('Vardiya başına')], O.map(function (o) { return [o.ad, say(o.n), o.say ? say(o.a) + (o.yok ? ' *' : '') : T('Hesaplanamadı'), o.say ? say(o.a / o.say) : '—']; })));
+      if (O.some(function (o) { return o.yok && o.say; })) govde.appendChild(h('p', { sinif: 'me-soluk', metin: T('* Bazı vardiyaların adedi hesaplanamadı, toplama katılmadı.') }));
+      var dn = L.filter(function (x) { return x.adet_kaynak === 'sayaç, denetlenemedi'; }).length;
+      var hs = L.filter(function (x) { return x.adet_kaynak === 'hesap'; }).length;
+      if (hs) govde.appendChild(h('p', { sinif: 'me-soluk' }, [h('span', { metin: 'Adedi çevrim sayısından hesaplanan vardiya' }), h('span', { metin: ': ' + hs })]));
+      if (dn) govde.appendChild(h('p', { sinif: 'me-soluk' }, [h('span', { metin: 'Sayacı ayrıca denetlenemeyen vardiya' }), h('span', { metin: ': ' + dn })]));
+      govde.appendChild(G.acilir(T('Vardiya vardiya'), tabloYap([T('Gün'), T('Saat'), T('Hat'), T('Operatör'), T('Adet')], L.slice().reverse().map(function (x) { return [x.gun.slice(8, 10) + '.' + x.gun.slice(5, 7), x.bas + '–' + x.bit, x.hat, x.operator || T('Ad girilmemiş'), x.adet == null ? T('Hesaplanamadı') : say(x.adet)]; })), { say: L.length }));
+    }
+    secim.appendChild(sec('Dönem', [[1, 'Son gün (kapanan vardiyalar)'], [7, 'Son 7 gün'], [30, 'Son 30 gün']], S.gun, function (x) { S.gun = +x; }));
+    secim.appendChild(sec('Hat', [['', 'Tüm hatlar']].concat(['A', 'B1', 'C', 'D', 'E1', 'F'].map(function (x) { return [x, 'Hat ' + x]; })), S.hat, function (x) { S.hat = x; }));
+    kok.appendChild(secim); kok.appendChild(govde);
+    kok.appendChild(h('p', { sinif: 'me-soluk', metin: T('Kaynak Mabotex, kapanan vardiyalar. Yalnız büyük/küçük harf, boşluk, noktalama ya da Türkçe harf farkı olan adlar birleştirilir. Harfi farklı yazılan ad ayrı satırda, aynı adı yazan iki kişi tek satırda görünür. İki ad birlikte yazılmışsa adet kişilere bölünmez. B2 kaydı gelmiyor, bazı cumartesi vardiyaları eksik olabilir.') }));
+    if (v && v.asof) kok.appendChild(h('p', { sinif: 'me-soluk' }, [h('span', { metin: 'Veri saati' }), h('span', { metin: ': ' + v.asof.slice(8, 10) + '.' + v.asof.slice(5, 7) + ' ' + v.asof.slice(11, 16) })]));
+    ciz(); return kok;
+  }
+
   function tabloYap(kolonlar, satirlar) {
     return h('div', { sinif: 'me-tablo-kaydir' }, [h('table', { sinif: 'me-oee-tablo me-gp-tablo' }, [
       h('thead', null, [h('tr', null, kolonlar.map(function (c) { return h('th', { scope: 'col', metin: c }); }))]),
@@ -726,6 +758,13 @@
         gpGecmis.appendChild(gecmisPanel(gp.D, gp.K, 'gecmis', gpEk));
       } catch (e) { gp.yuklendi = false; gpGecmis.textContent = ''; gpGecmis.appendChild(bekleniyor('Geçmiş')); }
     }
+    var opAdetKutu = h('div'), opAdetYuklendi = false;
+    gecmisKok.insertBefore(opAdetKutu, donemKutu);
+    async function opAdetYukle() {   
+      var V = window.MMVeri; if (opAdetYuklendi || !V || !V.ozelErisim || !V.ozelErisim('operator-adet')) return; opAdetYuklendi = true;
+      try { var r = await V.oku('operator-adet', 'operator-adet'); if (!canli_) return; opAdetKutu.textContent = ''; opAdetKutu.appendChild(kart('Operatör üretim adetleri', null, operatorAdetBolum(r.veri))); }
+      catch (e) { opAdetYuklendi = false; opAdetKutu.textContent = ''; opAdetKutu.appendChild(h('p', { sinif: 'me-soluk', metin: 'Operatör üretim adetleri şu an alınamıyor.' })); }
+    }
     async function donemYukle() {   
       if (donemYuklendi) return; donemYuklendi = true;
       donemKutu.textContent = '';
@@ -800,7 +839,7 @@
               tz.forEach(function (x) { if (x && x.uretim_disi === true) ks[String(x.no)] = true; });
               UD = Object.keys(ks).length ? ks : null;
             } catch (e2) { UD = null; DV = null; }
-            ciz(d); ekYuklendi = true; sonEk = simdi; donemYukle(); gecmisYukle();
+            ciz(d); ekYuklendi = true; sonEk = simdi; donemYukle(); gecmisYukle(); opAdetYukle();
             vardMap = d.vardiya_hat || {};
             await operatorYukle();
             if (!canli_) return;

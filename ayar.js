@@ -11,6 +11,7 @@ window.MM_AYAR = {
     makineler: ['yonetim', 'fabrika'],
     sterilizasyon: ['yonetim', 'fabrika'],
     ges: ['yonetim'],   
+    'operator-adet': [],
     'uretim-plan': ['yonetim'],   
     'dmo-nakliyat': ['yonetim'],   
     ihale:     ['yonetim'],   
@@ -45,6 +46,7 @@ window.MM_AYAR = {
     'dmo-fiyat-gor': ['50fea39f-3532-4958-8744-697447630c39'], 
     'dmo-maliyet': ['99f30174-e4c8-4b59-98fd-f2e3c7d5434f'],  
     ges: ['3896c459-1031-4c3a-ab3b-c21b294b4b13'],   
+    'operator-adet': ['ded27f09-c0f5-4c87-a10e-ca04e900b7b9'],
     'uretim-plan': ['e820009e-69b4-4e32-82d5-4f47c7aa5b66'],     
     
     
@@ -101,7 +103,7 @@ window.MM_AYAR = {
   mesaj: { url: 'https://mymesaj-api-p4nhi4.azurewebsites.net/api', apiKapsam: 'api://3f6676f2-d721-4c84-b98e-750eded44dad/mesaj.kullan' },   
   demo: false,         
   MEET_CLAUDE_ACIK: true,
-  surum: '80.196',  
+  surum: '80.197',  
   
   
   acikModuller: ['ana', 'makineler', 'eldiven', 'siparis', 'kalite', 'nakliye', 'muhasebe', 'finans', 'dmo', 'dmo-nakliyat', 'stok', 'sikayet', 'sterilizasyon', 'uretim-plan', 'ges', 'ihale', 'kalite-yukle', 'asistan', 'toplanti', 'mesaj'],

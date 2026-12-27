@@ -7,7 +7,7 @@
   'use strict';
   var MM = window.MM, h = MM.h, sayi = MM.sayi, G = MM.gr;
   var ESKI_DK = 12 * 60;
-  var RISK_AD = { riskli: 'Riskli', sure_gecti: 'Cezalı süre geçti', cezali_surede: 'Cezalı sürede', riskli_toplam: 'Riskli (hepsi)', gecikmis: 'Geciken', teslim_alinmadi: 'Teslim girişi bekleyen (irsaliyeden ≥5 gün)', son_teslim_yakin: 'Son teslim yakın', ek_sure_iste: 'Ek süre gerekli (son teslime ≤7 gün, irsaliye çıkmadı)', ek_sure_3gun: 'Ek süre için son teslime ≤3 gün', itiraz: 'İtiraz', iptal_sure_doldu: 'İptale düştü (süre doldu)', iptal: 'İptal edilen siparişler' };
+  var RISK_AD = { riskli: 'Riskli', sure_gecti: 'Cezalı süre geçti', cezali_surede: 'Cezalı sürede', riskli_toplam: 'Riskli (hepsi)', gecikmis: 'Geciken', teslim_alinmadi: 'Teslim girişi bekleyen (irsaliyeden ≥5 gün)', son_teslim_yakin: 'Son teslim yakın', ek_sure_iste: 'Ek süre istenmeli (son teslimden sonraki 15 gün)', ek_sure_3gun: 'Ek süre başvurusuna ≤3 gün kaldı', itiraz: 'İtiraz', iptal_sure_doldu: 'İptale düştü (süre doldu)', iptal: 'İptal edilen siparişler' };
   var RISK_SIRA = ['riskli', 'sure_gecti', 'cezali_surede', 'teslim_alinmadi', 'son_teslim_yakin', 'ek_sure_iste', 'itiraz', 'iptal_sure_doldu'];
   var RISKLI_GRUP = ['riskli', 'sure_gecti', 'cezali_surede', 'son_teslim_yakin'];   
    
@@ -44,6 +44,12 @@
   function firmaRozet(f) { return h('span', { sinif: 'dm-firma ' + (f === 'DAY' ? 'day' : 'my'), metin: f || '?' }); }
   function etiket(r) { return h('span', { sinif: 'dm-risk ' + r, metin: RISK_AD[r] || r }); }
   function kalanMetin(n) { if (n == null) return '—'; return n < 0 ? Math.abs(n) + ' gün geçti' : n + ' gün kaldı'; }
+  function ekSureMetni(s) {
+    return MM.t('Ek süre başvurusu {acilis} – {son} (son teslimin ertesi günü açılır, 15 gün sürer, {kalan}).')
+      .replace('{acilis}', tarihTR(s.ek_sure_basvuru_acilis))
+      .replace('{son}', tarihTR(s.ek_sure_basvuru_son_gun))
+      .replace('{kalan}', MM.t(kalanMetin(s.ek_sure_basvuru_kalan_gun)));
+  }
   
 
 
@@ -475,12 +481,30 @@
     }
     function odemeKarti() {
       var oc = yuk.s49 && yuk.s49.odeme_cizelgesi, fg = fiyatGor();
-      if (!oc || !(oc.satirlar || []).length) return null;   
+      if (!oc) return null;
       var tlMap = {}; if (fg && yuk.s49f) (yuk.s49f.odeme_gunleri || []).forEach(function (x) { tlMap[x.odeme_gunu] = x; });
        
       var gMY = TF_FIRMA === 'DAY' ? 0 : 1, gDAY = TF_FIRMA === 'MY' ? 0 : 1;
-      var satirlar = oc.satirlar.map(function (x) { return Object.assign({}, x, { fatura_MY: gMY ? x.fatura_MY : 0, fatura_DAY: gDAY ? x.fatura_DAY : 0 }); }).filter(function (x) { return (x.fatura_MY || 0) + (x.fatura_DAY || 0) > 0; });
-      if (!satirlar.length) return null;
+      var satirlar = (oc.satirlar || []).map(function (x) { return Object.assign({}, x, { fatura_MY: gMY ? x.fatura_MY : 0, fatura_DAY: gDAY ? x.fatura_DAY : 0 }); }).filter(function (x) { return (x.fatura_MY || 0) + (x.fatura_DAY || 0) > 0; });
+      var uyarilar = [];
+      function uyari(alan, baslik) {
+        var grup = oc[alan], fiyat = fg && yuk.s49f && yuk.s49f[alan];
+        if (!grup) return;
+        var satir = [h('strong', { metin: MM.t(baslik) })];
+        ['MY', 'DAY'].forEach(function (firma) {
+          if (TF_FIRMA && firma !== TF_FIRMA) return;
+          var adet = grup['adet_' + firma];
+          if (!(adet > 0)) return;
+          var tutar = fiyat ? fiyat['tutar_' + firma + '_tl'] : null;
+          satir.push(h('span', {}, [firmaRozet(firma), ' ' + say(adet) + (tutar == null ? '' : ' · ' + tl(tutar))]));
+        });
+        if (satir.length > 1) uyarilar.push(h('div', { sinif: 'dm-od-alt kucuk' }, satir));
+      }
+      uyari('tarihi_bos', 'Fatura tarihi boş');
+      uyari('dmo_faturasi_yok', 'DMO henüz fatura kesmedi, ödeme günü hesaplanmaz');
+      uyari('aciklanamayan', 'Açıklanamayan faturalar');
+      uyari('gecikmis_olabilir', 'Gecikmiş olabilir (çizelgeye dahil, yeni dökümle doğrulanacak)');
+      if (!satirlar.length && !uyarilar.length) return null;
       var en = Math.max.apply(null, satirlar.map(function (x) { return (x.fatura_MY || 0) + (x.fatura_DAY || 0); })) || 1;
       var sat = satirlar.map(function (x) {
         var t = (x.fatura_MY || 0) + (x.fatura_DAY || 0), tt = tlMap[x.odeme_gunu];
@@ -490,7 +514,7 @@
           h('div', { sinif: 'dm-od-alt kucuk' }, [gMY ? h('span', {}, [firmaRozet('MY'), ' ' + say(x.fatura_MY) + ' fatura']) : null, gDAY ? h('span', {}, [firmaRozet('DAY'), ' ' + say(x.fatura_DAY) + ' fatura']) : null,
             tt ? h('span', {}, ['Tutar ', h('strong', { metin: tl((gMY ? tt.tutar_MY_tl || 0 : 0) + (gDAY ? tt.tutar_DAY_tl || 0 : 0)) })]) : null])]);
       });
-      return G.kart({ baslik: 'Ödeme zaman çizelgesi', govde: h('div', null, [h('div', { sinif: 'dm-od-liste' }, sat)]) });
+      return G.kart({ baslik: 'Ödeme zaman çizelgesi', govde: h('div', null, [h('div', { sinif: 'dm-od-liste' }, uyarilar.concat(sat))]) });
     }
     function huniKarti() {
       var ih = (yuk.v['dmo-ihaleler'].ihaleler || []).filter(function (i) { return !TF_FIRMA || i.firma === TF_FIRMA; }), aktif = topFirma('aktif_ihale_portal');
@@ -864,7 +888,7 @@
       if (bugun) govde.appendChild(bugun);
        
       var ayr = [['Firmaya göre kırılım', 'MY ve DAY ayrı ayrı', function () { return h('div', { sinif: 'dm-iki' }, [firmaKarti('MY', fk.MY), firmaKarti('DAY', fk.DAY)]); }],
-        ['Ödeme zaman çizelgesi', 'ödenmemiş DMO faturaları', odemeKarti], ['İhale hattı', 'aktif, siparişli, teslimi başlayan', huniKarti],
+        ['Ödeme zaman çizelgesi', 'DMO faturaları ve ödeme uyarıları', odemeKarti], ['İhale hattı', 'aktif, siparişli, teslimi başlayan', huniKarti],
         ['Zamanında tam teslim, en riskli 5', 'zamanında ve tam teslim', otifKarti], ['Aylara göre ihale', 'sipariş ayına göre sayı', ayGrafigi]];
       var ayrSatirlar = ayr.map(function (r) {
         var kart; TF_FIRMA = sf; try { kart = r[2](); } finally { TF_FIRMA = null; }   
@@ -1425,7 +1449,7 @@
         (s.lojistik_firma && s.siparis_durum === 'acik' && s.teslim_durum === 'yok' && !s.uyari_metni) ? h('span', { sinif: 'dm-sd-uyari', metin: 'Lojistiğe verildi · DMO\'da teslim girişi yok' }) : null,
         fiyatGor() && tlYok !== true ? h('span', {}, ['Birim fiyat ', h('strong', { metin: tl(fSip(s).birim_fiyat_kdv_haric_tl) }), ' · tutar (KDV hariç) ', h('strong', { metin: tl(fSip(s).tutar_kdv_haric_tl) })]) : null]));
       if (s.uyari_metni) satir.push(h('p', { sinif: 'dm-sp-not uyari', metin: s.uyari_metni + (s.irsaliye_tarihi ? ' (irsaliye ' + tarihTR(s.irsaliye_tarihi) + ')' : '') }));
-      if (etiketVar(s, 'ek_sure_iste')) satir.push(h('p', { sinif: 'dm-sp-not', metin: 'Son teslime ≤7 gün, irsaliye çıkmadı: son teslim ' + tarihTR(s.ek_sure_basvuru_son_gun) + ' (' + kalanMetin(s.ek_sure_basvuru_kalan_gun) + ').' }));
+      if (etiketVar(s, 'ek_sure_iste')) satir.push(h('p', { sinif: 'dm-sp-not', metin: ekSureMetni(s) }));
       if (r === 'itiraz') satir.push(h('p', { sinif: 'dm-sp-not', metin: 'Teslim tarihi (portal): ' + tarihTR(s.teslim_tarihi) + '.' }));
        
       var bid = belgeIdleri('siparis_belge', s.firma + '|' + s.siparis_no);
@@ -1466,7 +1490,7 @@
         s.irs_eslesme === 'siparis' ? h('span', { sinif: 'dm-irs-es', metin: 'sipariş no eşlemesi' }) : null,
         s.irsaliye_nolar && s.irsaliye_nolar.length ? h('span', {}, ['İrsaliye no ', h('strong', { metin: s.irsaliye_nolar.join(', ') })]) : null])];
       if (s.uyari_metni) satir.push(h('p', { sinif: 'dm-sp-not uyari', metin: s.uyari_metni + (s.irsaliye_tarihi ? ' (irsaliye ' + tarihTR(s.irsaliye_tarihi) + ')' : '') }));
-      if (etiketVar(s, 'ek_sure_iste')) satir.push(h('p', { sinif: 'dm-sp-not', metin: 'Son teslime ≤7 gün, irsaliye çıkmadı: son teslim ' + tarihTR(s.ek_sure_basvuru_son_gun) + ' (' + kalanMetin(s.ek_sure_basvuru_kalan_gun) + ').' }));
+      if (etiketVar(s, 'ek_sure_iste')) satir.push(h('p', { sinif: 'dm-sp-not', metin: ekSureMetni(s) }));
       if (r === 'itiraz') satir.push(h('p', { sinif: 'dm-sp-not', metin: 'Teslim tarihi (portal): ' + tarihTR(s.teslim_tarihi) + '.' }));
       var bl = V.tb ? ((V.tb.siparis_belge || {})[s.firma + '|' + s.siparis_no] || []) : [];
       if (bl.length) satir.push(h('p', { sinif: 'dm-sp-not', metin: 'Teslim belgesi var (' + bl.length + ')' }));
@@ -1474,7 +1498,7 @@
     }
     function siparisEkrani() {
       var tum = yuk.v['dmo-siparisler'].siparisler;
-      var ops = [['', 'Tüm etiketliler'], ['riskli_toplam', RISK_AD.riskli_toplam]].concat(RISK_SIRA.map(function (r) { return [r, RISK_AD[r]]; })).concat([['ek_sure_3gun', 'Ek süre için son teslime ≤3 gün'], ['gecikmis', 'Geciken'], ['acik', 'Tüm açık siparişler'], ['iptal', 'İptal edilen siparişler']]);   
+      var ops = [['', 'Tüm etiketliler'], ['riskli_toplam', RISK_AD.riskli_toplam]].concat(RISK_SIRA.map(function (r) { return [r, RISK_AD[r]]; })).concat([['ek_sure_3gun', RISK_AD.ek_sure_3gun], ['gecikmis', 'Geciken'], ['acik', 'Tüm açık siparişler'], ['iptal', 'İptal edilen siparişler']]);   
       var lk = h('div', { sinif: 'dm-sp-lk' });   
       govde.appendChild(aracKur([{ ad: 'Risk etiketi', anahtar: 'risk', secenekler: ops }, FIRMA_GRUP], { deger: f.dno || '', yerTutucu: 'Dosya no / IKN', degisti: function (q) { f.dno = String(q || '').trim(); listeCiz(); } }));
        
@@ -1491,6 +1515,7 @@
           [sutun('Firma', function (s) { return s.firma; }), sutun('Hastane', function (s) { return s.hastane; }), sutun('İl', function (s) { return s.il; }), sutun('YK no', function (s) { return s.siparis_no; }), sutun('Sipariş no', function (s) { return sipNo(s); }),
             sutun('Ürün', function (s) { return urunAdKod(s); }), sutun('Sipariş adedi', function (s) { return s.miktar; }),
             sutun('Risk', function (s) { return s.risk ? (RISK_AD[s.risk] || s.risk) : ''; }), sutun('Teslim durumu', function (s) { return TESLIM_AD[s.teslim_durum] || ''; }), sutun('Son teslim', function (s) { return s.son_teslim; }),
+            sutun(MM.t('Ek süre başvuru açılış'), function (s) { return s.ek_sure_basvuru_acilis; }), sutun(MM.t('Ek süre son gün'), function (s) { return s.ek_sure_basvuru_son_gun; }), sutun(MM.t('Ek süre kalan gün'), function (s) { return s.ek_sure_basvuru_kalan_gun; }),
             sutun('Cezalı süre sonu', function (s) { return s.cezali_sure_sonu; }), sutun('Miktar', function (s) { return s.miktar; }), sutun('Teslim edilen', function (s) { return s.teslim_edilen_miktar; })], ls));
       }
       function listeCiz() {   

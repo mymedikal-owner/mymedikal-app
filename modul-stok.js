@@ -313,7 +313,9 @@
       var v = yuk.veri;
       if (v.ornek === true) ust.appendChild(h('div', { sinif: 'bant ornek', role: 'alert', metin: 'ÖRNEK VERİ — gerçek değil' }));
       var dk = MM.yasDk(v.uretim_zamani || v.guncelleme);
-      ust.appendChild(G.tazelik(v.uretim_zamani || v.guncelleme, (dk == null || dk > ESKI_DK) ? 'eski' : 'taze'));
+      var guncelleme = G.tazelik(v.uretim_zamani || v.guncelleme, (dk == null || dk > ESKI_DK) ? 'eski' : 'taze');
+      guncelleme.classList.add('stk-guncelleme');
+      ust.appendChild(guncelleme);
       if (!v.kalemler || !v.kalemler.length) { govde.appendChild(G.bos({ baslik: 'Stok kaydı yok', metin: 'Henüz stok verisi hazırlanmadı.' })); return; }
       hazirla(v); ozetCiz(v); aracCiz(v); segMod = '';
       govde.appendChild(ozetKok); govde.appendChild(aracKok); govde.appendChild(segKok); govde.appendChild(araKok); govde.appendChild(liste);

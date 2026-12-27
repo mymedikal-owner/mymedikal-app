@@ -97,7 +97,11 @@
 .skk-liste .satir-kart-baslik { font-size: var(--t-s); }
 .skk-liste .satir-kart-alt { font-size: var(--t-xs); }
 .stk-ust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2); }
-.stk-ust > * { margin: 0; }
+.stk-ust > * { margin: 0; min-width: 0; }
+.stk-ust .stk-guncelleme { box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 599px) {
+  .stk-ust > .stk-guncelleme { flex: 0 0 100%; }
+}
  
 .stk-tablo-kap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border: 1px solid var(--cizgi); border-radius: var(--r-s); background: var(--yuzey); }
 .stk-tablo { border-collapse: collapse; width: 100%; min-width: 900px; font-size: var(--t-s); font-variant-numeric: tabular-nums; }

@@ -418,11 +418,12 @@
     return cikti;
   }
    
-  function xlsxBlob(satirlar, baslikSatiri, bosHucre) {    
+  function xlsxBlob(satirlar, baslikSatiri, bosHucre, tahmini) {
     var gen = [], sat = satirlar.map(function (s, ri) {
+      var renkli = tahmini && ri > baslikSatiri && tahmini[ri - baslikSatiri - 1];
       var hs = s.map(function (v, ci) {
-        var ref = sutunHarf(ci) + (ri + 1), b = ri === baslikSatiri ? ' s="1"' : '', n = ri === baslikSatiri ? null : sayiyaCevir(v);
-        if (bosHucre && (v == null || v === '')) return '<c r="' + ref + '"/>';
+        var ref = sutunHarf(ci) + (ri + 1), b = ri === baslikSatiri ? ' s="1"' : renkli ? ' s="2"' : '', n = ri === baslikSatiri ? null : sayiyaCevir(v);
+        if (bosHucre && (v == null || v === '')) return '<c r="' + ref + '"' + b + '/>';
         var metin = v == null || v === '' ? '—' : String(v).replace(/\r?\n/g, ' ');
         gen[ci] = Math.min(60, Math.max(gen[ci] || 8, (n != null ? String(n) : metin).length + 2));
         if (n != null) return '<c r="' + ref + '"' + b + '><v>' + n + '</v></c>';
@@ -437,7 +438,7 @@
       ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sayfa1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-      ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
+      ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2F3E2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/></cellXfs></styleSheet>'],
       ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>' + kolonlar + '</cols><sheetData>' + sat.join('') + '</sheetData></worksheet>']
     ];
     return new Blob([zipYaz(dosyalar)], { type: XLSX_MIME });
@@ -455,7 +456,8 @@
     return h('button', { type: 'button', sinif: 'mini-dugme excel-dugme', 'aria-label': "Excel'e aktar", onclick: function () {
       var r = getir(), kol = r.kolonlar, rows = r.satirlar.map(function (s) { return kol.map(function (c) { var v = c.csv ? c.csv(s) : (c.ciz ? c.ciz(s) : s[c.k]); return v && typeof v === 'object' ? (v.textContent || '') : v; }); });
       var xs = xlsxSatirlari({ ad: r.ad, filtre: r.filtre, kolonlar: kol, satirlar: rows }), ad = dosyaAdi(r.ad) + '.xlsx';
-      var blob = xlsxBlob(xs.satirlar, xs.baslik);
+      var ayar = r.excel || {};
+      var blob = xlsxBlob(xs.satirlar, xs.baslik, ayar.bosHucre, ayar.tahmini);
       if (iosMu()) { try { var pz = navigator.share({ files: [new File([blob], ad, { type: XLSX_MIME })], title: r.ad }); if (pz && pz.catch) pz.catch(function () {   }); } catch (e) {   } return; }
       var u = URL.createObjectURL(blob), a = h('a', { href: u, download: ad }); document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     } }, [ikon('indir', 16), "Excel'e aktar"]);

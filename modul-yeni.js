@@ -370,8 +370,19 @@
     function kisaT(iso) { var p = String(iso).split('-'); return p[2] + '.' + p[1]; }
     var AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
      
-    function xDugme(ad, kolonlar, satirlar, filtre) {
-      var d = gr.excelDugme(function () { return { ad: 'Finans · ' + ad, filtre: filtre, kolonlar: kolonlar.map(function (a, i) { return { ad: a, k: i }; }), satirlar: satirlar.map(function (s) { return s.map(function (v) { return typeof v === 'number' && isFinite(v) ? v.toLocaleString('tr-TR', { maximumFractionDigits: 2, useGrouping: false }) : v; }); }) }; });    
+    function xDugme(ad, kolonlar, satirlar, filtre, excel) {
+      var d = gr.excelDugme(function () {
+        return {
+          ad: 'Finans · ' + ad, filtre: filtre, excel: excel,
+          kolonlar: kolonlar.map(function (a, i) { return { ad: a, k: i }; }),
+          satirlar: satirlar.map(function (s) {
+            return s.map(function (v, i) {
+              if (excel && excel.paraKolonlari && excel.paraKolonlari.includes(i)) return v;
+              return typeof v === 'number' && isFinite(v) ? v.toLocaleString(excel ? LOC : 'tr-TR', { maximumFractionDigits: 2, useGrouping: false }) : v;
+            });
+          })
+        };
+      });
       return d ? h('div', { sinif: 'hz-xl-ust' }, [d]) : null;
     }
     function hzn() { return matchMedia('(max-width: 599px)').matches ? 3 : 10; }    
@@ -459,9 +470,14 @@
         var kol = [{ ad: 'Banka', k: 'banka' }, { ad: 'Kredi (mn ₺)', k: 'kredi_mn_tl', sag: true, ciz: function (r) { return r.kredi_mn_tl == null ? '—' : r.kredi_mn_tl.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); } }, { ad: 'DMO\'da bekleyen', k: 'dmo_bekleyen', sag: true, ciz: function (r) { return r.dmo_bekleyen == null ? '—' : r.dmo_bekleyen.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); } }];
         gunler.forEach(function (t, i) { kol.push({ ad: String(t).replace(/\s*\(.*\)\s*$/, ''), k: 'g' + i, sag: true, ciz: function (r) { var m = r.gunler[i] && r.gunler[i].mn; return m == null ? '—' : m.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); } }); });
         kol.push({ ad: 'Açık(+)/Fazla(−)', k: 'acik_fazla', sag: true, ciz: function (r) { return r.acik_fazla == null ? '—' : r.acik_fazla.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); } });
+        if (dm.bankalar.some(function (r) { return r.kredi_sonrasi_odenen != null; })) kol.push({ ad: MM.t('Ödendi görünen'), k: 'kredi_sonrasi_odenen', sag: true, csv: function (r) { return r.kredi_sonrasi_odenen; }, ciz: function (r) { return r.kredi_sonrasi_odenen == null ? '—' : r.kredi_sonrasi_odenen.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); } });
         kol.push({ ad: 'Sonuç', k: 'sonuc', ciz: function (r) { var s = String(r.sonuc || ''), kisa = s.replace(/\s*\(.*\)\s*$/, ''); return kisa === s ? s : h('span', { title: s, metin: kisa }); } });
         var dmoRaporT = (dm.uretim || '').slice(0, 10);
-        return (h('div', { sinif: 'ust-bosluk' }, [gr.kart({ baslik: 'DMO ödemesi → banka kredileri', alt: 'milyon ₺ · ilk ödeme ' + (dm.ilk_odeme || '—') + (dmoRaporT ? ' · rapor ' + trT(dmoRaporT) : '') + (dm.kismi ? ' · kısmi' : ''), govde: tabloX('DMO ödemesi → banka kredileri', { kolonlar: kol, satirlar: dm.bankalar }) }), cezaBolumu()]));
+        var T = MM.t || String, baslik = T('DMO ödemesi → banka kredileri');
+        var alt = T('milyon ₺ · ilk ödeme {tarih}').replace('{tarih}', dm.ilk_odeme || '—');
+        if (dmoRaporT) alt += ' · ' + T('rapor {tarih}').replace('{tarih}', trT(dmoRaporT));
+        if (dm.kismi) alt += ' · ' + T('kısmi');
+        return (h('div', { sinif: 'ust-bosluk' }, [gr.kart({ baslik: baslik, alt: alt, govde: tabloX(baslik, { kolonlar: kol, satirlar: dm.bankalar }) }), cezaBolumu()]));
       }
       return null;
       }
@@ -1076,8 +1092,8 @@
         var o = v.kredi_onerisi; if (!o) return null;
         var kol = [{ ad: 'Banka', k: 'banka' }, { ad: 'Tür', k: 'tur' }, { ad: 'Kredi no', k: 'kredi_no', ciz: function (r) { return r.kredi_no || '—'; } }, { ad: 'Vade', k: 'vade', ciz: function (r) { return trT(r.vade); } },
           { ad: 'Kalan anapara', k: 'kalan_anapara_tl', sag: true, ciz: function (r) { return dvzHucre(r.kalan_anapara, r.pb, r.kalan_anapara_tl); } }, { ad: 'Öneri', k: 'oneri' }];
-        var govde = h('div', null, [h('p', { sinif: 'hz-oneri-satir', metin: o.kural }),
-          o.giris_30gun_tl == null ? h('p', { sinif: 'hz-kaynak kucuk soluk', metin: 'Önümüzdeki 30 gün beklenen giriş: veri yok' }) : h('p', { sinif: 'hz-kaynak kucuk soluk', metin: 'Önümüzdeki 30 gün beklenen giriş: ' + mn(o.giris_30gun_tl) + ' · ' + (o.giris_kaynagi || '') }),
+        var govde = h('div', null, [h('p', { sinif: 'hz-oneri-satir', metin: MM.t(o.kural) }),
+          o.giris_30gun_tl == null ? h('p', { sinif: 'hz-kaynak kucuk soluk', metin: MM.t('Önümüzdeki 30 gün beklenen giriş: veri yok') }) : h('p', { sinif: 'hz-kaynak kucuk soluk', metin: MM.t('Önümüzdeki 30 gün beklenen giriş: {tutar}').replace('{tutar}', mn(o.giris_30gun_tl)) + ' · ' + MM.t(o.giris_kaynagi || '') }),
           (o.satirlar || []).length ? tabloX('Kredi önerisi · bu ay vadesi gelenler', { satirlar: o.satirlar, kolonlar: kol, bos: 'Kayıt yok.' }) : gr.bos({ tur: 'bekle', baslik: 'Bu ay vadesi gelen rotatif/iskonto kredisi yok', metin: '' })]);
         var onKart = gr.kart({ baslik: 'Kredi önerisi', eylem: h('span', { sinif: 'hz-etiket', metin: 'Öneri' }), alt: 'Bu ay vadesi gelen rotatif/iskonto krediler · ' + ayAd(o.ay), govde: govde });
         return h('div', { sinif: 'ust-bosluk' }, [matchMedia('(max-width: 599px)').matches ? acilir('Kredi önerisi', (o.satirlar || []).length, onKart) : onKart]);    
@@ -1089,17 +1105,31 @@
         if (!op || !(op.satirlar || []).length) { k.appendChild(gr.bos({ tur: 'bekle', baslik: 'Ödeme planı verisi yok', metin: 'Ödeme planı dosyası okunamadı.' })); return k; }
         k.appendChild(kaynakSatir(NA, op.veri_saati));
         var simdi = new Date(), ilkAy = simdi.getFullYear() + '-' + ('0' + (simdi.getMonth() + 1)).slice(-2);
-        var aylar = (op.aylar || []).filter(function (a) { return a >= ilkAy; });
-        if (!aylar.length) aylar = (op.aylar || []).slice();
-        if (!hzOdemeAy || aylar.indexOf(hzOdemeAy) < 0) hzOdemeAy = aylar.indexOf(ilkAy) >= 0 ? ilkAy : aylar[0];
-        var ay = hzOdemeAy;
+        var T = MM.t || String;
+        var aylar = Array.from(new Set((op.aylar || []).concat(op.satirlar, op.plan_disi || []).map(function (r) {
+          return typeof r === 'string' ? r : String(r.t || '').slice(0, 7);
+        }).filter(function (a) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(a); }))).sort();
+        if (!aylar.length) { k.appendChild(gr.bos({ baslik: T('Bu ay için kayıt yok') })); return k; }
+        if (aylar.indexOf(hzOdemeAy) < 0) hzOdemeAy = aylar.find(function (a) { return a >= ilkAy; }) || aylar[aylar.length - 1];
+        var ay = hzOdemeAy, yil = ay.slice(0, 4);
         function ayda(l) { return l.filter(function (r) { return String(r.t || '').slice(0, 7) === ay; }).sort(function (a, b) { return String(a.t).localeCompare(String(b.t)); }); }
         var satirlar = ayda(op.satirlar), disi = ayda(op.plan_disi || []);
-        k.appendChild(gr.cipler(aylar.map(function (a) { return [a, ayAd(a)]; }), ay, function (a) { hzOdemeAy = a; tabCiz(); }, 'Ay'));
-         
-        var xOp = xDugme('Aylık ödemeler · ' + ayAd(ay), ['Tarih', 'Kime', 'TL', 'USD', 'Euro', 'Açıklama'], satirlar.map(function (r) {
-          return [opGunTarih(r.t), r.kime || '', r.pb === 'TL' ? r.tutar : '', r.pb === 'USD' ? r.tutar : '', r.pb === 'EUR' ? r.tutar : '', (r.tahmini ? 'tahmini · ' : '') + (r.ack || '')];
-        }));
+        var yillar = Array.from(new Set(aylar.map(function (a) { return a.slice(0, 4); })));
+        k.appendChild(gr.cipler(yillar.map(function (y) { return [y, y]; }), yil, function (y) {
+          var hedef = y + ay.slice(4);
+          hzOdemeAy = aylar.indexOf(hedef) >= 0 ? hedef : aylar.find(function (a) { return a.slice(0, 4) === y; });
+          tabCiz();
+        }, T('Yıl')));
+        var yilAylari = aylar.filter(function (a) { return a.slice(0, 4) === yil; });
+        k.appendChild(gr.cipler(yilAylari.map(function (a) { return [a, ayAd(a)]; }), ay, function (a) { hzOdemeAy = a; tabCiz(); }, T('Ay')));
+
+        function deger(v) { return v == null || /^\s*[-–—]\s*$/.test(v) ? '' : v; }
+        var kolonlar = [T('Tarih'), T('Gün'), T('Kime'), 'TL', 'USD', 'Euro', T('Açıklama')];
+        var xOp = xDugme(T('Aylık ödemeler') + ' · ' + ayAd(ay), kolonlar, satirlar.map(function (r) {
+          var tarih = opTarihParcalari(r.t), tutar = deger(r.tutar);
+          return [tarih[0], T(tarih[1]), deger(r.kime), r.pb === 'TL' ? tutar : '', r.pb === 'USD' ? tutar : '',
+            r.pb === 'EUR' ? tutar : '', (r.tahmini ? T('tahmini') + ' · ' : '') + deger(r.ack)];
+        }), null, { bosHucre: true, paraKolonlari: [3, 4, 5], tahmini: satirlar.map(function (r) { return !!r.tahmini; }) });
         if (xOp) k.appendChild(xOp);
         k.appendChild(opOzet(satirlar, ayAd(ay)));
         k.appendChild(gr.kart({ baslik: 'Aylık ödeme planı · ' + ayAd(ay), alt: 'Her ödeme kendi para biriminde', govde: opListe(satirlar, false) }));
@@ -1108,7 +1138,12 @@
       }
        
       function opPb() { return [['TL', '₺'], ['USD', '$'], ['EUR', '€']]; }    
-      function opGunTarih(t) { var OP_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']; if (!t) return '—'; var p = String(t).slice(0, 10).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return p[2] + '.' + p[1] + '.' + p[0] + ' ' + OP_GUN[d.getUTCDay()]; }
+      function opTarihParcalari(t) {
+        var gunler = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+        var p = String(t).slice(0, 10).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+        return [p[2] + '.' + p[1] + '.' + p[0], gunler[d.getUTCDay()]];
+      }
+      function opGunTarih(t) { return t ? opTarihParcalari(t).join(' ') : '—'; }
       function opTut(n) { return n == null ? '—' : n.toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
       function opOzet(l, ad, duz) {    
         if (duz) {    
@@ -1332,7 +1367,7 @@
       function f2(n) { return n == null ? '—' : n.toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
       function teslimsizUyari(kapaliTel) {
         var d = v.dmo_teslimsiz, sat = d && d.satirlar ? d.satirlar : [];
-        if (!sat.length) return h('p', { sinif: 'hz-kaynak kucuk soluk', metin: 'DMO teslim edilmemiş sipariş açığı: veri yok' });
+        if (!sat.length) return h('p', { sinif: 'hz-kaynak kucuk soluk', metin: MM.t('DMO teslim edilmemiş sipariş açığı: veri yok') });
         var ac = sat.filter(function (x) { return x.uyari && x.teslimsiz_mn_tl > 0; });
         var kap = h('div');
         var telU = matchMedia('(max-width: 599px)').matches;    

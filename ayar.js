@@ -1,5 +1,6 @@
  
 window.MM_AYAR = {
+  waHat: '12084518285', 
   mod: 'graph',          
   clientId: 'c255b874-0e2f-4578-b119-ce967535b89d',          
   tenantId: '588fed06-2e60-4d8d-85c1-67d4e7c5eaa6',          
@@ -103,7 +104,7 @@ window.MM_AYAR = {
   mesaj: { url: 'https://mymesaj-api-p4nhi4.azurewebsites.net/api', apiKapsam: 'api://3f6676f2-d721-4c84-b98e-750eded44dad/mesaj.kullan' },   
   demo: false,         
   MEET_CLAUDE_ACIK: true,
-  surum: '80.201',  
+  surum: '80.202',  
   
   
   acikModuller: ['ana', 'makineler', 'eldiven', 'siparis', 'kalite', 'nakliye', 'muhasebe', 'finans', 'dmo', 'dmo-nakliyat', 'stok', 'sikayet', 'sterilizasyon', 'uretim-plan', 'ges', 'ihale', 'kalite-yukle', 'asistan', 'toplanti', 'mesaj'],

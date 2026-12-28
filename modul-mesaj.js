@@ -729,6 +729,7 @@
     acikSohbet: function () { return (D.acikId && typeof document !== 'undefined' && !document.hidden) ? D.acikId : ''; },   
     sohbeteGit: function (id, mid) { if (typeof id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(id)) sohbeteGit(id, mid); },   
     cikis: function () {
+      window.dispatchEvent(new Event('mm-hesap'));
       var i = ist, handle = D.cihazHandle; arkaSifirla(); D.cihazZaman = 0; D.cihazHandle = '';
       if (!(i && i.acik())) return Promise.resolve(false);
       i.kapat();
@@ -1023,6 +1024,9 @@
         asistan.addEventListener('click', function () { if (MM.asistanSohbet) asistanGoster(); else location.hash = '#asistan'; });   
         if (solKurulu && gorunum === 'asistan') asistan.classList.add('ms-secili');
         listeKut.appendChild(asistan);
+      }
+      if (wa && wa.izinli() && filtre.cip === 'tum' && 'whatsapp'.includes(asKucuk)) {
+        listeKut.appendChild(wa.satir(gorunum === 'wa'));
       }
       gorunur.forEach(function (s) { var el = satirSohbet(s); if (solKurulu && gorunum === 'sohbet' && secili && secili.id === s.id) el.classList.add('ms-secili'); listeKut.appendChild(el); });
        
@@ -2012,6 +2016,17 @@
     }
 
      
+    var wa = MM.waKur && MM.waKur({
+      hesap: ben, ikon: ikon, geri: geriDugme, degisti: listeIc,
+      don: listeGoster,
+      ac: function (panel, kapat) {
+        if (!canli) return;
+        secili = null; gorunum = 'wa'; D.acikId = ''; temizle();
+        ekranSinifi('ms-ekran-sohbet');
+        kap.appendChild(panel); cozucu.push(kapat);
+        if (solKurulu) listeIc();
+      }
+    });
     function durumDegisti() { if (canli && (gorunum === 'liste' || solKurulu)) { cipGuncelle(); listeIc(); } acilacaksa(); }
      
     if (mqGenis) {
@@ -2038,6 +2053,7 @@
     listeYukle();
     if (D.kisiler === null) kisiYukle().then(null, function () {   });
     return function () {
+      if (wa) wa.kapat();
       canli = false; cozucu.forEach(function (f) { f(); }); abonelik.forEach(function (f) { f(); });
       var tamdiK = document.body.classList.contains('ms-tam') || document.body.classList.contains('ms-klavye');
       document.body.classList.remove('ms-tam'); document.body.classList.remove('ms-klavye'); kap.style.removeProperty('--ms-vh'); kap.style.removeProperty('--ms-ust');

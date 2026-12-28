@@ -71,7 +71,9 @@
       if (roller.indexOf(ad) >= 0 || listeli.some(function (g) { return gruplar.indexOf(String(g).trim().toLowerCase()) >= 0; })) { rol = ad; break; }
     }
     A.girisUpn = upn; A.girisRol = rol; A.girisGruplar = gruplar;
+    var oncekiOid = A.girisOid;
     A.girisOid = String(talep.oid || '').trim().toLowerCase();   
+    if (oncekiOid !== A.girisOid) window.dispatchEvent(new Event('mm-hesap'));
     A.girisAd = String(talep.name || '').trim().slice(0, 80);   
     var iss = String(talep.iss || ''), tid = String(talep.tid || ''), ev = String(A.tenantId || '').trim().toLowerCase();
     var eposta = String(talep.email || '').trim().toLowerCase(), ALANLAR = (Array.isArray(A.sirketAlanlari) && A.sirketAlanlari.length ? A.sirketAlanlari : ['mymedikal.com.tr']).map(function (d) { return String(d).trim().toLowerCase(); }), EV_ALAN = { test: function (s) { return ALANLAR.some(function (d) { return s.length > d.length + 1 && s.slice(-(d.length + 1)) === '@' + d; }); } };
@@ -84,6 +86,7 @@
   function cikisAyarla() {
     if (demoDugme) demoDugme.hidden = false;
     A.girisUpn = ''; A.girisOid = ''; A.girisAd = ''; A.girisRol = ''; A.girisGruplar = []; A.girisMisafir = false; dugme.classList.remove('giris-acik');
+    window.dispatchEvent(new Event('mm-hesap'));
     durum('Giriş', 'Giriş yap', false);
   }
 
@@ -403,6 +406,7 @@
       try { if (MM.mesaj && MM.mesaj.cikis) MM.mesaj.cikis(); } catch (e) {   }
       var temizle = yerelTemizle;
       A.girisUpn = ''; A.girisOid = ''; A.girisAd = ''; A.girisRol = ''; A.girisGruplar = []; A.girisMisafir = false;
+      window.dispatchEvent(new Event('mm-hesap'));
       Promise.resolve().then(function () { return hesap ? pca.logoutRedirect({ account: hesap, onRedirectNavigate: function () { return false; } }) : null; })   
         .catch(function (e) { console.warn('bosta-cikis', kodKisa(e)); })
         .then(temizle)

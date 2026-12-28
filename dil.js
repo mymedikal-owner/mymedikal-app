@@ -14,6 +14,49 @@
 
    
   var TAM = {
+    'Telefon': 'Phone', 'Kopyalandı': 'Copied',
+    "WhatsApp'ı bağla": "Link WhatsApp", "WhatsApp'ta aç": "Open in WhatsApp",
+    'Bağlı değil': 'Not linked', 'Kodun süresi doldu': 'Code expired', 'Yeni kod al': 'Get a new code',
+    'Yalnızca şirketin WhatsApp hattıyla kendi yazışmanız burada görünür. Diğer sohbetleriniz görünmez.':
+      'Only your conversation with the company’s WhatsApp number appears here. Your other chats are hidden.',
+    'Açılan mesajı değiştirmeden gönderin, sonra buraya dönün.': 'Send the message without changing it, then return here.',
+    'Telefonunuzun kamerasıyla okutun, açılan hazır mesajı gönderin.': 'Scan with your phone’s camera and send the prefilled message.',
+    'Bu bilgisayarda aç': 'Open on this computer', 'Kodu elle gönder': 'Send the code manually',
+    'En çok 5 cihaz bağlanabilir. Yeni cihaz en eskisinin yerini alır.': 'You can link up to 5 devices. A new device replaces the oldest one.',
+    'Şu an okunamıyor. Bağlantınız duruyor.': 'Unable to read right now. Your device is still linked.',
+    'Bu cihazın bağlantısı kaldırılmış': 'This device has been unlinked',
+    'Yeniden bağla': 'Link again', 'Başvuruyu tamamla': 'Complete linking',
+    'Bu cihaz için yeni anahtar oluşturulsun mu?': 'Create a new key for this device?',
+    'Kaybolan veya kullanmadığınız cihazın erişimini buradan kaldırın.': 'Revoke access here for any device you’ve lost or no longer use.',
+    'Bağlandı:': 'Linked on:', 'Cihazlar': 'Devices', 'Bağlı cihazlar': 'Linked devices', 'Bu cihaz': 'This device',
+    'Yeni cihaz bağlandı:': 'New device linked:', 'Siz bağlamadıysanız kaldırın.': 'Remove it if you didn’t link it.',
+    'Ben bağladım': 'I linked it',
+    'Bilgisayar': 'Computer', 'Erişimi kaldır': 'Revoke access', 'Kodu kopyala': 'Copy code', 'Kalan süre': 'Time left',
+    'Kodu seçip kopyalayın.': 'Select and copy the code.', 'Çıkarma isteği gönderildi.': 'Removal requested.',
+    'İstek tamamlanamadı.': 'The request could not be completed.',
+    'Bu kodu yalnızca şirket hattına gönderin:': 'Send this code only to the company number:',
+    'Bu kodu yalnızca şirket hattına gönderin.': 'Send this code only to the company number.',
+    'Başka kimseyle paylaşmayın.': 'Do not share it with anyone else.',
+    'Güvenli bağlantı henüz yapılandırılmadı.': 'Secure linking has not been configured yet.',
+    'Bu tarayıcı güvenli cihaz kaydını desteklemiyor.': 'This browser does not support secure device storage.',
+    'Yalnız okuma': 'Read only',
+    'Eski mesajlar eksik olabilir.': 'Some older messages may be missing.',
+    'Şirket hattı': 'Company line',
+    'Devralınıyor': 'Handing over', 'Süre doldu. Yenileyin.': 'Expired. Refresh.',
+    'Mesajınız gerçek bir kişiye gider.': 'Your message goes to a real person.',
+    'Devral': 'Take over', 'Asistana bırak': 'Return to assistant', 'Eski mesajları getir': 'Load earlier messages',
+    'Gizli içerik': 'Hidden content', 'Ek': 'Attachment', 'Ses': 'Audio',
+    'Serbest mesaj süresi doldu veya bilinmiyor.': 'The free-form window has expired or is unknown.',
+    'Şablon gönderimi ücretli olabilir.': 'Template messages may incur a charge.',
+    'Şablonu gönder': 'Send template', 'WhatsApp alıcısı': 'WhatsApp recipient',
+    'Asistan yanıtlıyor': 'Assistant is replying', 'Siz yanıtlıyorsunuz': 'You are replying',
+    'yanıtlıyor': 'is replying', 'dk kaldı': 'min left', 'Yeni mesaj': 'New message',
+    'Devraldınız': 'You took over', 'devraldı': 'took over',
+    'Asistana bıraktınız': 'You returned the chat to the assistant', 'asistana bıraktı': 'returned the chat to the assistant',
+    'Onaylı şablon': 'Approved template', 'Onaylı şablon seçin': 'Choose an approved template',
+    'Sonuç bekleniyor': 'Waiting for a result',
+    'Gönderildiği belirsiz': 'Sending status unknown', 'Teslim edildi': 'Delivered',
+    'Sonuç alınamadı. Yenileyin.': 'No result received. Refresh.',
      
     'Devam eden': 'Ongoing', 'Tamamlanmış': 'Completed', 'Kabulü eksik': 'Acceptance missing', 'Aylık toplam (DMO sipariş no yok)': 'Monthly total (no DMO order number)', 'Aylık toplam': 'Monthly total', 'Aylık toplam tutar': 'Monthly total amount', 'Ay kaydı': 'Months', 'Son 90 gün': 'Last 90 days', 'Açık hastane siparişi': 'Open hospital orders', 'Riskli hastane siparişi': 'At-risk hospital orders', 'Cezalı süredeki hastane siparişi': 'Hospital orders in penalty period', 'Olumsuz muayene': 'Failed inspections', 'Güncelleme': 'Updated', 'Sipariş / YK no': 'Order / YK no', 'İrsaliye numaralarında aranıyor': 'Searching delivery note numbers', 'Veri yenileniyor, birazdan tekrar deneyin': 'Data is being refreshed, please try again shortly', 'Sipariş ekranı yüklenemedi': 'Order screen could not be loaded', 'Yeniden yükle': 'Reload', 'Karma sipariş · ürün ayrımı yok': 'Mixed order · no product split', 'Karma siparişler (ürün ayrımı yok)': 'Mixed orders (no product split)', 'Ürün ayrımı olmayan karma siparişler toplama girmez': 'Mixed orders without product split are not in the totals', 'Kayıt tutarsız: teslim edilen miktar siparişten fazla': 'Inconsistent record: delivered quantity exceeds order', 'Kalem verisi şu an yüklenemedi: malzeme ve sipariş no bilgisi eksik olabilir': 'Line data could not be loaded: material and order number info may be missing', 'İptal hakkı uyarısı': 'Cancellation right warning', 'Geçmişe göre riskli': 'At risk by history', 'Risk etiketli': 'Risk-labelled', 'Aylık tutar': 'Monthly amount', 'Aylık adet': 'Monthly quantity', 'karma sipariş iki bölümde': 'mixed orders appear in two sections', 'Sipariş no, YK no ya da irsaliye no yazın. İrsaliye numarası her siparişte kayıtlı değil.': 'Type an order no, YK no or delivery note no. Delivery note numbers are not recorded for every order.', 'Risk etiketli hastaneler': 'Risk-labelled hospitals', 'Uyarılı': 'With warning', 'Sipariş no, YK no veya irsaliye no ara': 'Search order no, YK no or delivery note no', 'İhale ve hastane listesi yükleniyor': 'Loading tender and hospital list', 'İhale ve hastane listesi şu an yüklenemedi': 'Tender and hospital list could not be loaded', 'Uygula': 'Apply', 'ayda kayıt yok': 'months without record', 'ayda tutar yok': 'months without amount', 'kayıtta yok': 'records missing', 'değer daha: aramayla daraltın': 'more values: narrow by search', 'Riskli hastaneler': 'At-risk hospitals',
      
@@ -1524,6 +1567,7 @@
    
   var ATTR = ['aria-label', 'title', 'placeholder', 'alt', 'data-et'];
   function duzDugum(n) {
+    if (n.parentNode && n.parentNode.hasAttribute && n.parentNode.hasAttribute('data-wa-metin')) return;
     if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) return;   
     var v = n.nodeValue, c = cevir(v); if (c !== v) n.nodeValue = c;
   }

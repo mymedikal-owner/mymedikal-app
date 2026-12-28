@@ -2,6 +2,8 @@
 
 
 
+
+const WA_YAZMA = false;
 (function () {
   'use strict';
   var A = function () { return window.MM_AYAR || {}; };
@@ -674,6 +676,70 @@
   }
    
 
+  
+  async function waDosya(oid, ad, istek, iptal, izinli) {
+    var yaz = !!istek;
+    
+    var govde = yaz && JSON.stringify(istek);
+    if (yaz) {
+      var zarf = JSON.parse(govde);
+      if (/^wa-bagla-[a-f0-9]{32}\.json$/.test(ad)) {
+        if (ad !== 'wa-bagla-' + zarf.rastgele + '.json' ||
+            Object.keys(zarf).sort().join() !== 'acik,ad,rastgele,surum,tur,zaman' ||
+            Object.keys(zarf.acik).sort().join() !== 'crv,kty,x,y' ||
+            zarf.acik.kty !== 'EC' || zarf.acik.crv !== 'P-256' ||
+            ![zarf.acik.x, zarf.acik.y].every(x => /^[a-zA-Z0-9_-]{43}$/.test(x)) ||
+            !['iPhone','iPad','Android','Mac','Windows','Diğer cihaz'].includes(zarf.ad) ||
+            !['telefon','bilgisayar'].includes(zarf.tur) || zarf.surum !== 1 ||
+            new Date(zarf.zaman).toISOString() !== zarf.zaman) throw hata('bicim');
+      } else if (/^wa-cikar-[a-f0-9]{32}\.json$/.test(ad)) {
+        if (Object.keys(zarf).join() !== 'cikar' || ad !== 'wa-cikar-' + zarf.cikar + '.json') throw hata('bicim');
+      } else if (!/^wa-istek-[0-9a-f]{32}\.json$/.test(ad) || ad !== 'wa-istek-' + zarf.istemciId + '.json' ||
+          (!WA_YAZMA && (zarf.eylem !== 'ac' || Object.keys(zarf).some(k =>
+            !['surum', 'eylem', 'istemciId', 'zaman', 'sohbet', 'onceki'].includes(k))))) throw hata('bicim');
+    } else if (!/^wa-(durum|liste|(?:akis|sonuc)-[0-9a-f]{32})\.json$/.test(ad)) throw hata('bicim');
+    var hedef = A().sohbetDriveId, denetim = new AbortController();
+    function durdur() { denetim.abort(); }
+    function denetle() {
+      if (iptal.aborted || denetim.signal.aborted || !sohbetAcik().acik || sohbetOid() !== oid ||
+          A().sohbetDriveId !== hedef || !izinli()) throw hata('giris_gerekli');
+    }
+    var sure = setTimeout(durdur, istekSiniri());
+    iptal.addEventListener('abort', durdur);
+    try {
+      denetle();
+      var jeton = await sohbetJetonu();
+      denetle();
+      var adres = sohbetEkAdres(oid + '/' + ad);
+      var ham = window.CapacitorWebFetch || window.fetch;
+      var secenek = { signal: denetim.signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
+      var baslik = { Authorization: 'Bearer ' + jeton };
+      if (yaz) {
+        baslik['Content-Type'] = 'application/json';
+        var sonuc = await ham.call(window, adres + '?@microsoft.graph.conflictBehavior=fail',
+          Object.assign({}, secenek, { method: 'PUT', headers: baslik, body: govde }));
+        denetle();
+        if (!sonuc.ok && sonuc.status !== 409) throw hata('ag');
+        return;
+      }
+      var bilgi = await ham.call(window, adres.replace(/:\/content$/, ''), Object.assign({}, secenek, { headers: baslik }));
+      denetle();
+      if (bilgi.status === 404) return null;
+      if (!bilgi.ok) throw hata('ag');
+      var indir = (await bilgi.json())['@microsoft.graph.downloadUrl'];
+      denetle();
+      if (!indir || new URL(indir).protocol !== 'https:') throw hata('bicim');
+      var cevap = await ham.call(window, indir, secenek);
+      if (!cevap.ok) throw hata('ag');
+      var veri = await cevap.json();
+      denetle();
+      return veri;
+    } finally {
+      clearTimeout(sure);
+      iptal.removeEventListener('abort', durdur);
+    }
+  }
+
   var isleniyor = false;
   async function isGonder(is) {
     var nk = nakliyeci();
@@ -878,6 +944,7 @@
     kisitli: kisitli,
     yukle: yukle,
     yuklemeAcik: yuklemeAcik,
+    waDosya: waDosya,
     sohbetAcik: sohbetAcik,
     sohbetKapi: sohbetKapi,
     sohbetSor: sohbetSor,
